@@ -38,9 +38,15 @@
   list-style: none;
   margin: var(--ff-space-3) 0 0;
   padding: 0;
-  max-height: 24rem;
-  overflow-y: auto;
   border-top: 1px solid var(--ff-line);
+}
+
+/* Only desktop scrolls the list in its own box; below 960px the page scrolls. */
+@media (min-width: 960px) {
+  .plan-trip__results {
+    max-height: 24rem;
+    overflow-y: auto;
+  }
 }
 
 .plan-trip__results li + li {
@@ -126,7 +132,6 @@
     flex: 1 1 auto;
     min-width: 0;
     margin: 0;
-    max-height: none;
     border-top: 0;
   }
 

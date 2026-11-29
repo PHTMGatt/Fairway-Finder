@@ -92,7 +92,7 @@ const PlanTrip: React.FC = () => {
     setListNote(`Showing all ${courseOptions.length} courses.`);
   };
 
-  const handleTripSave =async (e: FormEvent) => {
+  const handleTripSave = async (e: FormEvent) => {
     e.preventDefault();
     setSubmitError('');
 
