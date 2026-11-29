@@ -10,13 +10,16 @@ interface NoticeProps {
   tone?: NoticeTone;
   onClose?: () => void;
   className?: string;
+  /** Optional aria-live override; omit to keep the role's default announcement. */
+  live?: 'polite' | 'assertive' | 'off';
   children: React.ReactNode;
 }
 
-const Notice: React.FC<NoticeProps> = ({ tone = 'info', onClose, className, children }) => (
+const Notice: React.FC<NoticeProps> = ({ tone = 'info', onClose, className, live, children }) => (
   <div
     className={['ff-notice', `ff-notice--${tone}`, className].filter(Boolean).join(' ')}
     role={tone === 'danger' ? 'alert' : 'status'}
+    aria-live={live}
   >
     <div className="ff-notice__body">{children}</div>
     {onClose && (

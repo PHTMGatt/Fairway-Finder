@@ -16,6 +16,17 @@ describe('Notice', () => {
     expect(html).toContain('ff-notice--info');
   });
 
+  it('adds aria-live only when asked', () => {
+    expect(renderToStaticMarkup(<Notice tone="danger">x</Notice>)).not.toContain('aria-live');
+    const html = renderToStaticMarkup(
+      <Notice tone="danger" live="polite">
+        x
+      </Notice>
+    );
+    expect(html).toContain('role="alert"');
+    expect(html).toContain('aria-live="polite"');
+  });
+
   it('shows a dismiss button only when closable', () => {
     expect(renderToStaticMarkup(<Notice>Hi</Notice>)).not.toContain('Dismiss');
     expect(renderToStaticMarkup(<Notice onClose={() => {}}>Hi</Notice>)).toContain(

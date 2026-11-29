@@ -189,6 +189,7 @@ const HandicapTracker: React.FC = () => {
         <Notice
           tone={feedback.kind === 'error' ? 'danger' : feedback.kind}
           className="handicap-feedback"
+          live="polite"
         >
           {feedback.message}
         </Notice>
