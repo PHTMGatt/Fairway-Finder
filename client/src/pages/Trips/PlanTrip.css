@@ -139,6 +139,15 @@
     display: none;
   }
 
+  /* The one visible row has room to spare vertically, so let the full address wrap instead of
+     ending in an ellipsis beside the rating and Change. */
+  .plan-trip__results-wrap.is-collapsed .ff-row__meta {
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    white-space: normal;
+  }
+
   .plan-trip__results-wrap.is-collapsed .plan-trip__change {
     display: inline-flex;
     align-items: center;
