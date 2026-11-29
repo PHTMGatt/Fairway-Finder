@@ -97,3 +97,61 @@
     gap: var(--ff-space-3);
   }
 }
+
+.plan-trip__check {
+  color: var(--ff-green);
+  margin-left: var(--ff-space-2);
+  vertical-align: middle;
+}
+
+.plan-trip__rating {
+  vertical-align: middle;
+}
+
+.plan-trip__change {
+  display: none;
+}
+
+/* Under 960px a chosen course collapses the list to its row, with a Change button to reopen it. */
+@media (max-width: 959px) {
+  .plan-trip__results-wrap.is-collapsed {
+    display: flex;
+    align-items: center;
+    gap: var(--ff-space-2);
+    margin-top: var(--ff-space-3);
+    border-top: 1px solid var(--ff-line);
+  }
+
+  .plan-trip__results-wrap.is-collapsed .plan-trip__results {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    max-height: none;
+    border-top: 0;
+  }
+
+  .plan-trip__results-wrap.is-collapsed .plan-trip__results li:not(.is-selected) {
+    display: none;
+  }
+
+  .plan-trip__results-wrap.is-collapsed .plan-trip__change {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-width: var(--ff-tap);
+    min-height: var(--ff-tap);
+    padding: 0 var(--ff-space-3);
+    background: none;
+    border: 0;
+    color: var(--ff-green);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .plan-trip__results-wrap.is-collapsed .plan-trip__change:focus-visible {
+    outline: 2px solid var(--ff-green);
+    outline-offset: -2px;
+  }
+}

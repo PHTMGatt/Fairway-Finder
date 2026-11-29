@@ -1,13 +1,15 @@
 // client/src/pages/Trips/PlanTrip.tsx
-import React, { useState, FormEvent } from 'react';
+import React, { useEffect, useRef, useState, FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../pages/Auth/AuthContext';
 import { useMutation } from '@apollo/client';
 import { ADD_TRIP } from '../../utils/mutations';
 import { QUERY_TRIPS } from '../../utils/queries';
 import Notice from '../../components/ui/Notice';
-import { Button, Field, ListRow, PageHeader, Panel } from '../../components/ui/primitives';
-import { FaStar } from 'react-icons/fa';
+import { Button, Field, PageHeader, Panel } from '../../components/ui/primitives';
+import CourseResults from './CourseResults';
+import { nextTripName } from './planTripForm';
+import { todayIso } from '../Courses/useStartRound';
 import LocationAutocomplete from '../../components/LocationAutocomplete/LocationAutocomplete';
 import { useCourseSearch } from '../Courses/useCourseSearch';
 import {
@@ -16,13 +18,6 @@ import {
   toTripCourseInput,
 } from './planTripCourse';
 import './PlanTrip.css';
-
-const rating = (course: CourseSearchResult) =>
-  typeof course.rating === 'number' ? (
-    <span className="plan-trip__rating" aria-label={`Rated ${course.rating} out of 5`}>
-      <FaStar aria-hidden="true" /> {course.rating.toFixed(1)}
-    </span>
-  ) : undefined;
 
 const PlanTrip: React.FC = () => {
   const { isLoggedIn } = useAuth();
@@ -46,13 +41,29 @@ const PlanTrip: React.FC = () => {
     prefill.course
   );
 
-  const [tripName, setTripName] = useState<string>('');
-  const [tripDate, setTripDate] = useState<string>('');
+  // Trip name follows the course until the user types their own; lastAutoName tells the two apart.
+  const [tripName, setTripName] = useState<string>(prefill.course?.name ?? '');
+  const lastAutoName = useRef<string>(prefill.course?.name ?? '');
+  // Local calendar day, not the UTC one; fixed for this visit so value and min agree.
+  const [today] = useState<string>(() => todayIso());
+  // Below 960px a chosen course collapses the results to that row; Change brings the list back.
+  const [collapsed, setCollapsed] = useState(false);
+  const [listNote, setListNote] = useState('');
+  const resultsRef = useRef<HTMLUListElement>(null);
+  const focusSelected = useRef(false);
+  const [tripDate, setTripDate] = useState<string>(today);
   const [submitError, setSubmitError] = useState<string>('');
 
   const [addTrip, { loading: savingTrip }] = useMutation(ADD_TRIP, {
     refetchQueries: [{ query: QUERY_TRIPS }],
   });
+
+  useEffect(() => {
+    if (!collapsed && focusSelected.current) {
+      focusSelected.current = false;
+      resultsRef.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
+    }
+  }, [collapsed]);
 
   if (!isLoggedIn) {
     return <Navigate to="/login" replace />;
@@ -61,10 +72,27 @@ const PlanTrip: React.FC = () => {
   const handleCourseSearch = (e: FormEvent) => {
     e.preventDefault();
     setSelectedCourse(null);
+    setCollapsed(false);
+    setListNote('');
     void search(searchCity);
   };
 
-  const handleTripSave = async (e: FormEvent) => {
+  const handleSelectCourse = (course: CourseSearchResult) => {
+    setSelectedCourse(course);
+    const previousAuto = lastAutoName.current;
+    setTripName((current) => nextTripName(current, previousAuto, course.name));
+    lastAutoName.current = course.name;
+    setCollapsed(true);
+    setListNote('');
+  };
+
+  const handleChangeCourse = () => {
+    focusSelected.current = true;
+    setCollapsed(false);
+    setListNote(`Showing all ${courseOptions.length} courses.`);
+  };
+
+  const handleTripSave =async (e: FormEvent) => {
     e.preventDefault();
     setSubmitError('');
 
@@ -124,21 +152,18 @@ const PlanTrip: React.FC = () => {
         )}
 
         {courseOptions.length > 0 && (
-          <ul className="plan-trip__results" aria-label="Course search results">
-            {courseOptions.map((course) => (
-              <li key={course.place_id}>
-                <ListRow
-                  title={course.name}
-                  meta={course.address || 'Address unavailable'}
-                  trailing={rating(course)}
-                  onClick={() => setSelectedCourse(course)}
-                  pressed={selectedCourse?.place_id === course.place_id}
-                  chevron={false}
-                />
-              </li>
-            ))}
-          </ul>
+          <CourseResults
+            ref={resultsRef}
+            courses={courseOptions}
+            selectedId={selectedCourse?.place_id ?? null}
+            collapsed={collapsed}
+            onSelect={handleSelectCourse}
+            onChange={handleChangeCourse}
+          />
         )}
+        <span className="ff-visually-hidden" role="status">
+          {listNote}
+        </span>
       </Panel>
 
       <Panel title="Details">
@@ -164,7 +189,7 @@ const PlanTrip: React.FC = () => {
             />
           </Field>
           <Field label="Play date">
-            <input type="date" value={tripDate} onChange={(e) => setTripDate(e.target.value)} />
+            <input type="date" value={tripDate} min={today} onChange={(e) => setTripDate(e.target.value)} />
           </Field>
           <Button type="submit" block disabled={savingTrip || !selectedCourse}>
             {savingTrip ? 'Saving…' : 'Create Trip'}
