@@ -3,14 +3,21 @@ import { WeatherData } from '../../utils/weatherApi';
 
 export interface Conditions {
   tempF: number;
-  humidity: number;
+  humidity: number | null;
   precipitation: number;
-  windSpeed: number;
+  windSpeed: number | null;
   iconCode: string;
   main: string;
   description: string;
   name: string;
 }
+
+/** The provider's value if it is a real number in range, otherwise null. */
+const reading = (value: unknown, max = Number.MAX_VALUE): number | null =>
+  typeof value === 'number' && value >= 0 && value <= max ? value : null;
+
+export const formatReading = (value: number | null, unit: string): string =>
+  value === null ? 'Unavailable' : `${value}${unit}`;
 
 /** What the Weather page shows, or null when the provider sent an incomplete body. */
 export const toConditions = (data: WeatherData): Conditions | null => {
@@ -19,9 +26,9 @@ export const toConditions = (data: WeatherData): Conditions | null => {
 
   return {
     tempF: data.main.temp,
-    humidity: data.main.humidity,
+    humidity: reading(data.main.humidity, 100),
     precipitation: data.rain?.['1h'] ?? data.snow?.['1h'] ?? 0,
-    windSpeed: data.wind?.speed ?? 0,
+    windSpeed: reading(data.wind?.speed),
     iconCode: now.icon ?? '',
     main: now.main ?? '',
     description: now.description,

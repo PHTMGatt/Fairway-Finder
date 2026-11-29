@@ -16,7 +16,7 @@ import Notice from '../../components/ui/Notice';
 import { Button, Field, PageHeader, Panel } from '../../components/ui/primitives';
 import ToggleSwitch from '../../components/ToggleSwitch/ToggleSwitch';
 import { useWeather } from '../../utils/useWeather';
-import { toConditions } from './weatherConditions';
+import { formatReading, toConditions } from './weatherConditions';
 import './Weather.css';
 
 const iconMap: Record<string, JSX.Element> = {
@@ -145,12 +145,12 @@ const Weather: React.FC = () => {
             <div className="weather-result__detail">
               <WiRaindrops aria-hidden="true" />
               <span>Humidity</span>
-              <strong>{weather.humidity}%</strong>
+              <strong>{formatReading(weather.humidity, '%')}</strong>
             </div>
             <div className="weather-result__detail">
               <WiStrongWind aria-hidden="true" />
               <span>Wind</span>
-              <strong>{weather.windSpeed} mph</strong>
+              <strong>{formatReading(weather.windSpeed, ' mph')}</strong>
             </div>
           </>
         ) : !loading ? (
