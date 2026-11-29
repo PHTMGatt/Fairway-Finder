@@ -5,6 +5,7 @@ import Notice from '../../components/ui/Notice';
 import { Button, Chip, Field, Panel } from '../../components/ui/primitives';
 import { PersistedTripCourse } from './tripDetailsCourse';
 import { WeatherData } from '../../utils/weatherApi';
+import { formatReading, reading } from '../Weather/weatherConditions';
 import { useTripWeather } from './useTripWeather';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -18,12 +19,20 @@ const displayDate = (value: string) => {
   });
 };
 
+// Chips carry only an icon, so a missing reading has to say which one it is.
+const chipText = (label: string, value: number | null, unit: string) =>
+  value === null ? `${label}: ${formatReading(value, unit)}` : formatReading(value, unit);
+
 const Conditions: React.FC<{ weather: WeatherData; tripDate?: string | null }> = ({
   weather,
   tripDate,
 }) => {
   const forecast = weather.forecast ?? null;
   const precip = weather.rain?.['1h'] ?? weather.snow?.['1h'] ?? 0;
+  // The provider can leave out whole sections, whatever the type says.
+  const temp = weather.main?.temp;
+  const humidity = reading(weather.main?.humidity, 100);
+  const windSpeed = reading(forecast ? forecast.windSpeed : weather.wind?.speed);
 
   return (
     <div className="trip-details__weather">
@@ -32,19 +41,23 @@ const Conditions: React.FC<{ weather: WeatherData; tripDate?: string | null }> =
         <span>
           {forecast
             ? `Trip forecast · ${displayDate(forecast.date)}`
-            : weather.weather[0]?.description || 'Current conditions'}
+            : weather.weather?.[0]?.description || 'Current conditions'}
         </span>
       </p>
       <p className="trip-details__temperature">
         {forecast
           ? `${Math.round(forecast.tempMax)}° / ${Math.round(forecast.tempMin)}°F`
-          : `${Math.round(weather.main.temp)}°F`}
+          : Number.isFinite(temp)
+            ? `${Math.round(temp)}°F`
+            : 'Temp unavailable'}
       </p>
       <div className="trip-details__chips">
         <Chip icon={<WiRain />}>{forecast ? forecast.precipitation : precip} mm</Chip>
-        {!forecast && <Chip icon={<WiRaindrops />}>{weather.main.humidity}%</Chip>}
+        {!forecast && (
+          <Chip icon={<WiRaindrops />}>{chipText('Humidity', humidity, '%')}</Chip>
+        )}
         <Chip icon={<WiStrongWind />}>
-          {forecast ? `${forecast.windSpeed} mph max` : `${weather.wind.speed} mph`}
+          {chipText('Wind', windSpeed, forecast ? ' mph max' : ' mph')}
         </Chip>
       </div>
       {weather.forecastStatus === 'outside-window' && tripDate && (

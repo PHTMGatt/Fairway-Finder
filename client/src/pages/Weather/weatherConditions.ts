@@ -13,7 +13,7 @@ export interface Conditions {
 }
 
 /** The provider's value if it is a real number in range, otherwise null. */
-const reading = (value: unknown, max = Number.MAX_VALUE): number | null =>
+export const reading = (value: unknown, max = Number.MAX_VALUE): number | null =>
   typeof value === 'number' && value >= 0 && value <= max ? value : null;
 
 export const formatReading = (value: number | null, unit: string): string =>
