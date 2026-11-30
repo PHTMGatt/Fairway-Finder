@@ -61,6 +61,15 @@ describe('TripWeatherPanel readings', () => {
     expect(chips({ ...body, wind: { speed } })).toEqual(['0 mm', '40%', 'Wind: Unavailable']);
   });
 
+  it.each(['rain', 'snow'])('marks a %s block without a number as unavailable', (kind) => {
+    const data = { ...body, [kind]: { '1h': null } };
+    expect(chips(data)).toEqual(['Precipitation: Unavailable', '40%', '6 mph']);
+  });
+
+  it('keeps zero rain', () => {
+    expect(chips({ ...body, rain: { '1h': 0 } })).toEqual(['0 mm', '40%', '6 mph']);
+  });
+
   it('keeps the forecast wind unit, including zero', () => {
     expect(chips({ ...body, forecast })).toEqual(['2 mm', '12 mph max']);
     expect(chips({ ...body, forecast: { ...forecast, windSpeed: 0 } })).toEqual(['2 mm', '0 mph max']);

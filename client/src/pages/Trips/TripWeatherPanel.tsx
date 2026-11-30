@@ -5,7 +5,7 @@ import Notice from '../../components/ui/Notice';
 import { Button, Chip, Field, Panel } from '../../components/ui/primitives';
 import { PersistedTripCourse } from './tripDetailsCourse';
 import { WeatherData } from '../../utils/weatherApi';
-import { formatReading, reading } from '../Weather/weatherConditions';
+import { formatReading, precipitationReading, reading } from '../Weather/weatherConditions';
 import { useTripWeather } from './useTripWeather';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -28,7 +28,7 @@ const Conditions: React.FC<{ weather: WeatherData; tripDate?: string | null }> =
   tripDate,
 }) => {
   const forecast = weather.forecast ?? null;
-  const precip = weather.rain?.['1h'] ?? weather.snow?.['1h'] ?? 0;
+  const precip = forecast ? forecast.precipitation : precipitationReading(weather);
   // The provider can leave out whole sections, whatever the type says.
   const temp = weather.main?.temp;
   const humidity = reading(weather.main?.humidity, 100);
@@ -52,7 +52,7 @@ const Conditions: React.FC<{ weather: WeatherData; tripDate?: string | null }> =
             : 'Temp unavailable'}
       </p>
       <div className="trip-details__chips">
-        <Chip icon={<WiRain />}>{forecast ? forecast.precipitation : precip} mm</Chip>
+        <Chip icon={<WiRain />}>{chipText('Precipitation', precip, ' mm')}</Chip>
         {!forecast && (
           <Chip icon={<WiRaindrops />}>{chipText('Humidity', humidity, '%')}</Chip>
         )}

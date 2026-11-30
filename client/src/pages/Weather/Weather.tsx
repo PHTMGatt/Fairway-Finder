@@ -140,7 +140,7 @@ const Weather: React.FC = () => {
             <div className="weather-result__detail">
               <WiRain aria-hidden="true" />
               <span>Precipitation</span>
-              <strong>{weather.precipitation} mm</strong>
+              <strong>{formatReading(weather.precipitation, ' mm')}</strong>
             </div>
             <div className="weather-result__detail">
               <WiRaindrops aria-hidden="true" />

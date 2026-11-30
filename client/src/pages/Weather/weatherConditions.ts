@@ -4,7 +4,7 @@ import { WeatherData } from '../../utils/weatherApi';
 export interface Conditions {
   tempF: number;
   humidity: number | null;
-  precipitation: number;
+  precipitation: number | null;
   windSpeed: number | null;
   iconCode: string;
   main: string;
@@ -19,6 +19,12 @@ export const reading = (value: unknown, max = Number.MAX_VALUE): number | null =
 export const formatReading = (value: number | null, unit: string): string =>
   value === null ? 'Unavailable' : `${value}${unit}`;
 
+/** Rain or snow in mm. No block means none fell; a block without a number is unknown. */
+export const precipitationReading = (data: Pick<WeatherData, 'rain' | 'snow'>): number | null => {
+  const block = data.rain ?? data.snow;
+  return block ? reading(block['1h']) : 0;
+};
+
 /** What the Weather page shows, or null when the provider sent an incomplete body. */
 export const toConditions = (data: WeatherData): Conditions | null => {
   const now = data.weather?.[0];
@@ -27,7 +33,7 @@ export const toConditions = (data: WeatherData): Conditions | null => {
   return {
     tempF: data.main.temp,
     humidity: reading(data.main.humidity, 100),
-    precipitation: data.rain?.['1h'] ?? data.snow?.['1h'] ?? 0,
+    precipitation: precipitationReading(data),
     windSpeed: reading(data.wind?.speed),
     iconCode: now.icon ?? '',
     main: now.main ?? '',

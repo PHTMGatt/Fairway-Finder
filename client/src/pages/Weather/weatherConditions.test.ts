@@ -38,6 +38,16 @@ describe('toConditions', () => {
     expect(toConditions(data)).toMatchObject({ humidity: 0, windSpeed: 0 });
   });
 
+  it.each(['rain', 'snow'])('marks a %s block without a number as unavailable', (kind) => {
+    const data = { ...body, rain: undefined, [kind]: { '1h': null } } as unknown as WeatherData;
+    expect(toConditions(data)?.precipitation).toBeNull();
+  });
+
+  it('keeps zero rain, and counts no rain block as none', () => {
+    expect(toConditions({ ...body, rain: { '1h': 0 } })?.precipitation).toBe(0);
+    expect(toConditions({ ...body, rain: undefined })?.precipitation).toBe(0);
+  });
+
   it('labels a reading, or says it is unavailable', () => {
     expect(formatReading(0, ' mph')).toBe('0 mph');
     expect(formatReading(40, '%')).toBe('40%');
