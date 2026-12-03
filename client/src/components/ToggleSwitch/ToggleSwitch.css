@@ -1,52 +1,68 @@
-/* src/components/ToggleSwitch/'ToggleSwitch.css' */
-/*Note; toggle wrapper layout */
+/* ToggleSwitch: the checkbox stays focusable (visually hidden, never display: none). */
 .toggle-switch {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--ff-space-2);
 }
 
-/*Note; label text */
 .toggle-switch__label {
-  font-size: 0.9rem;
-  color: #1f3b24;
+  color: var(--ff-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
-/*Note; hide checkbox input */
 .toggle-switch__checkbox {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-/*Note; visual track */
+/* The label is the full tap target; ::before draws the 26px track, ::after the knob. */
 .toggle-switch__slider {
   position: relative;
-  width: 46px;
-  height: 24px;
-  background: rgba(255, 255, 255, 0.6);
-  border-radius: 12px;
+  width: 48px;
+  height: var(--ff-tap);
+  border-radius: var(--ff-radius-sm);
   cursor: pointer;
-  transition: background 0.3s;
-  border: 1px solid rgba(31, 59, 36, 0.5);
 }
 
-/*Note; knob */
+.toggle-switch__slider::before {
+  content: '';
+  position: absolute;
+  inset: 9px 0;
+  border: 1px solid var(--ff-line-strong);
+  border-radius: var(--ff-radius-pill);
+  background: var(--ff-bg-soft);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
 .toggle-switch__slider::after {
   content: '';
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 20px;
-  height: 20px;
-  background: #ffffff;
+  top: 13px;
+  left: 4px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-  transition: transform 0.3s;
+  background: var(--ff-muted);
+  transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
-/*Note; active track & knob position */
-.toggle-switch__checkbox:checked + .toggle-switch__slider {
-  background: rgba(31, 59, 36, 0.8);
+.toggle-switch__checkbox:checked + .toggle-switch__slider::before {
+  border-color: var(--ff-success-line);
+  background: var(--ff-success-bg);
 }
+
 .toggle-switch__checkbox:checked + .toggle-switch__slider::after {
   transform: translateX(22px);
+  background: var(--ff-green);
+}
+
+.toggle-switch__checkbox:focus-visible + .toggle-switch__slider {
+  outline: 2px solid var(--ff-green);
+  outline-offset: 2px;
 }

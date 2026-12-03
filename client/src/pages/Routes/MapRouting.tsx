@@ -5,11 +5,20 @@ import { useLocation } from 'react-router-dom';
 import { FaFlagCheckered, FaMapMarkerAlt, FaRoute } from 'react-icons/fa';
 import GoogleMapView from '../../components/MapView/GoogleMapView';
 import LocationAutocomplete from '../../components/LocationAutocomplete/LocationAutocomplete';
+import Notice from '../../components/ui/Notice';
+import { Button, Chip, Field, PageHeader, Panel } from '../../components/ui/primitives';
 import { hasGoogleMapsKey } from '../../utils/mapCapability';
 import { canPlanRoute, readRoutePlannerPrefill } from './routePlanner';
 import './MapRouting.css';
 
 type FilterType = 'golf_course' | 'restaurant' | 'gas_station' | 'rest_area';
+
+const FILTERS: Array<{ type: FilterType; label: string }> = [
+  { type: 'golf_course', label: '⛳ Golf' },
+  { type: 'restaurant', label: '🍔 Food' },
+  { type: 'gas_station', label: '⛽ Gas' },
+  { type: 'rest_area', label: '💤 Rest' },
+];
 
 const MapRouting: React.FC = () => {
   const location = useLocation();
@@ -51,146 +60,120 @@ const MapRouting: React.FC = () => {
 
   return (
     <main className="map-routing">
-      <header className="map-routing__hero">
-        <div>
-          <p className="map-routing__eyebrow">Trip routing</p>
-          <h1 className="map-routing__title">Get the group from here to the first tee.</h1>
-          <p className="map-routing__intro">
-            {destination
-              ? 'Your saved course is ready. Add where you are starting, then build the route and nearby stops.'
-              : 'Choose a start and destination. Fairway Finder keeps the map quiet until you are ready to load the route.'}
-          </p>
-        </div>
-        <div className="map-routing__hero-mark" aria-hidden="true">
-          <FaRoute />
-        </div>
-      </header>
+      <PageHeader
+        title="Get the group from here to the first tee."
+        className="map-routing__header"
+      />
 
-      <section className="map-routing__workspace" aria-labelledby="route-controls-title">
-        <div className="map-routing__controls">
-          <div className="map-routing__controls-heading">
-            <div>
-              <p className="map-routing__eyebrow">Drive plan</p>
-              <h2 id="route-controls-title">Build your route</h2>
-            </div>
-            <span className={`map-routing__readiness${readyToPlan ? ' is-ready' : ''}`}>
-              {readyToPlan ? 'Ready to route' : 'Add both locations'}
-            </span>
-          </div>
-
-          <form className="map-routing__form" onSubmit={handleSubmit}>
-            <label className="map-routing__field">
-              <span><FaMapMarkerAlt aria-hidden="true" /> Starting point</span>
+      <Panel
+        title="Build your route"
+        titleId="route-controls-title"
+        className="map-routing__controls"
+        action={
+          <Chip tone={readyToPlan ? 'accent' : 'muted'}>
+            {readyToPlan ? 'Ready to route' : 'Add both locations'}
+          </Chip>
+        }
+      >
+        <form className="map-routing__form" onSubmit={handleSubmit}>
+          <Field
+            className="map-routing__field"
+            label={<><FaMapMarkerAlt aria-hidden="true" /> Starting point</>}
+          >
+            {({ id }) => (
               <LocationAutocomplete
+                id={id}
                 value={origin}
                 onChange={handleOriginChange}
                 placeholder="Start location"
-                inputClassName="map-routing__input"
+                inputClassName="ff-input"
                 ariaLabel="Route start location"
               />
-            </label>
-            <label className="map-routing__field">
-              <span><FaFlagCheckered aria-hidden="true" /> Course / destination</span>
+            )}
+          </Field>
+          <Field
+            className="map-routing__field"
+            label={<><FaFlagCheckered aria-hidden="true" /> Course / destination</>}
+          >
+            {({ id }) => (
               <LocationAutocomplete
+                id={id}
                 value={destination}
                 onChange={handleDestinationChange}
                 placeholder="Destination"
-                inputClassName="map-routing__input"
+                inputClassName="ff-input"
                 ariaLabel="Route destination"
               />
-            </label>
-            <button className="map-routing__btn" type="submit" disabled={!readyToPlan}>
-              <FaRoute aria-hidden="true" />
-              Plan Route
-            </button>
-          </form>
+            )}
+          </Field>
+          <Button
+            type="submit"
+            block
+            className="map-routing__submit"
+            icon={<FaRoute />}
+            disabled={!readyToPlan}
+          >
+            Plan Route
+          </Button>
+        </form>
 
-          {interactiveMapAvailable ? (
-            <div className="map-routing__poi">
-              <span className="map-routing__poi-label">Show along the route</span>
-              <div className="map-routing__filters" aria-label="Route points of interest">
-                <button
-                  type="button"
-                  onClick={() => toggleFilter('golf_course')}
-                  className={`filter-btn ${filters.includes('golf_course') ? 'active' : ''}`}
-                  aria-pressed={filters.includes('golf_course')}
+        {interactiveMapAvailable ? (
+          <div className="map-routing__poi">
+            <span>Show along the route</span>
+            <div className="map-routing__filters" aria-label="Route points of interest">
+              {FILTERS.map(({ type, label }) => (
+                <Button
+                  key={type}
+                  variant={filters.includes(type) ? 'primary' : 'secondary'}
+                  onClick={() => toggleFilter(type)}
+                  aria-pressed={filters.includes(type)}
                 >
-                  ⛳ Golf
-                </button>
-                <button
-                  type="button"
-                  onClick={() => toggleFilter('restaurant')}
-                  className={`filter-btn ${filters.includes('restaurant') ? 'active' : ''}`}
-                  aria-pressed={filters.includes('restaurant')}
-                >
-                  🍔 Food
-                </button>
-                <button
-                  type="button"
-                  onClick={() => toggleFilter('gas_station')}
-                  className={`filter-btn ${filters.includes('gas_station') ? 'active' : ''}`}
-                  aria-pressed={filters.includes('gas_station')}
-                >
-                  ⛽ Gas
-                </button>
-                <button
-                  type="button"
-                  onClick={() => toggleFilter('rest_area')}
-                  className={`filter-btn ${filters.includes('rest_area') ? 'active' : ''}`}
-                  aria-pressed={filters.includes('rest_area')}
-                >
-                  💤 Rest
-                </button>
-              </div>
+                  {label}
+                </Button>
+              ))}
             </div>
-          ) : (
-            <div className="map-routing__capability" role="status">
-              <strong>Interactive map unavailable here.</strong>
-              <span>Fairway Finder can still hand the route off to Google Maps.</span>
-            </div>
-          )}
-        </div>
+          </div>
+        ) : (
+          <Notice className="map-routing__capability">
+            <strong>Interactive map unavailable here.</strong>
+            <span>Fairway Finder can still hand the route off to Google Maps.</span>
+          </Notice>
+        )}
+      </Panel>
 
-        <div className={`map-routing__map${submitted ? '' : ' map-routing__map--empty'}`}>
-          {submitted && interactiveMapAvailable ? (
-            <>
-              <div className="map-overlay">Drag the map to explore your route</div>
-              <GoogleMapView
-                origin={origin}
-                destination={destination}
-                maxDistance="30"
-                filters={filters}
-              />
-            </>
-          ) : (
-            <div className="map-routing__empty">
-              <span className="map-routing__empty-icon" aria-hidden="true">⌖</span>
-              <strong>
-                {submitted && !interactiveMapAvailable
-                  ? 'Interactive map unavailable.'
-                  : 'No route loaded yet.'}
-              </strong>
-              <span>
-                {submitted && !interactiveMapAvailable
-                  ? 'Use the external directions link below.'
-                  : destination
-                    ? 'Add your starting point, then select Plan Route.'
-                    : 'Choose a start and destination, then select Plan Route.'}
-              </span>
-              {submitted && externalDirectionsUrl && (
-                <a
-                  className="map-routing__btn map-routing__btn--external"
-                  href={externalDirectionsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open directions in Google Maps
-                </a>
-              )}
-            </div>
-          )}
-        </div>
-      </section>
+      <Panel as="div" className="map-routing__map">
+        {submitted && interactiveMapAvailable ? (
+          <>
+            <div className="map-overlay">Drag the map to explore your route</div>
+            <GoogleMapView
+              origin={origin}
+              destination={destination}
+              maxDistance="30"
+              filters={filters}
+            />
+          </>
+        ) : (
+          <div className="map-routing__empty">
+            <strong>
+              {submitted && !interactiveMapAvailable
+                ? 'Interactive map unavailable.'
+                : 'No route loaded yet.'}
+            </strong>
+            <span>
+              {submitted && !interactiveMapAvailable
+                ? 'Use the external directions link below.'
+                : destination
+                  ? 'Add your starting point, then select Plan Route.'
+                  : 'Choose a start and destination, then select Plan Route.'}
+            </span>
+            {submitted && externalDirectionsUrl && (
+              <Button href={externalDirectionsUrl} target="_blank" rel="noopener noreferrer">
+                Open directions in Google Maps
+              </Button>
+            )}
+          </div>
+        )}
+      </Panel>
     </main>
   );
 };
