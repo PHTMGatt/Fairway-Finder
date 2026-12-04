@@ -114,7 +114,8 @@
   vertical-align: middle;
 }
 
-.plan-trip__change {
+.plan-trip__change,
+.plan-trip__address-short {
   display: none;
 }
 
@@ -139,13 +140,22 @@
     display: none;
   }
 
-  /* The one visible row has room to spare vertically, so let the full address wrap instead of
-     ending in an ellipsis beside the rating and Change. */
-  .plan-trip__results-wrap.is-collapsed .ff-row__meta {
-    overflow: visible;
-    overflow-wrap: anywhere;
-    text-overflow: clip;
+  /* The one visible row names the course in up to two lines over a one-line "City, ST"; the full
+     address is in the Details card right below. */
+  .plan-trip__results-wrap.is-collapsed .ff-row__title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     white-space: normal;
+  }
+
+  .plan-trip__results-wrap.is-collapsed .plan-trip__address-full {
+    display: none;
+  }
+
+  .plan-trip__results-wrap.is-collapsed .plan-trip__address-short {
+    display: inline;
   }
 
   .plan-trip__results-wrap.is-collapsed .plan-trip__change {
@@ -167,5 +177,17 @@
   .plan-trip__results-wrap.is-collapsed .plan-trip__change:focus-visible {
     outline: 2px solid var(--ff-green);
     outline-offset: -2px;
+  }
+}
+
+/* On the narrowest phones the text gets the full row width and rating + check drop below it. */
+@media (max-width: 599px) {
+  .plan-trip__results-wrap.is-collapsed .ff-row {
+    flex-wrap: wrap;
+    row-gap: var(--ff-space-1);
+  }
+
+  .plan-trip__results-wrap.is-collapsed .ff-row__text {
+    flex: 1 0 100%;
   }
 }
