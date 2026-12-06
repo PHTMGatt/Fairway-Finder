@@ -899,7 +899,7 @@
       "thumb": {
         "selector": "[data-cdr=\"ff-scorecard\"]",
         "w": 1152,
-        "h": 760
+        "h": 1020
       }
     },
     "ff-info": {
