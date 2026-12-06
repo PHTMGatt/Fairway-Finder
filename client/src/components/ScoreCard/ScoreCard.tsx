@@ -6,8 +6,8 @@ import Notice from '../ui/Notice';
 import { Button, Field } from '../ui/primitives';
 import CardView from './CardView';
 import HoleView from './HoleView';
-import { holesPlayed, nextOpenHole, roundDifferential } from './scorecardUtils';
-import { PlayerSubdoc, useScorecard } from './useScorecard';
+import { handicapLabel, nextOpenHole } from './scorecardUtils';
+import { useScorecard } from './useScorecard';
 import './ScoreCard.css';
 
 export { default as ScoreInput } from './ScoreInput';
@@ -18,14 +18,6 @@ interface ScoreCardProps {
   courseRating?: number | null;
   slope?: number | null;
 }
-
-const handicapLabel = (player: PlayerSubdoc, courseRating?: number | null, slope?: number | null) => {
-  const diff = roundDifferential(player.score, courseRating, slope);
-  if (diff !== null) return `Handicap ${diff.toFixed(1)}`;
-  return courseRating && slope
-    ? `Handicap after 18 (${holesPlayed(player.score)}/18)`
-    : 'Handicap needs course rating';
-};
 
 const ScoreCard: React.FC<ScoreCardProps> = ({ tripId, courseRating, slope }) => {
   const { trip, loading, error, players, addingPlayer, saveError, add, remove, setScore } =
