@@ -68,6 +68,7 @@ const Login: React.FC = () => {
             <input
               name="email"
               type="email"
+              autoComplete="email"
               placeholder="Email"
               value={credentials.email}
               onChange={handleChange}
@@ -77,6 +78,7 @@ const Login: React.FC = () => {
             <input
               name="password"
               type="password"
+              autoComplete="current-password"
               placeholder="Password"
               value={credentials.password}
               onChange={handleChange}
