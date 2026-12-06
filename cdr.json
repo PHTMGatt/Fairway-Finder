@@ -1,0 +1,1185 @@
+{
+  "project": "fairway",
+  "name": "Fairway Finder",
+  "order": 4,
+  "worker": "local_ee57b832",
+  "gold": {
+    "repo": "D:/Code/Fairway-Finder",
+    "branch": "main"
+  },
+  "note": "BASE = 4620 as served: branch gw/ff-cdr-1206 (= #85 look + data-cdr hooks, 0 px differ from the old 4620 at 1440x900, 390x844 and 844x390). Looks are Development's (GO CRAZY remix plus new ones), each a switch on <html> read by the repo's html[data-cdr-ff-*] CSS. The reviewer's own props stay as tweaks.",
+  "pages": [
+    {
+      "id": "trip",
+      "name": "Round page",
+      "live": "http://127.0.0.1:4620/trip/1",
+      "init": {
+        "localStorage": {
+          "id_token": "eyJhbGciOiJub25lIn0.eyJleHAiOjE5MjQ5OTIwMDAsImRhdGEiOnsiX2lkIjoidTEiLCJuYW1lIjoiRGVtbyBHb2xmZXIiLCJlbWFpbCI6ImRlbW9AZXhhbXBsZS50ZXN0In19.x"
+        }
+      },
+      "components": [
+        "ff-nav",
+        "ff-header",
+        "ff-scorecard",
+        "ff-info"
+      ]
+    }
+  ],
+  "components": {
+    "ff-nav": {
+      "id": "ff-nav",
+      "name": "Side nav",
+      "root": "[data-cdr=\"ff-nav\"]",
+      "bps": [
+        {
+          "id": "desktop",
+          "label": "Wide (900+)",
+          "min": 900,
+          "media": "(min-width: 900px) and (min-height: 541px)"
+        },
+        {
+          "id": "tablet",
+          "label": "Mid (600-899)",
+          "min": 600,
+          "media": "(min-width: 600px) and (max-width: 899px) and (min-height: 541px)"
+        },
+        {
+          "id": "phone",
+          "label": "Small (599 and under, or 540 tall)",
+          "min": 0,
+          "media": "(max-width: 599px), (max-height: 540px)",
+          "maxHeight": 540
+        }
+      ],
+      "alias": {
+        "NS": ".nav-side",
+        "I": ".nav-side__item",
+        "IA": ".nav-side__item.is-active",
+        "IAS": ".nav-side__item.is-active svg",
+        "HTML": "html"
+      },
+      "gold": {
+        "desktop": {
+          "activeStyle": "tint",
+          "itemHeight": 44,
+          "sideBg": "fade",
+          "navFlat": "off",
+          "navType": "off"
+        },
+        "tablet": {
+          "activeStyle": "tint",
+          "itemHeight": 44,
+          "sideBg": "fade",
+          "navFlat": "off",
+          "navType": "off"
+        },
+        "phone": {
+          "activeStyle": "tint",
+          "itemHeight": 44,
+          "sideBg": "fade",
+          "navFlat": "off",
+          "navType": "off"
+        }
+      },
+      "sections": [
+        {
+          "id": "look",
+          "name": "Look",
+          "props": [
+            {
+              "id": "navFlat",
+              "label": "No box on the page you're on",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-ff-navflat",
+              "el": "HTML",
+              "simple": true,
+              "note": "A green bar on the left and bold text mark the page you're on; no filled box (wide screens; phones have no side nav)."
+            },
+            {
+              "id": "navType",
+              "label": "Big Shoulders labels",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-ff-navtype",
+              "el": "HTML",
+              "simple": true,
+              "note": "Nav labels in the condensed Big Shoulders sign face, a little larger."
+            }
+          ]
+        },
+        {
+          "id": "links",
+          "name": "Links",
+          "props": [
+            {
+              "id": "activeStyle",
+              "label": "Current page",
+              "type": "options",
+              "options": [
+                {
+                  "v": "tint",
+                  "label": "Green tint"
+                },
+                {
+                  "v": "solid",
+                  "label": "Solid green"
+                },
+                {
+                  "v": "bar",
+                  "label": "Side bar"
+                }
+              ],
+              "simple": true
+            },
+            {
+              "id": "itemHeight",
+              "label": "Link height",
+              "type": "range",
+              "min": 36,
+              "max": 52,
+              "step": 2,
+              "unit": "px",
+              "simple": true
+            }
+          ]
+        },
+        {
+          "id": "panel",
+          "name": "Panel",
+          "props": [
+            {
+              "id": "sideBg",
+              "label": "Background",
+              "type": "options",
+              "options": [
+                {
+                  "v": "fade",
+                  "label": "Fade"
+                },
+                {
+                  "v": "flat",
+                  "label": "Flat"
+                }
+              ],
+              "simple": true
+            }
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "uses": [
+            "activeStyle"
+          ],
+          "when": {
+            "activeStyle": "solid"
+          },
+          "css": "{IA}{background:var(--ff-green);border-color:transparent;color:var(--ff-on-green)}\n{IAS}{color:var(--ff-on-green)}"
+        },
+        {
+          "uses": [
+            "activeStyle"
+          ],
+          "when": {
+            "activeStyle": "bar"
+          },
+          "css": "{IA}{background:none;border-color:transparent;border-radius:0;box-shadow:inset 3px 0 0 var(--ff-green)}"
+        },
+        {
+          "uses": [
+            "itemHeight"
+          ],
+          "css": "{I}{min-height:{itemHeight}px}"
+        },
+        {
+          "uses": [
+            "sideBg"
+          ],
+          "when": {
+            "sideBg": "flat"
+          },
+          "css": "{NS}{background:var(--ff-panel)}"
+        }
+      ],
+      "conflicts": [],
+      "versions": {
+        "V1": {
+          "name": "Flat",
+          "note": "No filled box: a green bar and bold text mark the page you're on.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "navFlat": "on"
+            },
+            "tablet": {
+              "navFlat": "on"
+            },
+            "phone": {
+              "navFlat": "on"
+            }
+          }
+        },
+        "V2": {
+          "name": "Big Shoulders labels",
+          "note": "Same box, labels in the condensed sign face used on the course signs.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "navType": "on"
+            },
+            "tablet": {
+              "navType": "on"
+            },
+            "phone": {
+              "navType": "on"
+            }
+          }
+        },
+        "V3": {
+          "name": "Flat + Big Shoulders",
+          "note": "Both together.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "navFlat": "on",
+              "navType": "on"
+            },
+            "tablet": {
+              "navFlat": "on",
+              "navType": "on"
+            },
+            "phone": {
+              "navFlat": "on",
+              "navType": "on"
+            }
+          }
+        }
+      },
+      "thumb": {
+        "selector": "[data-cdr=\"ff-nav\"]",
+        "w": 248,
+        "h": 440
+      },
+      "fixed": true
+    },
+    "ff-header": {
+      "id": "ff-header",
+      "name": "Header",
+      "root": "[data-cdr=\"ff-header\"]",
+      "bps": [
+        {
+          "id": "desktop",
+          "label": "Wide (960+)",
+          "min": 960,
+          "media": "(min-width: 960px) and (min-height: 541px)"
+        },
+        {
+          "id": "tablet",
+          "label": "Mid (600-959)",
+          "min": 600,
+          "media": "(min-width: 600px) and (max-width: 959px) and (min-height: 541px)"
+        },
+        {
+          "id": "phone",
+          "label": "Small (599 and under, or 540 tall)",
+          "min": 0,
+          "media": "(max-width: 599px), (max-height: 540px)",
+          "maxHeight": 540
+        }
+      ],
+      "alias": {
+        "H": ".trip-details__header",
+        "HT": ".trip-details__header .ff-page-header__title",
+        "HS": ".trip-details__header .ff-page-header__subtitle",
+        "HTML": "html"
+      },
+      "gold": {
+        "desktop": {
+          "titleSize": 40,
+          "titleCase": "off",
+          "align": "left",
+          "subTone": "muted",
+          "headType": "off",
+          "headRule": "off"
+        },
+        "tablet": {
+          "titleSize": 28,
+          "titleCase": "off",
+          "align": "left",
+          "subTone": "muted",
+          "headType": "off",
+          "headRule": "off"
+        },
+        "phone": {
+          "titleSize": 24,
+          "titleCase": "off",
+          "align": "left",
+          "subTone": "muted",
+          "headType": "off",
+          "headRule": "off"
+        }
+      },
+      "sections": [
+        {
+          "id": "look",
+          "name": "Look",
+          "props": [
+            {
+              "id": "headType",
+              "label": "Big Shoulders title",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-ff-headtype",
+              "el": "HTML",
+              "simple": true,
+              "note": "The trip name in the condensed sign face, larger."
+            },
+            {
+              "id": "headRule",
+              "label": "Printed band",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-ff-headrule",
+              "el": "HTML",
+              "simple": true,
+              "note": "Date and course in bold green, closed by a green rule like a printed card header."
+            }
+          ]
+        },
+        {
+          "id": "title",
+          "name": "Title",
+          "props": [
+            {
+              "id": "titleSize",
+              "label": "Title size",
+              "type": "range",
+              "min": 20,
+              "max": 56,
+              "step": 1,
+              "unit": "px",
+              "simple": true
+            },
+            {
+              "id": "titleCase",
+              "label": "Capitals",
+              "type": "toggle",
+              "options": [
+                {
+                  "v": "on",
+                  "label": "On"
+                },
+                {
+                  "v": "off",
+                  "label": "Off"
+                }
+              ],
+              "simple": true
+            },
+            {
+              "id": "align",
+              "label": "Align",
+              "type": "options",
+              "options": [
+                {
+                  "v": "left",
+                  "label": "Left"
+                },
+                {
+                  "v": "center",
+                  "label": "Centre"
+                }
+              ],
+              "simple": true
+            },
+            {
+              "id": "subTone",
+              "label": "Date line",
+              "type": "options",
+              "options": [
+                {
+                  "v": "muted",
+                  "label": "Grey"
+                },
+                {
+                  "v": "green",
+                  "label": "Green"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "uses": [
+            "titleSize"
+          ],
+          "css": "{HT}{font-size:{titleSize}px}"
+        },
+        {
+          "uses": [
+            "titleCase"
+          ],
+          "when": {
+            "titleCase": "on"
+          },
+          "css": "{HT}{text-transform:uppercase;letter-spacing:.03em}"
+        },
+        {
+          "uses": [
+            "align"
+          ],
+          "when": {
+            "align": "center"
+          },
+          "css": "{H}{justify-content:center;text-align:center}"
+        },
+        {
+          "uses": [
+            "subTone"
+          ],
+          "when": {
+            "subTone": "green"
+          },
+          "css": "{HS}{color:var(--ff-green)}"
+        }
+      ],
+      "conflicts": [],
+      "versions": {
+        "V1": {
+          "name": "Big Shoulders title",
+          "note": "The trip name set like a course sign.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "headType": "on"
+            },
+            "tablet": {
+              "headType": "on"
+            },
+            "phone": {
+              "headType": "on"
+            }
+          }
+        },
+        "V2": {
+          "name": "Printed band",
+          "note": "Date and course in green with a green rule under the header.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "headRule": "on"
+            },
+            "tablet": {
+              "headRule": "on"
+            },
+            "phone": {
+              "headRule": "on"
+            }
+          }
+        },
+        "V3": {
+          "name": "Sign title + band",
+          "note": "Both together.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "headType": "on",
+              "headRule": "on"
+            },
+            "tablet": {
+              "headType": "on",
+              "headRule": "on"
+            },
+            "phone": {
+              "headType": "on",
+              "headRule": "on"
+            }
+          }
+        }
+      },
+      "thumb": {
+        "selector": "[data-cdr=\"ff-header\"]",
+        "w": 1152,
+        "wide": true,
+        "cardH": 50
+      }
+    },
+    "ff-scorecard": {
+      "id": "ff-scorecard",
+      "name": "Scorecard",
+      "root": "[data-cdr=\"ff-scorecard\"]",
+      "bps": [
+        {
+          "id": "desktop",
+          "label": "Wide (960+)",
+          "min": 960,
+          "media": "(min-width: 960px) and (min-height: 541px)"
+        },
+        {
+          "id": "tablet",
+          "label": "Mid (600-959)",
+          "min": 600,
+          "media": "(min-width: 600px) and (max-width: 959px) and (min-height: 541px)"
+        },
+        {
+          "id": "phone",
+          "label": "Small (599 and under, or 540 tall)",
+          "min": 0,
+          "media": "(max-width: 599px), (max-height: 540px)",
+          "maxHeight": 540
+        }
+      ],
+      "alias": {
+        "D": ".scorecard__dots",
+        "DT": ".scorecard__dot",
+        "ST": ".scorecard__step",
+        "V": ".scorecard__value",
+        "HTML": "html"
+      },
+      "gold": {
+        "desktop": {
+          "dotCols": 9,
+          "dotShape": "square",
+          "stepSize": 56,
+          "stepShape": "round",
+          "valueSize": 32,
+          "card": "off",
+          "sign": "off",
+          "strip": "off",
+          "score": "off",
+          "cardType": "off"
+        },
+        "tablet": {
+          "dotCols": 9,
+          "dotShape": "square",
+          "stepSize": 56,
+          "stepShape": "round",
+          "valueSize": 32,
+          "card": "off",
+          "sign": "off",
+          "strip": "off",
+          "score": "off",
+          "cardType": "off"
+        },
+        "phone": {
+          "dotCols": 9,
+          "dotShape": "square",
+          "stepSize": 56,
+          "stepShape": "round",
+          "valueSize": 32,
+          "card": "off",
+          "sign": "off",
+          "strip": "off",
+          "score": "off",
+          "cardType": "off"
+        }
+      },
+      "sections": [
+        {
+          "id": "look",
+          "name": "Look",
+          "props": [
+            {
+              "id": "card",
+              "label": "Printed card",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-ff-card",
+              "el": "HTML",
+              "simple": true,
+              "note": "GO CRAZY remix: the scorecard as light card stock on the dark page."
+            },
+            {
+              "id": "sign",
+              "label": "Hole sign",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-ff-sign",
+              "el": "HTML",
+              "simple": true,
+              "note": "The hole number as a big stacked sign between the arrows."
+            },
+            {
+              "id": "strip",
+              "label": "Out / In strip",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-ff-strip",
+              "el": "HTML",
+              "simple": true,
+              "note": "Holes as a ruled two-row strip, Out 1-9 and In 10-18, like a paper card."
+            },
+            {
+              "id": "score",
+              "label": "Big scores",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-ff-score",
+              "el": "HTML",
+              "simple": true,
+              "note": "Larger score numbers and outlined minus buttons."
+            },
+            {
+              "id": "cardType",
+              "label": "Big Shoulders numbers",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-ff-cardtype",
+              "el": "HTML",
+              "simple": true,
+              "note": "Title, hole number and scores in the condensed sign face."
+            }
+          ]
+        },
+        {
+          "id": "holes",
+          "name": "Holes",
+          "props": [
+            {
+              "id": "dotCols",
+              "label": "Holes per row",
+              "type": "range",
+              "min": 6,
+              "max": 18,
+              "step": 3,
+              "simple": true
+            },
+            {
+              "id": "dotShape",
+              "label": "Hole buttons",
+              "type": "options",
+              "options": [
+                {
+                  "v": "square",
+                  "label": "Square"
+                },
+                {
+                  "v": "round",
+                  "label": "Round"
+                }
+              ],
+              "simple": true
+            }
+          ]
+        },
+        {
+          "id": "scores",
+          "name": "Scores",
+          "props": [
+            {
+              "id": "stepSize",
+              "label": "Plus / minus",
+              "type": "range",
+              "min": 44,
+              "max": 68,
+              "step": 2,
+              "unit": "px",
+              "simple": true
+            },
+            {
+              "id": "stepShape",
+              "label": "Button shape",
+              "type": "options",
+              "options": [
+                {
+                  "v": "round",
+                  "label": "Round"
+                },
+                {
+                  "v": "square",
+                  "label": "Rounded square"
+                }
+              ]
+            },
+            {
+              "id": "valueSize",
+              "label": "Score size",
+              "type": "range",
+              "min": 24,
+              "max": 44,
+              "step": 1,
+              "unit": "px",
+              "simple": true
+            }
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "uses": [
+            "dotCols"
+          ],
+          "css": "{D}{grid-template-columns:repeat({dotCols},1fr)}"
+        },
+        {
+          "uses": [
+            "dotShape"
+          ],
+          "when": {
+            "dotShape": "round"
+          },
+          "css": "{DT}{border-radius:999px}"
+        },
+        {
+          "uses": [
+            "stepSize"
+          ],
+          "css": "{ST}{width:{stepSize}px;height:{stepSize}px}"
+        },
+        {
+          "uses": [
+            "stepShape"
+          ],
+          "when": {
+            "stepShape": "square"
+          },
+          "css": "{ST}{border-radius:14px}"
+        },
+        {
+          "uses": [
+            "valueSize"
+          ],
+          "css": "{V}{font-size:{valueSize}px}"
+        }
+      ],
+      "conflicts": [],
+      "versions": {
+        "V1": {
+          "name": "Printed card",
+          "note": "GO CRAZY remix: same layout on light card stock.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "card": "on"
+            },
+            "tablet": {
+              "card": "on"
+            },
+            "phone": {
+              "card": "on"
+            }
+          }
+        },
+        "V2": {
+          "name": "Course-ready dark",
+          "note": "Stays dark, but the hole is a big sign, holes read Out / In like a paper card and scores are bigger.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "sign": "on",
+              "strip": "on",
+              "score": "on"
+            },
+            "tablet": {
+              "sign": "on",
+              "strip": "on",
+              "score": "on"
+            },
+            "phone": {
+              "sign": "on",
+              "strip": "on",
+              "score": "on"
+            }
+          }
+        },
+        "V3": {
+          "name": "Full printed card",
+          "note": "Everything: light card stock, hole sign, Out / In strip, big scores in the sign face.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "card": "on",
+              "sign": "on",
+              "strip": "on",
+              "score": "on",
+              "cardType": "on"
+            },
+            "tablet": {
+              "card": "on",
+              "sign": "on",
+              "strip": "on",
+              "score": "on",
+              "cardType": "on"
+            },
+            "phone": {
+              "card": "on",
+              "sign": "on",
+              "strip": "on",
+              "score": "on",
+              "cardType": "on"
+            }
+          }
+        }
+      },
+      "thumb": {
+        "selector": "[data-cdr=\"ff-scorecard\"]",
+        "w": 1152,
+        "h": 760
+      }
+    },
+    "ff-info": {
+      "id": "ff-info",
+      "name": "Course & weather",
+      "root": "[data-cdr=\"ff-info\"]",
+      "bps": [
+        {
+          "id": "desktop",
+          "label": "Wide (960+)",
+          "min": 960,
+          "media": "(min-width: 960px) and (min-height: 541px)"
+        },
+        {
+          "id": "tablet",
+          "label": "Mid (600-959)",
+          "min": 600,
+          "media": "(min-width: 600px) and (max-width: 959px) and (min-height: 541px)"
+        },
+        {
+          "id": "phone",
+          "label": "Small (599 and under, or 540 tall)",
+          "min": 0,
+          "media": "(max-width: 599px), (max-height: 540px)",
+          "maxHeight": 540
+        }
+      ],
+      "alias": {
+        "TD": ".trip-details",
+        "P": ".trip-details > section.ff-panel:not(.trip-details__scorecard)",
+        "T": ".trip-details__temperature",
+        "HTML": "html"
+      },
+      "gold": {
+        "desktop": {
+          "pair": "side",
+          "panelLine": "line",
+          "panelRadius": 16,
+          "tempSize": 36,
+          "infoCard": "off",
+          "bigTemp": "off"
+        },
+        "tablet": {
+          "pair": "stack",
+          "panelLine": "line",
+          "panelRadius": 16,
+          "tempSize": 36,
+          "infoCard": "off",
+          "bigTemp": "off"
+        },
+        "phone": {
+          "pair": "stack",
+          "panelLine": "line",
+          "panelRadius": 16,
+          "tempSize": 36,
+          "infoCard": "off",
+          "bigTemp": "off"
+        }
+      },
+      "sections": [
+        {
+          "id": "look",
+          "name": "Look",
+          "props": [
+            {
+              "id": "infoCard",
+              "label": "Printed panels",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-ff-infocard",
+              "el": "HTML",
+              "simple": true,
+              "note": "Course and Weather on light card stock with a green rule under each title, matching the printed scorecard."
+            },
+            {
+              "id": "bigTemp",
+              "label": "Big temperature",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-ff-bigtemp",
+              "el": "HTML",
+              "simple": true,
+              "note": "The temperature as a big number in the sign face."
+            }
+          ]
+        },
+        {
+          "id": "layout",
+          "name": "Layout",
+          "props": [
+            {
+              "id": "pair",
+              "label": "Course and weather",
+              "type": "options",
+              "options": [
+                {
+                  "v": "side",
+                  "label": "Side by side"
+                },
+                {
+                  "v": "stack",
+                  "label": "Stacked"
+                }
+              ],
+              "simple": true
+            }
+          ]
+        },
+        {
+          "id": "panels",
+          "name": "Panels",
+          "props": [
+            {
+              "id": "panelLine",
+              "label": "Outline",
+              "type": "options",
+              "options": [
+                {
+                  "v": "line",
+                  "label": "Line"
+                },
+                {
+                  "v": "none",
+                  "label": "None"
+                }
+              ],
+              "simple": true
+            },
+            {
+              "id": "panelRadius",
+              "label": "Corners",
+              "type": "range",
+              "min": 0,
+              "max": 28,
+              "step": 2,
+              "unit": "px",
+              "simple": true
+            }
+          ]
+        },
+        {
+          "id": "weather",
+          "name": "Weather",
+          "props": [
+            {
+              "id": "tempSize",
+              "label": "Temperature",
+              "type": "range",
+              "min": 24,
+              "max": 60,
+              "step": 2,
+              "unit": "px",
+              "simple": true
+            }
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "uses": [
+            "pair"
+          ],
+          "when": {
+            "pair": "stack"
+          },
+          "css": "{TD}{grid-template-columns:minmax(0,1fr)}"
+        },
+        {
+          "uses": [
+            "pair"
+          ],
+          "when": {
+            "pair": "side"
+          },
+          "css": "{TD}{grid-template-columns:repeat(2,minmax(0,1fr))}"
+        },
+        {
+          "uses": [
+            "panelLine"
+          ],
+          "when": {
+            "panelLine": "none"
+          },
+          "css": "{P}{border-color:transparent}"
+        },
+        {
+          "uses": [
+            "panelRadius"
+          ],
+          "css": "{P}{border-radius:{panelRadius}px}"
+        },
+        {
+          "uses": [
+            "tempSize"
+          ],
+          "css": "{T}{font-size:{tempSize}px}"
+        }
+      ],
+      "conflicts": [],
+      "versions": {
+        "V1": {
+          "name": "Printed panels",
+          "note": "Course and Weather as light card stock with a green rule under each title.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "infoCard": "on"
+            },
+            "tablet": {
+              "infoCard": "on"
+            },
+            "phone": {
+              "infoCard": "on"
+            }
+          }
+        },
+        "V2": {
+          "name": "Big temperature",
+          "note": "Panels stay dark; the temperature reads like a sign from across the cart.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "bigTemp": "on"
+            },
+            "tablet": {
+              "bigTemp": "on"
+            },
+            "phone": {
+              "bigTemp": "on"
+            }
+          }
+        },
+        "V3": {
+          "name": "Printed + big temperature",
+          "note": "Both together.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "infoCard": "on",
+              "bigTemp": "on"
+            },
+            "tablet": {
+              "infoCard": "on",
+              "bigTemp": "on"
+            },
+            "phone": {
+              "infoCard": "on",
+              "bigTemp": "on"
+            }
+          }
+        }
+      },
+      "thumb": {
+        "selector": "[data-cdr=\"ff-info\"]",
+        "union": true,
+        "w": 1152,
+        "h": 560
+      }
+    }
+  },
+  "owner": {
+    "department": "Development",
+    "repoCopy": "D:/Code/_wt/ff-cdr-1206/cdr.json (branch gw/ff-cdr-1206)"
+  }
+}
