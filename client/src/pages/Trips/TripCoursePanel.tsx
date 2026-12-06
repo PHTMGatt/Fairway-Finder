@@ -27,7 +27,7 @@ const TripCoursePanel: React.FC<TripCoursePanelProps> = ({ course, teeRating, te
   const destination = [course?.name, course?.address].filter(Boolean).join(' ');
 
   return (
-    <Panel title="Course">
+    <Panel title="Course" data-cdr="ff-info">
       <h3 className="trip-details__course-name">{course?.name ?? 'No course selected'}</h3>
       <p className="trip-details__muted">{course?.address ?? 'No address available'}</p>
 

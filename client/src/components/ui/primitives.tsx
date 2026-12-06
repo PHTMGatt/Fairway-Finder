@@ -15,10 +15,12 @@ interface PageHeaderProps {
   subtitle?: React.ReactNode;
   action?: React.ReactNode;
   className?: string;
+  /** Creative-Design-Reviewer marker (data-cdr); omitted when unset. */
+  cdr?: string;
 }
 
-export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, action, className }) => (
-  <header className={cx('ff-page-header', className)}>
+export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, action, className, cdr }) => (
+  <header data-cdr={cdr} className={cx('ff-page-header', className)}>
     <div className="ff-page-header__text">
       <h1 className="ff-page-header__title">{title}</h1>
       {subtitle && <p className="ff-page-header__subtitle">{subtitle}</p>}

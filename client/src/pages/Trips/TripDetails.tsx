@@ -46,9 +46,10 @@ const TripDetails: React.FC = () => {
         title={trip.name}
         subtitle={[formatTripDate(trip.date), course?.name].filter(Boolean).join(' · ')}
         className="trip-details__header"
+        cdr="ff-header"
       />
 
-      <Panel title="Players & scorecard" className="trip-details__scorecard">
+      <Panel title="Players & scorecard" className="trip-details__scorecard" data-cdr="ff-scorecard">
         <ScoreCard
           tripId={tripId}
           courseRating={tee.teeRating?.courseRating ?? null}

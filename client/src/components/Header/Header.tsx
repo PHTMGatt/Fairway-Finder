@@ -110,7 +110,7 @@ const Header: React.FC = () => {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="nav-side" aria-label="Main">
+      <aside data-cdr="ff-nav" className="nav-side" aria-label="Main">
         {brand}
         <nav className="nav-side__list" aria-label="Primary navigation">
           {navigation.map((item) => {

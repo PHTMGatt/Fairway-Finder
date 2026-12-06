@@ -79,7 +79,7 @@ const TripWeatherPanel: React.FC<TripWeatherPanelProps> = ({ course, tripDate })
   const hasSavedLocation = Boolean(course?.location);
 
   return (
-    <Panel title="Weather">
+    <Panel title="Weather" data-cdr="ff-info">
       {weather.loading ? (
         <p className="trip-details__muted" role="status">
           Loading weather…
