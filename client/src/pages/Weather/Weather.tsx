@@ -74,7 +74,7 @@ const Weather: React.FC = () => {
       : fahrenheitToCelsius(weather.tempF);
 
   return (
-    <main className="weather-page">
+    <div className="weather-page">
       <PageHeader title="Check the weather before you tee it up." className="weather-page__header" />
 
       <Panel
@@ -162,7 +162,7 @@ const Weather: React.FC = () => {
           </>
         ) : null}
       </Panel>
-    </main>
+    </div>
   );
 };
 

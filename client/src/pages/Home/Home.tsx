@@ -29,7 +29,7 @@ const Home: React.FC = () => {
   const trips = data?.trips || [];
 
   return (
-    <main className="home">
+    <div className="home">
       <section className="home__hero" aria-labelledby="home-title">
         <p className="home__eyebrow">Golf, made simple.</p>
         <h1 id="home-title" className="home__title">
@@ -130,7 +130,7 @@ const Home: React.FC = () => {
           ))}
         </nav>
       </section>
-    </main>
+    </div>
   );
 };
 

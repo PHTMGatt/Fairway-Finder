@@ -25,7 +25,7 @@ const SavedTrips: React.FC = () => {
   const trips = data?.trips || [];
 
   return (
-    <main className="saved-trips">
+    <div className="saved-trips">
       <PageHeader title="Your golf trips" />
 
       <div className="saved-trips__actions">
@@ -56,7 +56,7 @@ const SavedTrips: React.FC = () => {
           <TripList trips={trips} title="" />
         </section>
       )}
-    </main>
+    </div>
   );
 };
 

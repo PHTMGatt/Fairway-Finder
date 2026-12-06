@@ -123,7 +123,7 @@ const PlanTrip: React.FC = () => {
   };
 
   return (
-    <main className="plan-trip">
+    <div className="plan-trip">
       <PageHeader title="Plan Ahead" className="plan-trip__header" />
 
       <Panel title="Course">
@@ -202,7 +202,7 @@ const PlanTrip: React.FC = () => {
           </Notice>
         )}
       </Panel>
-    </main>
+    </div>
   );
 };
 

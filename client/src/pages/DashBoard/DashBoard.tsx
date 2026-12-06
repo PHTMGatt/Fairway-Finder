@@ -24,7 +24,7 @@ const Dashboard: React.FC = () => {
   const myTrips = data?.me?.trips || [];
 
   return (
-    <main className="dashboard">
+    <div className="dashboard">
       <PageHeader title="Golf trips, ready when the group is." />
 
       <div className="dashboard__actions">
@@ -53,7 +53,7 @@ const Dashboard: React.FC = () => {
           <TripList trips={myTrips} title="" />
         )}
       </section>
-    </main>
+    </div>
   );
 };
 

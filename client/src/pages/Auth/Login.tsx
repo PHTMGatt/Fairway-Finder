@@ -55,7 +55,7 @@ const Login: React.FC = () => {
   }
 
   return (
-    <main className="auth-page">
+    <div className="auth-page">
       <PageHeader title="Log In" />
       <Panel as="div" className="auth-card">
         {reasonMessage && (
@@ -102,7 +102,7 @@ const Login: React.FC = () => {
           <Button to="/courses" variant="secondary">Start a round</Button>
         </div>
       </Panel>
-    </main>
+    </div>
   );
 };
 

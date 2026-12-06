@@ -81,7 +81,7 @@ const Signup: React.FC = () => {
   }
 
   return (
-    <main className="auth-page">
+    <div className="auth-page">
       <PageHeader title="Create account" />
       <Panel as="div" className="auth-card">
         {emailCodes && !useInvite ? (
@@ -155,7 +155,7 @@ const Signup: React.FC = () => {
           Already have an account? <Button to="/login" variant="text">Log in</Button>
         </p>
       </Panel>
-    </main>
+    </div>
   );
 };
 

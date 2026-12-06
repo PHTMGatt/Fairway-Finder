@@ -61,7 +61,7 @@ const CourseFinder: React.FC = () => {
   };
 
   return (
-    <main className="course-finder">
+    <div className="course-finder">
       <PageHeader title="Find a course" />
 
       <Panel aria-label="Search courses by city">
@@ -216,7 +216,7 @@ const CourseFinder: React.FC = () => {
           )}
         </section>
       )}
-    </main>
+    </div>
   );
 };
 

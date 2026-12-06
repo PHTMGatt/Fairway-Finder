@@ -59,7 +59,7 @@ const MapRouting: React.FC = () => {
     : '';
 
   return (
-    <main className="map-routing">
+    <div className="map-routing">
       <PageHeader
         title="Get the group from here to the first tee."
         className="map-routing__header"
@@ -174,7 +174,7 @@ const MapRouting: React.FC = () => {
           </div>
         )}
       </Panel>
-    </main>
+    </div>
   );
 };
 
