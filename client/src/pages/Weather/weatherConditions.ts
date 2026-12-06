@@ -19,6 +19,19 @@ export const reading = (value: unknown, max = Number.MAX_VALUE): number | null =
 export const formatReading = (value: number | null, unit: string): string =>
   value === null ? 'Unavailable' : `${value}${unit}`;
 
+/** The API sends rain in mm; with °F it reads in inches, like the temperature. */
+export const formatPrecipitation = (mm: number | null, imperial: boolean): string => {
+  if (mm === null) return 'Unavailable';
+  if (!imperial) return `${mm} mm`;
+  return mm === 0 ? '0 in' : `${(mm / 25.4).toFixed(2)} in`;
+};
+
+/** The API sends wind in mph; with °C it reads in km/h. */
+export const formatWind = (mph: number | null, imperial: boolean): string => {
+  if (mph === null) return 'Unavailable';
+  return imperial ? `${mph} mph` : `${Math.round(mph * 1.609344)} km/h`;
+};
+
 /** Rain or snow in mm. No block means none fell; a block without a number is unknown. */
 export const precipitationReading = (data: Pick<WeatherData, 'rain' | 'snow'>): number | null => {
   const block = data.rain ?? data.snow;

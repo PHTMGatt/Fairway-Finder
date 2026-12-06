@@ -43,22 +43,22 @@ const chips = (data: unknown) =>
 
 describe('TripWeatherPanel readings', () => {
   it('keeps normal values and units', () => {
-    expect(chips(body)).toEqual(['0 mm', '40%', '6 mph']);
+    expect(chips(body)).toEqual(['0 in', '40%', '6 mph']);
     expect(render(body)).toContain('71°F');
   });
 
   it('keeps a real zero', () => {
     const data = { ...body, main: { temp: 71.4, humidity: 0 }, wind: { speed: 0 } };
-    expect(chips(data)).toEqual(['0 mm', '0%', '0 mph']);
+    expect(chips(data)).toEqual(['0 in', '0%', '0 mph']);
   });
 
   it.each([undefined, null, NaN, Infinity, -1, 101, '40'])('marks humidity %s as unavailable', (humidity) => {
     const data = { ...body, main: { temp: 71.4, humidity } };
-    expect(chips(data)).toEqual(['0 mm', 'Humidity: Unavailable', '6 mph']);
+    expect(chips(data)).toEqual(['0 in', 'Humidity: Unavailable', '6 mph']);
   });
 
   it.each([undefined, null, NaN, Infinity, -1, '5'])('marks wind %s as unavailable', (speed) => {
-    expect(chips({ ...body, wind: { speed } })).toEqual(['0 mm', '40%', 'Wind: Unavailable']);
+    expect(chips({ ...body, wind: { speed } })).toEqual(['0 in', '40%', 'Wind: Unavailable']);
   });
 
   it.each(['rain', 'snow'])('marks a %s block without a number as unavailable', (kind) => {
@@ -67,28 +67,28 @@ describe('TripWeatherPanel readings', () => {
   });
 
   it('keeps zero rain', () => {
-    expect(chips({ ...body, rain: { '1h': 0 } })).toEqual(['0 mm', '40%', '6 mph']);
+    expect(chips({ ...body, rain: { '1h': 0 } })).toEqual(['0 in', '40%', '6 mph']);
   });
 
   it('keeps the forecast wind unit, including zero', () => {
-    expect(chips({ ...body, forecast })).toEqual(['2 mm', '12 mph max']);
-    expect(chips({ ...body, forecast: { ...forecast, windSpeed: 0 } })).toEqual(['2 mm', '0 mph max']);
+    expect(chips({ ...body, forecast })).toEqual(['0.08 in', '12 mph max']);
+    expect(chips({ ...body, forecast: { ...forecast, windSpeed: 0 } })).toEqual(['0.08 in', '0 mph max']);
   });
 
   it.each([undefined, null, -1])('marks forecast wind %s as unavailable', (windSpeed) => {
     const data = { ...body, forecast: { ...forecast, windSpeed } };
-    expect(chips(data)).toEqual(['2 mm', 'Wind: Unavailable']);
+    expect(chips(data)).toEqual(['0.08 in', 'Wind: Unavailable']);
   });
 });
 
 describe('TripWeatherPanel missing sections', () => {
   it('survives a missing wind section', () => {
-    expect(chips({ ...body, wind: undefined })).toEqual(['0 mm', '40%', 'Wind: Unavailable']);
+    expect(chips({ ...body, wind: undefined })).toEqual(['0 in', '40%', 'Wind: Unavailable']);
   });
 
   it('survives a missing main section', () => {
     const data = { ...body, main: undefined };
-    expect(chips(data)).toEqual(['0 mm', 'Humidity: Unavailable', '6 mph']);
+    expect(chips(data)).toEqual(['0 in', 'Humidity: Unavailable', '6 mph']);
     expect(render(data)).toContain('Temp unavailable');
     expect(render(data)).not.toContain('NaN');
   });

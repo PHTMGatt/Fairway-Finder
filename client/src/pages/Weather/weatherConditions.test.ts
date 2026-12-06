@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { WeatherData } from '../../utils/weatherApi';
-import { formatReading, toConditions } from './weatherConditions';
+import { formatPrecipitation, formatReading, formatWind, toConditions } from './weatherConditions';
 
 const body: WeatherData = {
   name: 'Austin',
@@ -57,5 +57,20 @@ describe('toConditions', () => {
   it('is null when there is no condition or temperature', () => {
     expect(toConditions({ ...body, weather: [] })).toBeNull();
     expect(toConditions({} as WeatherData)).toBeNull();
+  });
+});
+
+describe('units follow the °F / °C switch', () => {
+  it('shows rain in inches with °F and in mm with °C', () => {
+    expect(formatPrecipitation(10.2, true)).toBe('0.40 in');
+    expect(formatPrecipitation(0, true)).toBe('0 in');
+    expect(formatPrecipitation(10.2, false)).toBe('10.2 mm');
+    expect(formatPrecipitation(null, true)).toBe('Unavailable');
+  });
+
+  it('shows wind in mph with °F and in km/h with °C', () => {
+    expect(formatWind(9, true)).toBe('9 mph');
+    expect(formatWind(10, false)).toBe('16 km/h');
+    expect(formatWind(null, false)).toBe('Unavailable');
   });
 });

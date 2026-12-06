@@ -7,6 +7,7 @@ import { QUERY_TRIP } from '../../utils/queries';
 import Notice from '../../components/ui/Notice';
 import { PageHeader, Panel } from '../../components/ui/primitives';
 import ScoreCard from '../../components/ScoreCard/ScoreCard';
+import { formatTripDate } from '../../components/TripList/TripList.utils';
 import TripCoursePanel, { TripCourse } from './TripCoursePanel';
 import TripWeatherPanel from './TripWeatherPanel';
 import { useTeeRating } from './useTeeRating';
@@ -43,7 +44,7 @@ const TripDetails: React.FC = () => {
     <div className="trip-details">
       <PageHeader
         title={trip.name}
-        subtitle={[trip.date || 'Date not set', course?.name].filter(Boolean).join(' · ')}
+        subtitle={[formatTripDate(trip.date), course?.name].filter(Boolean).join(' · ')}
         className="trip-details__header"
       />
 
