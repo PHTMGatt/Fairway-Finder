@@ -45,14 +45,16 @@ describe('CourseResults', () => {
     expect(html).toContain('Change<span class="ff-visually-hidden"> course</span>');
   });
 
-  it('gives only the collapsed chosen row a short City, ST line beside the full address', () => {
-    const long = [{ ...courses[0], address: '120 Fairway Dr, Springfield, IL 62704, USA' }, courses[1]];
+  it('gives every row a short City, ST line beside the full address (CSS picks one per width)', () => {
+    const long = [
+      { ...courses[0], address: '120 Fairway Dr, Springfield, IL 62704, USA' },
+      { ...courses[1], address: '9 Links Rd, Peoria, IL 61602, USA' },
+    ];
     const html = renderToStaticMarkup(
-      <CourseResults courses={long} selectedId="a" collapsed onSelect={vi.fn()} onChange={vi.fn()} />
+      <CourseResults courses={long} selectedId="a" collapsed={false} onSelect={vi.fn()} onChange={vi.fn()} />
     );
     expect(html).toContain('<span class="plan-trip__address-full">120 Fairway Dr, Springfield, IL 62704, USA</span>');
     expect(html).toContain('<span class="plan-trip__address-short">Springfield, IL</span>');
-    expect(html.match(/plan-trip__address-short/g)).toHaveLength(1);
-    expect(render('a', false)).not.toContain('plan-trip__address-short');
+    expect(html).toContain('<span class="plan-trip__address-short">Peoria, IL</span>');
   });
 });
