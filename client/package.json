@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@apollo/client": "^3.7.14",
+    "@fontsource-variable/big-shoulders-display": "^5.3.1",
     "@vis.gl/react-google-maps": "1.5.2",
     "graphql": "^16.6.0",
     "jwt-decode": "^4.0.0",

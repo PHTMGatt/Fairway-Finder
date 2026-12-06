@@ -18,6 +18,7 @@ import Header from './components/Header/Header';
 import Footer from './components/Footer/Footer';
 import Auth from './utils/auth';
 import { hasGoogleMapsKey } from './utils/mapCapability';
+import RemixPanel from './remix/RemixPanel';
 import { useAuth } from './pages/Auth/AuthContext';
 import { pageTitle } from './utils/pageTitle';
 
@@ -84,6 +85,7 @@ const App: React.FC = () => {
         <Outlet />
       </main>
       <Footer />
+      <RemixPanel />
     </div>
   );
 

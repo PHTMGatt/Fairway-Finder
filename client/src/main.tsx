@@ -14,6 +14,10 @@ import Signup from './pages/Auth/Signup';
 import Login from './pages/Auth/Login';
 import ErrorPage from './pages/Error/Error';
 import ForgotPassword from './pages/Auth/ForgotPassword';
+import { applyRemix, readRemix } from './remix/remixState';
+
+// Sample branch: set the new-look switches before the first paint, so nothing flashes.
+applyRemix(readRemix());
 
 const Dashboard = lazy(() => import('./pages/DashBoard/DashBoard'));
 const CourseFinder = lazy(() => import('./pages/Courses/CourseFinder'));

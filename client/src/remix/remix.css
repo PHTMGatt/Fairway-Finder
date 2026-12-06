@@ -1,0 +1,298 @@
+/* GO CRAZY scorecard sample (sample branch only). Every rule hangs off one html[data-remix-*]
+   switch, so switching an element off gives back today's look. The app shell stays dark green;
+   only the scorecard changes. */
+@import '@fontsource-variable/big-shoulders-display';
+
+:root {
+  --remix-display: 'Big Shoulders Display Variable', 'Open Sans', system-ui, sans-serif;
+}
+
+/* ---- 1. Card stock: the scorecard panel becomes a printed card in one green ink ---- */
+html[data-remix-card] .trip-details__scorecard {
+  color-scheme: light;
+  --ff-text: #10291d;
+  --ff-muted: #4c6155;
+  --ff-muted-2: #7a8d81;
+  --ff-line: #c6d1c8;
+  --ff-line-strong: #9fb1a4;
+  --ff-bg-soft: #e4ebe4;
+  --ff-panel: #f3f6f1;
+  --ff-panel-strong: #f3f6f1;
+  --ff-green: #157a47;
+  --ff-green-hover: #1b8c53;
+  --ff-green-deep: #0f5c35;
+  --ff-on-green: #ffffff;
+  --ff-success-bg: #dcebdf;
+  --ff-success-line: #8fbf9e;
+  --ff-success-text: #10291d;
+  --ff-danger-bg: #fbe4e2;
+  --ff-danger-line: #e3a19b;
+  --ff-danger-text: #7a1d16;
+  --ff-focus-ring: rgba(21, 122, 71, 0.35);
+  --ff-select-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3e%3cpath fill='none' stroke='%234c6155' stroke-width='1.6' d='M1 1.5l5 5 5-5'/%3e%3c/svg%3e");
+  border-color: transparent;
+  background: var(--ff-panel);
+  color: var(--ff-text);
+  box-shadow: 0 2px 0 rgba(255, 255, 255, 0.5) inset, 0 22px 50px rgba(0, 0, 0, 0.45);
+}
+
+/* The chosen view reads as a raised white tab on the card. */
+html[data-remix-card] .trip-details__scorecard .scorecard__mode[aria-selected='true'] {
+  background: #ffffff;
+  color: var(--ff-text);
+  box-shadow: 0 1px 3px rgba(16, 41, 29, 0.18);
+}
+
+/* The printed header band of a club card: a ruled line under the title. */
+html[data-remix-card] .trip-details__scorecard .ff-panel__head {
+  padding-bottom: var(--ff-space-3);
+  border-bottom: 2px solid var(--ff-green);
+}
+
+/* ---- 2. Hole sign: a giant hole number ---- */
+html[data-remix-sign] .scorecard__hole-head {
+  grid-template-columns: 56px 1fr 56px;
+  padding: var(--ff-space-2) 0;
+}
+
+/* Reads top to bottom like a tee sign: Hole / 1 / of 18. */
+html[data-remix-sign] .scorecard__hole-title {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.85rem;
+}
+
+html[data-remix-sign] .scorecard__hole-title strong {
+  font-size: 4.75rem;
+  line-height: 0.9;
+}
+
+html[data-remix-sign] .scorecard__arrow {
+  border-radius: 50%;
+}
+
+/* ---- 3. Out / In strip: two ruled rows like the card's hole line ---- */
+html[data-remix-strip] .scorecard__dots {
+  grid-template-columns: 2.6rem repeat(9, minmax(0, 1fr));
+  gap: 1px;
+  padding: 1px;
+  border-radius: var(--ff-radius-sm);
+  background: var(--ff-line-strong);
+  overflow: hidden;
+}
+
+html[data-remix-strip] .scorecard__dots::before,
+html[data-remix-strip] .scorecard__dots::after {
+  display: grid;
+  place-items: center;
+  grid-column: 1;
+  background: var(--ff-bg-soft);
+  color: var(--ff-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+html[data-remix-strip] .scorecard__dots::before {
+  content: 'Out' / '';
+  grid-row: 1;
+}
+
+html[data-remix-strip] .scorecard__dots::after {
+  content: 'In' / '';
+  grid-row: 2;
+}
+
+html[data-remix-strip] .scorecard__dot {
+  min-height: 44px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ff-panel);
+  color: var(--ff-text);
+  font-size: 0.95rem;
+}
+
+html[data-remix-strip] .scorecard__dot.is-done {
+  background: var(--ff-panel);
+  color: var(--ff-text);
+  box-shadow: inset 0 -4px 0 var(--ff-green);
+}
+
+html[data-remix-strip] .scorecard__dot.is-current {
+  background: var(--ff-green);
+  color: var(--ff-on-green);
+  box-shadow: none;
+}
+
+html[data-remix-strip] .scorecard__dot:focus-visible {
+  outline-offset: -3px;
+}
+
+/* ---- 4. Score controls: bigger steppers and numbers ---- */
+html[data-remix-score] .scorecard__player {
+  padding: var(--ff-space-4) 0;
+}
+
+html[data-remix-score] .scorecard__who strong {
+  font-size: 1.2rem;
+}
+
+html[data-remix-score] .scorecard__step {
+  width: 60px;
+  height: 60px;
+  font-size: 2rem;
+}
+
+html[data-remix-score] .scorecard__step:not(.scorecard__step--plus) {
+  border-width: 2px;
+  background: transparent;
+}
+
+html[data-remix-score] .scorecard__value {
+  min-width: 2.4ch;
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+@media (max-width: 380px) {
+  html[data-remix-score] .scorecard__step {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+/* ---- 5. Display type: Big Shoulders for the title, hole number and scores ---- */
+html[data-remix-type] .trip-details__header .ff-page-header__title {
+  font-family: var(--remix-display);
+  font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.4rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: 0;
+}
+
+html[data-remix-type] .trip-details__scorecard .ff-panel__title {
+  font-family: var(--remix-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Hole cells keep the body font: thin condensed 1s and 11s read as bars at strip size. */
+html[data-remix-type] .scorecard__hole-title strong,
+html[data-remix-type] .scorecard__value {
+  font-family: var(--remix-display);
+  font-weight: 900;
+}
+
+html[data-remix-type][data-remix-sign] .scorecard__hole-title strong {
+  font-size: 6rem;
+  line-height: 0.82;
+}
+
+html[data-remix-type][data-remix-score] .scorecard__value {
+  font-size: 3.1rem;
+}
+
+/* ---- Review panel ---- */
+.remix-panel {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.remix-toggle {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--ff-line-strong);
+  border-radius: 999px;
+  background: #f3f8f4;
+  color: #07110d;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.remix-sheet {
+  width: min(330px, calc(100vw - 32px));
+  padding: 14px;
+  display: grid;
+  gap: 4px;
+  background: var(--ff-panel-strong);
+  border: 1px solid var(--ff-line-strong);
+  border-radius: 12px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+  color: var(--ff-text);
+}
+
+.remix-sheet-title {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.remix-row {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 4px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.remix-row:hover {
+  background: var(--ff-bg-soft);
+}
+
+.remix-row input {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  accent-color: var(--ff-green);
+}
+
+.remix-row-text {
+  display: grid;
+  gap: 1px;
+}
+
+.remix-row-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.remix-row-detail {
+  color: var(--ff-muted);
+  font-size: 0.78rem;
+}
+
+.remix-sheet-actions {
+  margin-top: 6px;
+  display: flex;
+  gap: 8px;
+}
+
+.remix-sheet-actions button {
+  flex: 1;
+  min-height: 40px;
+  border: 1px solid var(--ff-line-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ff-text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Phones: clear of the bottom tab bar. */
+@media (max-width: 599px) {
+  .remix-panel {
+    right: 12px;
+    bottom: calc(var(--ff-tabs-h) + 12px + env(safe-area-inset-bottom, 0px));
+  }
+}
