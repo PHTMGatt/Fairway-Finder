@@ -21,10 +21,10 @@ interface ScoreCardProps {
 
 const handicapLabel = (player: PlayerSubdoc, courseRating?: number | null, slope?: number | null) => {
   const diff = roundDifferential(player.score, courseRating, slope);
-  if (diff !== null) return `Handicap ${diff.toFixed(1)}`;
+  if (diff !== null) return `Differential ${diff.toFixed(1)}`;
   return courseRating && slope
-    ? `Handicap after 18 (${holesPlayed(player.score)}/18)`
-    : 'Handicap needs course rating';
+    ? `Differential after 18 (${holesPlayed(player.score)}/18)`
+    : 'Differential needs tee rating and slope';
 };
 
 const ScoreCard: React.FC<ScoreCardProps> = ({ tripId, courseRating, slope }) => {

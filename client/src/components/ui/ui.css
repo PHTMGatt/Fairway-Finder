@@ -461,3 +461,27 @@ select.ff-input {
   white-space: nowrap !important;
   border: 0 !important;
 }
+
+.ff-page-header .ff-page-header__title {
+  font: 500 clamp(2.15rem,4.1vw,4rem)/1.02 Georgia,serif;
+  letter-spacing: -.055em;
+}
+
+.ff-panel {
+  background: var(--ff-panel);
+  box-shadow: none;
+  border-radius: 4px;
+}
+
+.ff-panel .ff-panel__title {
+  font: 500 1.48rem/1.1 Georgia,serif;
+}
+
+.ff-btn--primary {
+  background: var(--ff-green);
+  color: var(--ff-on-green);
+}
+
+.ff-page-header {
+  margin-bottom: .5rem;
+}

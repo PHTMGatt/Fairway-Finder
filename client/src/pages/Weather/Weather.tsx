@@ -75,10 +75,10 @@ const Weather: React.FC = () => {
 
   return (
     <div className="weather-page">
-      <PageHeader title="Check the weather before you tee it up." className="weather-page__header" />
+      <PageHeader title="Playing conditions" className="weather-page__header" />
 
       <Panel
-        title="Weather check"
+        title="Course location"
         action={
           <ToggleSwitch
             id="unitToggle"
@@ -89,7 +89,7 @@ const Weather: React.FC = () => {
         }
       >
         <p className="weather-page__desc">
-          Search the city near your course or lodging. Trip-specific weather is also available inside each saved trip.
+          Enter the city nearest your course.
         </p>
 
         <form className="weather-page__search" onSubmit={handleSearch}>
@@ -122,46 +122,38 @@ const Weather: React.FC = () => {
         )}
       </Panel>
 
-      <Panel aria-live="polite">
-        {weather && displayTemp !== null ? (
-          <>
-            <div className="weather-result__topline">
-              {renderIcon()}
-              <div>
-                <h2 className="weather-result__city">{weather.name}</h2>
-                <p className="weather-result__desc">{weather.description}</p>
-              </div>
+      {weather && displayTemp !== null && (
+        <Panel aria-live="polite" className="weather-readings">
+          <div className="weather-result__topline">
+            {renderIcon()}
+            <div>
+              <h2 className="weather-result__city">{weather.name}</h2>
+              <p className="weather-result__desc">{weather.description}</p>
             </div>
+          </div>
 
-            <p className="weather-result__temp">
-              {displayTemp}°<span>{isFahrenheit ? 'F' : 'C'}</span>
-            </p>
+          <p className="weather-result__temp">
+            {displayTemp}°<span>{isFahrenheit ? 'F' : 'C'}</span>
+          </p>
 
-            <div className="weather-result__detail">
-              <WiRain aria-hidden="true" />
-              <span>Precipitation</span>
-              <strong>{formatPrecipitation(weather.precipitation, isFahrenheit)}</strong>
-            </div>
-            <div className="weather-result__detail">
-              <WiRaindrops aria-hidden="true" />
-              <span>Humidity</span>
-              <strong>{formatReading(weather.humidity, '%')}</strong>
-            </div>
-            <div className="weather-result__detail">
-              <WiStrongWind aria-hidden="true" />
-              <span>Wind</span>
-              <strong>{formatWind(weather.windSpeed, isFahrenheit)}</strong>
-            </div>
-          </>
-        ) : !loading ? (
-          <>
-            <h2 className="weather-result__city">Search a golf destination.</h2>
-            <p className="weather-result__empty">
-              Conditions will appear here with the details that matter most before a round.
-            </p>
-          </>
-        ) : null}
-      </Panel>
+          <div className="weather-result__detail">
+            <WiStrongWind aria-hidden="true" />
+            <span>Wind</span>
+            <strong>{formatWind(weather.windSpeed, isFahrenheit)}</strong>
+          </div>
+          <div className="weather-result__detail">
+            <WiRain aria-hidden="true" />
+            <span>Precipitation</span>
+            <strong>{formatPrecipitation(weather.precipitation, isFahrenheit)}</strong>
+          </div>
+          <div className="weather-result__detail">
+            <WiRaindrops aria-hidden="true" />
+            <span>Humidity</span>
+            <strong>{formatReading(weather.humidity, '%')}</strong>
+          </div>
+
+        </Panel>
+      )}
     </div>
   );
 };

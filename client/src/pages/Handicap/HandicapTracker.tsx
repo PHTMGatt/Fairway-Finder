@@ -5,7 +5,8 @@ import { UPDATE_PLAYER_HANDICAP } from '../../utils/mutations';
 import {
   searchCourses,
   getCourseById,
-  TeeBox,
+  type CourseDetails,
+  type CourseSummary,
 } from './HandicapAPI';
 import Notice from '../../components/ui/Notice';
 import { Button, Field, PageHeader, Panel } from '../../components/ui/primitives';
@@ -22,6 +23,10 @@ interface Trip {
 
 type Gender = 'male' | 'female';
 type Feedback = { kind: 'error' | 'success' | 'info'; message: string } | null;
+const emptyRatingInputs = { teeIndex: '', rating: '', slope: '' };
+
+const courseOptionLabel = ({ club_name, course_name, location }: CourseSummary) =>
+  [...new Set([club_name, course_name, location?.address].filter(Boolean))].join(' · ');
 
 const HandicapTracker: React.FC = () => {
   const { data, loading } = useQuery<{ me: { trips: Trip[] } }>(QUERY_MY_TRIPS);
@@ -30,93 +35,113 @@ const HandicapTracker: React.FC = () => {
   const [tripId, setTripId] = useState('');
   const [player, setPlayer] = useState('');
   const [gender, setGender] = useState<Gender>('male');
-  const [teeColor, setTeeColor] = useState('');
   const [gross, setGross] = useState('');
   const [handicap, setHandicap] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [availableTees, setAvailableTees] = useState<string[]>([]);
-  const [teeData, setTeeData] = useState<TeeBox[]>([]);
-  const [rating, setRating] = useState('');
-  const [slope, setSlope] = useState('');
+  const [courseMatches, setCourseMatches] = useState<CourseSummary[]>([]);
+  const [courseId, setCourseId] = useState('');
+  const [course, setCourse] = useState<CourseDetails | null>(null);
+  const [{ teeIndex, rating, slope }, setRatingInputs] = useState(emptyRatingInputs);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [searching, setSearching] = useState(false);
   const [saving, setSaving] = useState(false);
+  const lookupRequest = useRef<AbortController | null>(null);
+  const selectedTrip = data?.me.trips.find((trip) => trip._id === tripId);
+  const tripCourse = selectedTrip?.courses[0]?.name ?? '';
 
-  const handleCourseSearch = useCallback(
-    async (manualQuery?: string, requestedGender: Gender = gender) => {
-      const raw = manualQuery !== undefined ? manualQuery : searchQuery;
-      const cleaned = raw.toLowerCase().replace(/[^a-z0-9\s]/gi, '').trim();
-      if (!cleaned) {
-        setAvailableTees([]);
-        setTeeColor('');
-        setFeedback({ kind: 'info', message: 'Enter a course name to search for tee information.' });
-        return;
-      }
+  const clearSelectedTee = useCallback(() => {
+    setRatingInputs((current) => current.teeIndex ? emptyRatingInputs : current);
+  }, []);
 
-      setSearching(true);
-      setFeedback(null);
-      try {
-        const results = await searchCourses(cleaned);
+  const cancelLookup = useCallback(() => {
+    lookupRequest.current?.abort();
+    lookupRequest.current = null;
+    setSearching(false);
+  }, []);
 
-        if (results.length === 0) {
-          setAvailableTees([]);
-          setTeeColor('');
-          setFeedback({ kind: 'info', message: 'No matching courses were found. Try a broader course name.' });
-          return;
-        }
+  useEffect(() => () => lookupRequest.current?.abort(), []);
 
-        const firstId = results[0].id;
-        const details = await getCourseById(String(firstId));
-        const teeList: TeeBox[] = details.tees[requestedGender] || [];
-        const names = teeList.map((t) => t.tee_name);
-        setTeeData(teeList);
-        setAvailableTees(names);
-        setTeeColor(names[0] || '');
-        if (teeList[0]) {
-          setRating(String(teeList[0].course_rating));
-          setSlope(String(teeList[0].slope_rating));
-        }
-        if (names.length === 0) {
-          setFeedback({ kind: 'info', message: `No ${requestedGender} tee data is available for this course.` });
-        }
-      } catch (err) {
-        console.error('Error during handleCourseSearch:', err);
-        setAvailableTees([]);
-        setTeeColor('');
-        setFeedback({
-          kind: 'error',
-          message: "Course lookup isn't available right now. Type the course rating and slope from your scorecard below.",
-        });
-      } finally {
+  const clearCourseSearch = useCallback(() => {
+    cancelLookup();
+    setCourseMatches([]);
+    setCourseId('');
+    setCourse(null);
+    clearSelectedTee();
+  }, [cancelLookup, clearSelectedTee]);
+
+  const runLookup = useCallback(async (request: (signal: AbortSignal) => Promise<void>) => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    lookupRequest.current = controller;
+    setSearching(true);
+    setFeedback(null);
+
+    try {
+      await request(signal);
+    } catch (err) {
+      if (signal.aborted) return;
+      console.error('Error during handicap course lookup:', err);
+      setCourseId('');
+      setFeedback({
+        kind: 'error',
+        message: "Course lookup isn't available right now. Type the course rating and slope from your scorecard below.",
+      });
+    } finally {
+      if (!signal.aborted) {
+        lookupRequest.current = null;
         setSearching(false);
       }
-    },
-    [searchQuery, gender]
-  );
+    }
+  }, []);
+
+  const handleCourseSearch = useCallback(async (query: string) => {
+    clearCourseSearch();
+    if (!query.trim()) {
+      setFeedback({ kind: 'info', message: 'Enter a course name to search for tee information.' });
+      return;
+    }
+
+    await runLookup(async (signal) => {
+      const matches = await searchCourses(query, signal);
+      if (signal.aborted) return;
+      setCourseMatches(matches);
+      if (matches.length === 0) {
+        setFeedback({ kind: 'info', message: 'No matching courses were found. Try a broader course name.' });
+      }
+    });
+  }, [clearCourseSearch, runLookup]);
+
+  const handleCourseSelection = (id: string) => {
+    cancelLookup();
+    setCourseId(id);
+    setCourse(null);
+    setFeedback(null);
+    clearSelectedTee();
+    if (!id) return;
+
+    void runLookup(async (signal) => {
+      const details = await getCourseById(id, signal);
+      if (!signal.aborted) setCourse(details);
+    });
+  };
 
   useEffect(() => {
     if (!loading && data?.me.trips.length) {
-      setTripId(data.me.trips[0]._id);
+      const trips = data.me.trips;
+      setTripId((current) => trips.some((trip) => trip._id === current) ? current : trips[0]._id);
     }
   }, [loading, data]);
 
-  // Latest search function, read by the trip effect below without making the
-  // effect re-run on every keystroke (that used to snap the box back to the trip course).
-  const searchRef = useRef(handleCourseSearch);
-  searchRef.current = handleCourseSearch;
+  useEffect(() => {
+    if (selectedTrip) setPlayer((current) => current || selectedTrip.players[0]?.name || '');
+  }, [selectedTrip]);
 
   useEffect(() => {
-    const trip = data?.me.trips.find((t) => t._id === tripId);
-    if (!trip) return;
-
-    setPlayer((current) => current || trip.players[0]?.name || '');
-
-    const rawName = trip.courses[0]?.name || '';
-    const splitAmpersand = rawName.split('&')[0].trim();
+    const splitAmpersand = tripCourse.split('&')[0].trim();
     const firstTwoWords = splitAmpersand.split(/\s+/).slice(0, 2).join(' ');
     setSearchQuery(firstTwoWords);
-    void searchRef.current(firstTwoWords);
-  }, [tripId, data]);
+    if (firstTwoWords) void handleCourseSearch(firstTwoWords);
+  }, [handleCourseSearch, tripCourse, tripId]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -139,7 +164,7 @@ const HandicapTracker: React.FC = () => {
       });
       setHandicap(idx);
       setGross('');
-      setFeedback({ kind: 'success', message: `Saved ${player}'s handicap index at ${idx.toFixed(1)}.` });
+      setFeedback({ kind: 'success', message: `Saved ${player}'s round differential at ${idx.toFixed(1)}.` });
     } catch (err) {
       console.error('Error calculating handicap:', err);
       setFeedback({
@@ -175,9 +200,8 @@ const HandicapTracker: React.FC = () => {
     );
   }
 
-  const selectedTrip = data?.me.trips.find((t) => t._id === tripId);
   const players = selectedTrip?.players ?? [];
-  const tripCourse = selectedTrip?.courses?.[0]?.name ?? '';
+  const availableTees = course?.tees[gender] ?? [];
   // Fresh result from this session wins; otherwise show what is already saved for the player.
   const shownHandicap = handicap ?? savedPlayerHandicap(players, player);
 
@@ -195,7 +219,12 @@ const HandicapTracker: React.FC = () => {
         </Notice>
       )}
 
-      <Panel as="div" className="handicap-setup">
+      <Panel title={player ? `${player}’s round differential` : 'Round differential'} className="handicap-index">
+        <p className="handicap-value">
+          {shownHandicap !== null ? shownHandicap.toFixed(1) : '—'}
+        </p>
+      </Panel>
+      <Panel title="Round and player" className="handicap-setup">
         <div className="handicap-grid">
           <Field label="Select Trip">
             <select
@@ -205,8 +234,8 @@ const HandicapTracker: React.FC = () => {
                 setPlayer('');
                 setGross('');
                 setHandicap(null);
-                setAvailableTees([]);
-                setTeeColor('');
+                clearCourseSearch();
+                setRatingInputs(emptyRatingInputs);
                 setFeedback(null);
               }}
             >
@@ -247,11 +276,18 @@ const HandicapTracker: React.FC = () => {
                   type="text"
                   placeholder="Course name…"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    clearCourseSearch();
+                    setFeedback(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') void handleCourseSearch(searchQuery);
+                  }}
                 />
                 <Button
                   variant="secondary"
-                  onClick={() => handleCourseSearch()}
+                  onClick={() => void handleCourseSearch(searchQuery)}
                   disabled={searching}
                 >
                   {searching ? 'Searching…' : 'Search'}
@@ -260,15 +296,23 @@ const HandicapTracker: React.FC = () => {
             )}
           </Field>
 
+          {courseMatches.length > 0 && (
+            <Field label="Matching Course" className="handicap-grid__wide">
+              <select value={courseId} onChange={(e) => handleCourseSelection(e.target.value)}>
+                <option value="">Choose a matching course</option>
+                {courseMatches.map((match) => (
+                  <option key={match.id} value={match.id}>{courseOptionLabel(match)}</option>
+                ))}
+              </select>
+            </Field>
+          )}
+
           <Field label="Gender">
             <select
               value={gender}
               onChange={(e) => {
-                const nextGender = e.target.value as Gender;
-                setGender(nextGender);
-                if (searchQuery.trim()) {
-                  handleCourseSearch(undefined, nextGender);
-                }
+                setGender(e.target.value as Gender);
+                clearSelectedTee();
               }}
             >
               <option value="male">Male</option>
@@ -276,30 +320,34 @@ const HandicapTracker: React.FC = () => {
             </select>
           </Field>
 
-          <Field label="Tee Color">
+          <Field
+            label="Tee Color"
+            hint={course && availableTees.length === 0 ? 'No ratings for these tees. Enter the rating and slope from your scorecard below.' : undefined}
+          >
             <select
-              value={teeColor}
+              value={teeIndex}
               onChange={(e) => {
-                const name = e.target.value;
-                setTeeColor(name);
-                const tee = teeData.find((t) => t.tee_name === name);
+                const index = e.target.value;
+                const tee = index ? availableTees[Number(index)] : undefined;
                 if (tee) {
-                  setRating(String(tee.course_rating));
-                  setSlope(String(tee.slope_rating));
+                  setRatingInputs({ teeIndex: index, rating: String(tee.course_rating), slope: String(tee.slope_rating) });
+                } else {
+                  clearSelectedTee();
                 }
               }}
               disabled={availableTees.length === 0 || searching}
             >
               <option value="">-- Select Tee --</option>
-              {availableTees.map((name) => (
-                <option key={name} value={name}>
-                  {name}
+              {availableTees.map((tee, index) => (
+                <option key={index} value={index}>
+                  {tee.tee_name} ({tee.course_rating} / {tee.slope_rating})
                 </option>
               ))}
             </select>
           </Field>
         </div>
 
+        <h2 className="handicap-score-title">Score and tee ratings</h2>
         <form className="handicap-grid" onSubmit={handleSubmit}>
           <p className="handicap-message">
             Rating and slope are printed on the scorecard for your tee. Picking a tee above fills them in.
@@ -312,7 +360,10 @@ const HandicapTracker: React.FC = () => {
               step="0.1"
               placeholder="e.g. 70.4"
               value={rating}
-              onChange={(e) => setRating(e.target.value)}
+              onChange={(e) => {
+                const value = e.target.value;
+                setRatingInputs((current) => ({ ...current, rating: value }));
+              }}
               required
             />
           </Field>
@@ -323,7 +374,10 @@ const HandicapTracker: React.FC = () => {
               inputMode="numeric"
               placeholder="e.g. 125"
               value={slope}
-              onChange={(e) => setSlope(e.target.value)}
+              onChange={(e) => {
+                const value = e.target.value;
+                setRatingInputs((current) => ({ ...current, slope: value }));
+              }}
               required
             />
           </Field>
@@ -357,11 +411,7 @@ const HandicapTracker: React.FC = () => {
         </form>
       </Panel>
 
-      <Panel title="Your Handicap Index">
-        <p className="handicap-value">
-          {shownHandicap !== null ? shownHandicap.toFixed(1) : 'N/A'}
-        </p>
-      </Panel>
+
     </div>
   );
 };

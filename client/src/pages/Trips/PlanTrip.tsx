@@ -49,6 +49,7 @@ const PlanTrip: React.FC = () => {
   // Below 960px a chosen course collapses the results to that row; Change brings the list back.
   const [collapsed, setCollapsed] = useState(false);
   const [listNote, setListNote] = useState('');
+  const detailsTitle = useRef<HTMLDivElement>(null);
   const resultsRef = useRef<HTMLUListElement>(null);
   const focusSelected = useRef(false);
   const [tripDate, setTripDate] = useState<string>(today);
@@ -83,6 +84,9 @@ const PlanTrip: React.FC = () => {
     setTripName((current) => nextTripName(current, previousAuto, course.name));
     lastAutoName.current = course.name;
     setCollapsed(true);
+    if (window.matchMedia('(max-width: 959px)').matches) {
+      requestAnimationFrame(() => detailsTitle.current?.focus());
+    }
     setListNote('');
   };
 
@@ -126,7 +130,7 @@ const PlanTrip: React.FC = () => {
     <div className="plan-trip">
       <PageHeader title="Plan Ahead" className="plan-trip__header" />
 
-      <Panel title="Course">
+      <Panel title="Choose a course">
         <form className="plan-trip__search" onSubmit={handleCourseSearch}>
           <Field label="Trip course city" hideLabel>
             {({ id }) => (
@@ -166,8 +170,8 @@ const PlanTrip: React.FC = () => {
         </span>
       </Panel>
 
-      <Panel title="Details">
-        <div className="plan-trip__selection" role="status">
+      <Panel title="Round details" className="plan-trip__ticket">
+        <div className="plan-trip__selection" role="status" ref={detailsTitle} tabIndex={-1}>
           {selectedCourse ? (
             <>
               <strong>{selectedCourse.name}</strong>

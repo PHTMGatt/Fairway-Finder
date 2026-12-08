@@ -78,3 +78,37 @@ form.handicap-grid {
     width: calc(100% - 1rem);
   }
 }
+
+.handicap-page .handicap-index {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  margin-bottom: 1rem;
+  background: #e8e6d3;
+  color: #25402e;
+  border-left: 5px solid #b4a168;
+}
+
+.handicap-index .ff-panel__title, .handicap-index .handicap-value {
+  color: #25402e;
+}
+
+.handicap-index .ff-panel__head {
+  margin: 0;
+}
+
+.handicap-index .handicap-value {
+  font: 500 2.8rem/1 Georgia,serif;
+}
+
+.handicap-score-title {
+  font: 500 1.45rem/1.1 Georgia,serif;
+  border-top: 1px solid var(--ff-line-strong);
+  padding-top: 1.2rem;
+  margin: 1.4rem 0 .6rem;
+}
+
+.handicap-score-title+form.handicap-grid {
+  margin-top: 0;
+}

@@ -304,3 +304,33 @@
     padding: 0.5rem 0.75rem;
   }
 }
+
+.nav-side, .nav-top, .nav-tabs {
+  background: #10261d;
+}
+
+.nav__brand-name {
+  font: italic 600 1.55rem/1 Georgia,serif;
+  letter-spacing: -.05em;
+}
+
+.nav__brand-icon {
+  background: transparent;
+  color: var(--ff-green);
+  border: 1px solid var(--ff-line-strong);
+  border-radius: 50%;
+}
+
+.nav-side .nav-side__item.is-active, .nav-tabs .nav-tabs__item.is-active {
+  background: #294233;
+  color: #f1dea1;
+}
+
+.nav__brand .nav__brand-name {
+  text-transform: none;
+  white-space: normal;
+}
+
+.nav-side .nav__brand {
+  width: 100%;
+}

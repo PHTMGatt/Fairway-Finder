@@ -12,6 +12,7 @@ import LocationAutocomplete from '../../components/LocationAutocomplete/Location
 import Notice from '../../components/ui/Notice';
 import { Button, Field, PageHeader, Panel } from '../../components/ui/primitives';
 import { useAuth } from '../Auth/AuthContext';
+import { courseLocality } from '../Trips/courseLocality';
 import { CourseSearchResult } from '../Trips/planTripCourse';
 import { useCourseSearch } from './useCourseSearch';
 import { useStartRound } from './useStartRound';
@@ -165,27 +166,16 @@ const CourseFinder: React.FC = () => {
 
                 return (
                   <li key={course.place_id} className="course-card">
-                    <div className="course-card__topline">
-                      <span>{providerLabel(course.place_id)}</span>
-                      {typeof course.rating === 'number' ? (
-                        <span className="course-card__rating" aria-label={`Rated ${course.rating} out of 5`}>
-                          <FaStar aria-hidden="true" /> {course.rating.toFixed(1)}
-                        </span>
-                      ) : (
-                        <span className="course-card__rating course-card__rating--muted">Not rated</span>
-                      )}
-                    </div>
-
                     <div className="course-card__body">
                       <div className="course-card__copy">
                         <h3 className="course-card__name">{course.name}</h3>
                         <p className="course-card__address">
                           <FaMapMarkerAlt aria-hidden="true" />
-                          <span>{course.address || 'Address unavailable'}</span>
+                          <span>{course.address ? courseLocality(course.address) : 'Address unavailable'}</span>
                         </p>
                       </div>
 
-                      {/* Main action first (reading and tab order); Map and Plan share the row below. */}
+                      {/* Keep the play action visible while secondary details are collapsed. */}
                       <div className="course-card__actions">
                         <Button
                           className="course-card__play"
@@ -195,20 +185,34 @@ const CourseFinder: React.FC = () => {
                         >
                           {startingId === (course.place_id || course.name) ? 'Starting…' : 'Play here today'}
                         </Button>
-                        <Button
-                          variant="secondary"
-                          href={mapsUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          icon={<FaExternalLinkAlt />}
-                        >
-                          Open Map
-                        </Button>
-                        {isLoggedIn && (
-                          <Button variant="secondary" onClick={() => planWithCourse(course)}>
-                            Plan for later
+                        <details className="course-card__details">
+                          <summary>Details</summary>
+                          {course.address && <p>{course.address}</p>}
+                          <div className="course-card__topline">
+                            <span>{providerLabel(course.place_id)}</span>
+                            {typeof course.rating === 'number' ? (
+                              <span className="course-card__rating" aria-label={`Rated ${course.rating} out of 5`}>
+                                <FaStar aria-hidden="true" /> {course.rating.toFixed(1)}
+                              </span>
+                            ) : (
+                              <span className="course-card__rating course-card__rating--muted">Not rated</span>
+                            )}
+                          </div>
+                          <Button
+                            variant="secondary"
+                            href={mapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            icon={<FaExternalLinkAlt />}
+                          >
+                            Open Map
                           </Button>
-                        )}
+                          {isLoggedIn && (
+                            <Button variant="secondary" onClick={() => planWithCourse(course)}>
+                              Plan for later
+                            </Button>
+                          )}
+                        </details>
                       </div>
                     </div>
                   </li>
