@@ -14,8 +14,8 @@ describe('Home information hierarchy', () => {
   });
 
   it('keeps standalone utilities secondary', () => {
-    expect(getHomeTools()).toEqual([
-      { label: 'Course Finder', path: '/courses' },
+    expect(getHomeTools().map(({ label, path }) => ({ label, path }))).toEqual([
+      { label: 'Plan Ahead', path: '/plan-trip' },
       { label: 'Route Planner', path: '/routing' },
       { label: 'Weather', path: '/weather' },
     ]);
