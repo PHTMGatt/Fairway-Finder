@@ -25,22 +25,23 @@ const Dashboard: React.FC = () => {
 
   return (
     <div className="dashboard">
-      <PageHeader title="Golf trips, ready when the group is." />
+      <div className="dashboard-cover">
+        <PageHeader title="Your clubhouse" />
 
-      <div className="dashboard__actions">
-        <Button to="/courses" variant="secondary" icon={<FaSearch />}>
-          Find Courses
-        </Button>
-        <Button to="/plan-trip" icon={<FaFlagCheckered />}>
-          Plan a Trip
-        </Button>
+        <div className="dashboard__actions">
+          <Button to="/courses" icon={<FaSearch />}>
+            Start a Round
+          </Button>
+          <Button to="/plan-trip" variant="secondary" icon={<FaFlagCheckered />}>
+            Plan a Trip
+          </Button>
+        </div>
+
       </div>
-
       <section className="dashboard__content" aria-labelledby="dashboard-trips-title">
         <h2 id="dashboard-trips-title">
-          {myTrips.length} {myTrips.length === 1 ? 'trip' : 'trips'} on your board
+          {myTrips.length} {myTrips.length === 1 ? 'trip' : 'trips'}
         </h2>
-        <p>Open any trip to continue planning or manage game-day details.</p>
 
         {loading ? (
           <Notice className="dashboard__status">Loading your trips…</Notice>

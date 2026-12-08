@@ -41,24 +41,27 @@ const HoleView: React.FC<HoleViewProps> = ({ players, hole, onHole, onScore, onF
       </button>
     </div>
 
-    <div className="scorecard__dots" aria-label="Jump to hole">
-      {HOLES.map((h) => {
-        const done = players.every((p) => (p.score?.[`H${h}`] ?? 0) > 0);
-        return (
-          <button
-            key={h}
-            type="button"
-            className={`scorecard__dot${h === hole ? ' is-current' : ''}${done ? ' is-done' : ''}`}
-            onClick={() => onHole(h)}
-            aria-label={`Hole ${h}${done ? ', scored' : ''}`}
-            aria-current={h === hole ? 'step' : undefined}
-          >
-            {h}
-          </button>
-        );
-      })}
-    </div>
+    <details className="scorecard__jump">
+      <summary>Jump to a hole</summary>
+      <div className="scorecard__dots" aria-label="Jump to hole">
+        {HOLES.map((h) => {
+          const done = players.every((p) => (p.score?.[`H${h}`] ?? 0) > 0);
+          return (
+            <button
+              key={h}
+              type="button"
+              className={`scorecard__dot${h === hole ? ' is-current' : ''}${done ? ' is-done' : ''}`}
+              onClick={() => onHole(h)}
+              aria-label={`Hole ${h}${done ? ', scored' : ''}`}
+              aria-current={h === hole ? 'step' : undefined}
+            >
+              {h}
+            </button>
+          );
+        })}
+      </div>
 
+    </details>
     <ul className="scorecard__players">
       {players.map((player) => {
         const value = player.score?.[`H${hole}`] ?? 0;

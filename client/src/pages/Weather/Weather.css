@@ -125,3 +125,27 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.weather-page .weather-readings {
+  background: #ecebd9;
+  color: #203d2d;
+  border-top: 5px solid #b5a160;
+  border-radius: 2px;
+}
+
+.weather-readings .weather-result__city {
+  font: 600 1.8rem/1.1 Georgia,serif;
+}
+
+.weather-readings .weather-result__temp {
+  font: 500 4.7rem/1 Georgia,serif;
+  letter-spacing: -.08em;
+}
+
+.weather-readings .weather-icon, .weather-readings .weather-result__detail svg, .weather-readings .weather-result__detail span, .weather-readings .weather-result__temp span, .weather-readings .weather-result__desc {
+  color: #47614c;
+}
+
+.weather-readings .weather-result__detail {
+  border-color: #acb7a5;
+}

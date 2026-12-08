@@ -48,3 +48,24 @@
     margin-bottom: var(--ff-space-4);
   }
 }
+
+.dashboard-cover {
+  padding: clamp(1.3rem,4vw,3rem);
+  margin: 1rem 0 1.5rem;
+  background: linear-gradient(90deg,#142f26 0%,#142f26e6 37%,#142f2622 84%),url('../../assets/images/links-cover.webp') 72% 60%/cover;
+}
+
+.dashboard-cover .ff-page-header {
+  padding-top: 0;
+}
+
+.dashboard-cover .dashboard__actions {
+  margin-bottom: 0;
+}
+
+.dashboard__content>h2 {
+  font: 500 clamp(1.5rem,2.5vw,2.4rem)/1.1 Georgia,serif;
+  padding-bottom: .65rem;
+  border-bottom: 1px solid var(--ff-line-strong);
+  margin-bottom: .75rem;
+}

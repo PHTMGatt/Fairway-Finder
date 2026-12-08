@@ -30,30 +30,33 @@ const Home: React.FC = () => {
   return (
     <div className={isLoggedIn ? "home" : "home home--visitor"}>
       <section className="home__hero" aria-labelledby="home-title">
-        <h1 id="home-title" className="home__title">
-          Find a course. Play a round.
-        </h1>
-        <p className="home__subtitle">
-          Search by city, choose a course and open your scorecard. You can play as a guest.
-        </p>
+        <div className="home__cover-copy">
+          <h1 id="home-title" className="home__title">
+            Find your <em>next fairway.</em>
+          </h1>
+          <p className="home__subtitle">
+            Find a course nearby and keep score from the first tee to the clubhouse.
+          </p>
 
-        <div className="home__buttons">
-          {primaryActions.map((action, index) => (
-            <Link
-              key={action.path}
-              className={`home__btn${index === 0 ? ' home__btn--primary' : ''}`}
-              to={action.path}
-            >
-              {action.label}
-            </Link>
-          ))}
-        </div>
-
-        {!isLoggedIn && (
-          <div className="home__guest">
-            <GuestDemoButton className="home__btn home__btn--guest" label="See a sample round" />
+          <div className="home__buttons">
+            {primaryActions.map((action, index) => (
+              <Link
+                key={action.path}
+                className={`home__btn${index === 0 ? ' home__btn--primary' : ''}`}
+                to={action.path}
+              >
+                {action.label}
+              </Link>
+            ))}
           </div>
-        )}
+
+          {!isLoggedIn && (
+            <div className="home__guest">
+              <GuestDemoButton className="home__btn home__btn--guest" label="See a sample round" />
+            </div>
+          )}
+        </div>
+        <div className="home__landscape" aria-hidden="true" />
       </section>
 
       {isLoggedIn && (

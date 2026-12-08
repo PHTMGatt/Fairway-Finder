@@ -341,3 +341,57 @@
     font-size: 1.7rem;
   }
 }
+
+.scorecard__hole-head {
+  padding: .85rem 1rem;
+  background: #e6e5d4;
+  color: #294332;
+  border-top: 4px solid #baaa6e;
+}
+
+.scorecard__hole-head .scorecard__hole-title, .scorecard__hole-title strong {
+  color: #23412f;
+}
+
+.scorecard__hole-title strong {
+  font: 600 3.75rem/.95 Georgia,serif;
+}
+
+.scorecard__hole-head .scorecard__arrow {
+  background: #f6f4e5;
+  color: #294332;
+  border: 1px solid #899981;
+}
+
+.scorecard__jump summary {
+  cursor: pointer;
+  color: var(--ff-muted);
+  min-height: 44px;
+  padding: .7rem 0;
+}
+
+.scorecard__jump .scorecard__dots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(44px,1fr));
+  gap: .3rem;
+}
+
+.scorecard__jump .scorecard__dot {
+  width: 100%;
+  min-height: 44px;
+}
+
+.scorecard .scorecard__player {
+  border-inline: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.scorecard .scorecard__value {
+  font-variant-numeric: tabular-nums;
+}
+
+.scorecard__step {
+  min-width: 48px;
+  min-height: 48px;
+}

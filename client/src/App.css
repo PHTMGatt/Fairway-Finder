@@ -93,3 +93,7 @@ footer {
     animation-iteration-count: 1 !important;
   }
 }
+
+body {
+  background: var(--ff-bg);
+}

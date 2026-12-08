@@ -209,3 +209,38 @@
     flex: 1 0 100%;
   }
 }
+
+.plan-trip .plan-trip__ticket {
+  background: #e8e5d2;
+  color: #233b2d;
+  --ff-text: #233b2d;
+  --ff-muted: #475b4d;
+  --ff-line: #adbaaa;
+  --ff-line-strong: #748f7e;
+  --ff-panel: #f5f2e4;
+  --ff-bg: #f5f2e4;
+  --ff-bg-soft: #f5f2e4;
+  --ff-green: #214e35;
+  --ff-on-green: #faf5df;
+  --ff-green-hover: #326443;
+  border-top: 5px solid #b4a166;
+  color-scheme: light;
+}
+
+.plan-trip .plan-trip__ticket .ff-field input {
+  background: #f8f6e9;
+  color: #203b2d;
+  border-color: #8e9f8e;
+}
+
+.plan-trip__ticket .plan-trip__selection {
+  background: transparent;
+  border-inline: 0;
+  border-radius: 0;
+  border-color: #adbaaa;
+  padding-inline: 0;
+}
+
+.plan-trip__ticket .ff-panel__title {
+  color: #233b2d;
+}

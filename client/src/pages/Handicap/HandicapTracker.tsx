@@ -139,7 +139,7 @@ const HandicapTracker: React.FC = () => {
       });
       setHandicap(idx);
       setGross('');
-      setFeedback({ kind: 'success', message: `Saved ${player}'s handicap index at ${idx.toFixed(1)}.` });
+      setFeedback({ kind: 'success', message: `Saved ${player}'s round differential at ${idx.toFixed(1)}.` });
     } catch (err) {
       console.error('Error calculating handicap:', err);
       setFeedback({
@@ -195,7 +195,12 @@ const HandicapTracker: React.FC = () => {
         </Notice>
       )}
 
-      <Panel as="div" className="handicap-setup">
+      <Panel title={player ? `${player}’s round differential` : 'Round differential'} className="handicap-index">
+        <p className="handicap-value">
+          {shownHandicap !== null ? shownHandicap.toFixed(1) : '—'}
+        </p>
+      </Panel>
+      <Panel title="Round and player" className="handicap-setup">
         <div className="handicap-grid">
           <Field label="Select Trip">
             <select
@@ -300,6 +305,7 @@ const HandicapTracker: React.FC = () => {
           </Field>
         </div>
 
+        <h2 className="handicap-score-title">Score and tee ratings</h2>
         <form className="handicap-grid" onSubmit={handleSubmit}>
           <p className="handicap-message">
             Rating and slope are printed on the scorecard for your tee. Picking a tee above fills them in.
@@ -357,11 +363,7 @@ const HandicapTracker: React.FC = () => {
         </form>
       </Panel>
 
-      <Panel title="Your Handicap Index">
-        <p className="handicap-value">
-          {shownHandicap !== null ? shownHandicap.toFixed(1) : 'N/A'}
-        </p>
-      </Panel>
+
     </div>
   );
 };

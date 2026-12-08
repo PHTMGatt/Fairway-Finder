@@ -61,3 +61,22 @@
   --ff-space-6: 1.5rem;
   --ff-space-8: 2rem;
 }
+
+:root {
+  --ff-bg: #101f19;
+  --ff-bg-soft: #182a20;
+  --ff-panel: #1c3027;
+  --ff-panel-strong: #243b2e;
+  --ff-text: #f6f2e4;
+  --ff-muted: #bdc9bb;
+  --ff-muted-2: #a4b5a6;
+  --ff-green: #e1ce8b;
+  --ff-green-hover: #f2e5b8;
+  --ff-green-deep: #7f985c;
+  --ff-line: #374d40;
+  --ff-line-strong: #758c76;
+  --ff-radius-sm: 4px;
+  --ff-radius-lg: 7px;
+  --ff-on-green: #192b1e;
+  --ff-shadow: none;
+}
