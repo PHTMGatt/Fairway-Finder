@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { normalizeCourseDetailsResponse } from './HandicapAPI';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getCourseById, normalizeCourseDetailsResponse, searchCourses } from './HandicapAPI';
 
 const course = {
   id: 123,
@@ -36,5 +36,41 @@ describe('GolfCourseAPI detail response contract', () => {
     expect(noTees?.tees).toEqual({ male: [], female: [] });
     const partial = normalizeCourseDetailsResponse({ course: { ...course, tees: {} } });
     expect(partial?.tees).toEqual({ male: [], female: [] });
+  });
+
+  it('only offers tees with complete, usable ratings from the provider', () => {
+    const blue = course.tees.male[0];
+    const gold = { tee_name: 'Gold', course_rating: 67.4, slope_rating: 110 };
+    const result = normalizeCourseDetailsResponse({
+      ...course,
+      tees: {
+        male: [null, { ...blue, course_rating: null }, { ...blue, slope_rating: 0 }, blue],
+        female: [{ ...gold, slope_rating: 110.5 }, { ...gold, tee_name: '' }, gold],
+      },
+    });
+
+    expect(result?.tees).toEqual({ male: [blue], female: [gold] });
+  });
+});
+
+describe('handicap course lookup', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('forwards cancellation and provides valid matches for course selection', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ courses: [null, course] }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { signal } = new AbortController();
+
+    await expect(searchCourses(' Lake & Hill ', signal)).resolves.toEqual([course]);
+    expect(fetchMock).toHaveBeenCalledWith('/api/golf/search?search_query=lake%20%26%20hill', { signal });
+  });
+
+  it('rejects details for a different course than the one selected', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(course));
+    vi.stubGlobal('fetch', fetchMock);
+    const { signal } = new AbortController();
+
+    await expect(getCourseById('456', signal)).rejects.toThrow('invalid payload');
+    expect(fetchMock).toHaveBeenCalledWith('/api/golf/456', { signal });
   });
 });
