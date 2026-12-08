@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 3000,
-    open: true, // opens browser when you run `vite` locally
+    open: false, // never open a browser unless asked
     proxy: {
       '/graphql': {
         target: apiTarget, // Express + Apollo
