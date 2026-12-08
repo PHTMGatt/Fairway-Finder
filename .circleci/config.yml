@@ -1,0 +1,32 @@
+# CircleCI: a real check on every push. Same steps as .github/workflows/main.yml:
+# install, lint, build, server and client regression tests. GitHub Actions stay the main CI.
+# No secrets, no contexts, no deploys.
+version: 2.1
+
+jobs:
+  verify:
+    docker:
+      - image: cimg/node:22.12
+    resource_class: medium
+    steps:
+      - checkout
+      - run:
+          name: Install (root, client and server)
+          command: npm install
+      - run:
+          name: Lint
+          command: npm run lint
+      - run:
+          name: Build
+          command: npm run build
+      - run:
+          name: Server regression tests
+          command: npm test
+      - run:
+          name: Client regression tests
+          command: cd client && npm test -- --run
+
+workflows:
+  verify:
+    jobs:
+      - verify
