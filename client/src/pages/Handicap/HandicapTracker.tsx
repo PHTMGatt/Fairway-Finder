@@ -7,7 +7,8 @@ import {
   getCourseById,
   TeeBox,
 } from './HandicapAPI';
-import { Link } from 'react-router-dom';
+import Notice from '../../components/ui/Notice';
+import { Button, Field, PageHeader, Panel } from '../../components/ui/primitives';
 import Auth from '../../utils/auth';
 import { parseRoundInput, savedPlayerHandicap, scoreDifferential } from './handicapMath';
 import './HandicapTracker.css';
@@ -153,14 +154,14 @@ const HandicapTracker: React.FC = () => {
   if (!Auth.loggedIn()) {
     return (
       <div className="handicap-page">
-        <div className="auth-card">
-          <h1 className="title">Handicap Tracker</h1>
+        <PageHeader title="Handicap Tracker" />
+        <Panel as="div" className="auth-card">
           <p className="handicap-message">Log in to track handicaps for the players on your trips.</p>
-          <div className="handicap-auth-actions">
-            <Link to="/login" className="submit-btn">Log In</Link>
-            <Link to="/" className="clear-btn">Try the Guest Demo</Link>
+          <div className="handicap-actions">
+            <Button to="/login">Log In</Button>
+            <Button to="/" variant="secondary">Try the Guest Demo</Button>
           </div>
-        </div>
+        </Panel>
       </div>
     );
   }
@@ -168,10 +169,8 @@ const HandicapTracker: React.FC = () => {
   if (loading) {
     return (
       <div className="handicap-page">
-        <div className="auth-card">
-          <h1 className="title">Handicap Tracker</h1>
-          <p className="handicap-message">Loading your trips…</p>
-        </div>
+        <PageHeader title="Handicap Tracker" />
+        <Notice>Loading your trips…</Notice>
       </div>
     );
   }
@@ -184,93 +183,85 @@ const HandicapTracker: React.FC = () => {
 
   return (
     <div className="handicap-page">
-      <div className="setup-card">
-        <h1 className="title">Handicap Tracker</h1>
+      <PageHeader title="Handicap Tracker" />
 
-        {feedback && (
-          <p
-            className={`handicap-feedback handicap-feedback--${feedback.kind}`}
-            role={feedback.kind === 'error' ? 'alert' : 'status'}
-            aria-live="polite"
-          >
-            {feedback.message}
-          </p>
-        )}
+      {feedback && (
+        <Notice
+          tone={feedback.kind === 'error' ? 'danger' : feedback.kind}
+          className="handicap-feedback"
+          live="polite"
+        >
+          {feedback.message}
+        </Notice>
+      )}
 
-        <div className="form-group">
-          <label className="form-label">Select Trip</label>
-          <select
-            className="form-select"
-            value={tripId}
-            onChange={(e) => {
-              setTripId(e.target.value);
-              setPlayer('');
-              setGross('');
-              setHandicap(null);
-              setAvailableTees([]);
-              setTeeColor('');
-              setFeedback(null);
-            }}
-          >
-            {data?.me.trips.map((t) => (
-              <option key={t._id} value={t._id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="form-group">
-          <label className="form-label">Select Player</label>
-          <select
-            className="form-select"
-            value={player}
-            onChange={(e) => {
-              setPlayer(e.target.value);
-              setHandicap(null);
-            }}
-          >
-            {players.map((p) => (
-              <option key={p.name} value={p.name}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="flex-row">
-          <div className="form-group">
-            <label className="form-label">Trip Course</label>
-            <input className="form-input" value={tripCourse} disabled />
-          </div>
-
-          <div className="form-group search-row">
-            <label className="form-label">Look Up Course (optional)</label>
-            <div className="search-controls">
-              <input
-                className="search-input"
-                type="text"
-                placeholder="Course name…"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-              <button
-                type="button"
-                className="search-btn"
-                onClick={() => handleCourseSearch()}
-                disabled={searching}
-              >
-                {searching ? 'Searching…' : 'Search'}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex-row">
-          <div className="form-group">
-            <label className="form-label">Gender</label>
+      <Panel as="div" className="handicap-setup">
+        <div className="handicap-grid">
+          <Field label="Select Trip">
             <select
-              className="form-select"
+              value={tripId}
+              onChange={(e) => {
+                setTripId(e.target.value);
+                setPlayer('');
+                setGross('');
+                setHandicap(null);
+                setAvailableTees([]);
+                setTeeColor('');
+                setFeedback(null);
+              }}
+            >
+              {data?.me.trips.map((t) => (
+                <option key={t._id} value={t._id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+
+          <Field label="Select Player">
+            <select
+              value={player}
+              onChange={(e) => {
+                setPlayer(e.target.value);
+                setHandicap(null);
+              }}
+            >
+              {players.map((p) => (
+                <option key={p.name} value={p.name}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+
+          <Field label="Trip Course">
+            <input value={tripCourse} disabled />
+          </Field>
+
+          <Field label="Look Up Course (optional)">
+            {({ id }) => (
+              <div className="handicap-search">
+                <input
+                  id={id}
+                  className="ff-input"
+                  type="text"
+                  placeholder="Course name…"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+                <Button
+                  variant="secondary"
+                  onClick={() => handleCourseSearch()}
+                  disabled={searching}
+                >
+                  {searching ? 'Searching…' : 'Search'}
+                </Button>
+              </div>
+            )}
+          </Field>
+
+          <Field label="Gender">
+            <select
               value={gender}
               onChange={(e) => {
                 const nextGender = e.target.value as Gender;
@@ -283,12 +274,10 @@ const HandicapTracker: React.FC = () => {
               <option value="male">Male</option>
               <option value="female">Female</option>
             </select>
-          </div>
+          </Field>
 
-          <div className="form-group">
-            <label className="form-label">Tee Color</label>
+          <Field label="Tee Color">
             <select
-              className="form-select"
               value={teeColor}
               onChange={(e) => {
                 const name = e.target.value;
@@ -308,62 +297,53 @@ const HandicapTracker: React.FC = () => {
                 </option>
               ))}
             </select>
-          </div>
+          </Field>
         </div>
 
-        <form className="round-form" onSubmit={handleSubmit}>
-          <p className="handicap-hint">
+        <form className="handicap-grid" onSubmit={handleSubmit}>
+          <p className="handicap-message">
             Rating and slope are printed on the scorecard for your tee. Picking a tee above fills them in.
           </p>
-          <div className="flex-row">
-            <div className="form-group">
-              <label className="form-label" htmlFor="hc-rating">Course Rating</label>
-              <input
-                id="hc-rating"
-                className="form-input"
-                type="number"
-                inputMode="decimal"
-                step="0.1"
-                placeholder="e.g. 70.4"
-                value={rating}
-                onChange={(e) => setRating(e.target.value)}
-                required
-              />
-            </div>
-            <div className="form-group">
-              <label className="form-label" htmlFor="hc-slope">Slope</label>
-              <input
-                id="hc-slope"
-                className="form-input"
-                type="number"
-                inputMode="numeric"
-                placeholder="e.g. 125"
-                value={slope}
-                onChange={(e) => setSlope(e.target.value)}
-                required
-              />
-            </div>
-          </div>
-          <div className="form-group">
-            <label className="form-label" htmlFor="hc-gross">Gross Score</label>
+          <Field label="Course Rating">
+            <input
+              id="hc-rating"
+              type="number"
+              inputMode="decimal"
+              step="0.1"
+              placeholder="e.g. 70.4"
+              value={rating}
+              onChange={(e) => setRating(e.target.value)}
+              required
+            />
+          </Field>
+          <Field label="Slope">
+            <input
+              id="hc-slope"
+              type="number"
+              inputMode="numeric"
+              placeholder="e.g. 125"
+              value={slope}
+              onChange={(e) => setSlope(e.target.value)}
+              required
+            />
+          </Field>
+          <Field label="Gross Score" className="handicap-grid__wide">
             <input
               id="hc-gross"
-              className="form-input"
               inputMode="numeric"
               type="number"
               value={gross}
               onChange={(e) => setGross(e.target.value)}
               required
             />
-          </div>
+          </Field>
 
-          <div className="button-wrapper">
-            <button type="submit" className="submit-btn" disabled={saving || searching}>
+          <div className="handicap-actions">
+            <Button type="submit" disabled={saving || searching}>
               {saving ? 'Saving…' : 'Save Round'}
-            </button>
-            <button
-              type="button"
-              className="clear-btn"
+            </Button>
+            <Button
+              variant="secondary"
               disabled={saving}
               onClick={() => {
                 setGross('');
@@ -372,17 +352,16 @@ const HandicapTracker: React.FC = () => {
               }}
             >
               Clear
-            </button>
+            </Button>
           </div>
         </form>
+      </Panel>
 
-        <div className="handicap-info">
-          <h2>Your Handicap Index</h2>
-          <p className="handicap-value">
-            {shownHandicap !== null ? shownHandicap.toFixed(1) : 'N/A'}
-          </p>
-        </div>
-      </div>
+      <Panel title="Your Handicap Index">
+        <p className="handicap-value">
+          {shownHandicap !== null ? shownHandicap.toFixed(1) : 'N/A'}
+        </p>
+      </Panel>
     </div>
   );
 };

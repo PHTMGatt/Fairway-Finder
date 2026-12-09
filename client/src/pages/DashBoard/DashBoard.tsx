@@ -2,8 +2,10 @@
 
 import React from 'react';
 import { useQuery } from '@apollo/client';
-import { Link, Navigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { FaFlagCheckered, FaSearch } from 'react-icons/fa';
+import Notice from '../../components/ui/Notice';
+import { Button, PageHeader } from '../../components/ui/primitives';
 import TripList from '../../components/TripList/TripList';
 import Auth from '../../utils/auth';
 import { QUERY_MY_TRIPS } from '../../utils/queries';
@@ -22,53 +24,36 @@ const Dashboard: React.FC = () => {
   const myTrips = data?.me?.trips || [];
 
   return (
-    <main className="dashboard">
-      <header className="dashboard__hero">
-        <div>
-          <p className="dashboard__eyebrow">Your Fairway Finder</p>
-          <h1 className="dashboard__title">Golf trips, ready when the group is.</h1>
-          <p className="dashboard__intro">
-            Jump back into a saved trip or start with a new course. This is the shortest path into weather, routes, players, and scores.
-          </p>
-        </div>
-        <div className="dashboard__actions">
-          <Link to="/courses" className="dashboard__action dashboard__action--secondary">
-            <FaSearch aria-hidden="true" />
-            Find Courses
-          </Link>
-          <Link to="/plan-trip" className="dashboard__action">
-            <FaFlagCheckered aria-hidden="true" />
-            Plan a Trip
-          </Link>
-        </div>
-      </header>
+    <div className="dashboard">
+      <PageHeader title="Golf trips, ready when the group is." />
+
+      <div className="dashboard__actions">
+        <Button to="/courses" variant="secondary" icon={<FaSearch />}>
+          Find Courses
+        </Button>
+        <Button to="/plan-trip" icon={<FaFlagCheckered />}>
+          Plan a Trip
+        </Button>
+      </div>
 
       <section className="dashboard__content" aria-labelledby="dashboard-trips-title">
-        <div className="dashboard__section-heading">
-          <div>
-            <p className="dashboard__eyebrow">Trip workspace</p>
-            <h2 id="dashboard-trips-title">
-              {myTrips.length} {myTrips.length === 1 ? 'trip' : 'trips'} on your board
-            </h2>
-          </div>
-          <p>Open any trip to continue planning or manage game-day details.</p>
-        </div>
+        <h2 id="dashboard-trips-title">
+          {myTrips.length} {myTrips.length === 1 ? 'trip' : 'trips'} on your board
+        </h2>
+        <p>Open any trip to continue planning or manage game-day details.</p>
 
         {loading ? (
-          <div className="dashboard__status" role="status">
-            <span className="dashboard__status-dot" aria-hidden="true" />
-            <span>Loading your trips…</span>
-          </div>
+          <Notice className="dashboard__status">Loading your trips…</Notice>
         ) : error ? (
-          <div className="dashboard__status dashboard__status--error" role="alert">
+          <Notice tone="danger" className="dashboard__status">
             <strong>Could not load your trips.</strong>
             <span>{error.message}</span>
-          </div>
+          </Notice>
         ) : (
           <TripList trips={myTrips} title="" />
         )}
       </section>
-    </main>
+    </div>
   );
 };
 

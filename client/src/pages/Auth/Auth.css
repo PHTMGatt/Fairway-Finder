@@ -1,0 +1,98 @@
+/* Login, signup and password reset: layout only. Surfaces, buttons, fields and notices come from components/ui. */
+.auth-page {
+  width: min(var(--ff-form), calc(100% - 2.5rem));
+  margin: 0 auto;
+  padding: 0 0 var(--ff-space-8);
+  color: var(--ff-text);
+}
+
+.auth-page .auth-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ff-space-4);
+}
+
+.auth-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ff-space-3);
+}
+
+.auth-note {
+  margin: 0;
+  color: var(--ff-muted);
+}
+
+.auth-note--row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+/* Keep the 44px tap area but line the link text up with the copy around it. */
+.auth-note .ff-btn--text {
+  margin-left: calc(-1 * var(--ff-space-2));
+}
+
+.auth-note--row .ff-btn--text:last-child {
+  margin-right: calc(-1 * var(--ff-space-2));
+}
+
+.auth-divider {
+  padding-top: var(--ff-space-4);
+  border-top: 1px solid var(--ff-line);
+  color: var(--ff-muted);
+  text-align: center;
+}
+
+.auth-demo-callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ff-space-3);
+}
+
+.auth-demo-callout > div {
+  flex: 1 1 220px;
+}
+
+.auth-demo-callout strong,
+.auth-demo-callout span {
+  display: block;
+}
+
+.auth-demo-callout span {
+  color: var(--ff-muted);
+}
+
+/* One-time code: spaced digits. */
+.auth-input--code {
+  font-weight: 800;
+  letter-spacing: 0.4em;
+  text-align: center;
+}
+
+@media (max-width: 599px) {
+  .auth-page {
+    width: calc(100% - 1.25rem);
+  }
+
+  .auth-demo-callout .ff-btn {
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .auth-page {
+    width: calc(100% - 1rem);
+  }
+
+  .auth-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .auth-form > :not(.ff-field) {
+    grid-column: 1 / -1;
+  }
+}

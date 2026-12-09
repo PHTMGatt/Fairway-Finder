@@ -2,12 +2,14 @@
 // Email → 6-digit code + new password → logged in.
 import React, { FormEvent, useState } from 'react';
 import { useMutation } from '@apollo/client';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Auth from '../../utils/auth';
 import { REQUEST_PASSWORD_RESET, RESET_PASSWORD } from '../../utils/mutations';
+import Notice from '../../components/ui/Notice';
+import { Button, Field, PageHeader, Panel } from '../../components/ui/primitives';
 import { useAuth } from './AuthContext';
 import { cleanCode, errorText } from './authCodeUtils';
-import './Signup.css';
+import './Auth.css';
 
 const PASSWORD_MIN_LENGTH = 8;
 
@@ -61,71 +63,70 @@ const ForgotPassword: React.FC = () => {
   };
 
   return (
-    <main className="auth-page">
-      <div className="auth-card">
-        <h1 className="auth-header">Reset password</h1>
-        <div className="auth-body">
-          {step === 'email' ? (
-            <form className="auth-form" onSubmit={sendCode}>
-              <p className="auth-note">We&apos;ll email you a 6-digit code.</p>
+    <div className="auth-page">
+      <PageHeader title="Reset password" />
+      <Panel as="div" className="auth-card">
+        {step === 'email' ? (
+          <form className="auth-form" onSubmit={sendCode}>
+            <p className="auth-note">We&apos;ll email you a 6-digit code.</p>
+            <Field label="Email" hideLabel>
               <input
                 type="email"
-                className="auth-input"
                 placeholder="Email"
-                aria-label="Email"
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
-              <button type="submit" className="auth-btn" disabled={sending}>
-                {sending ? 'Sending…' : 'Email me a code'}
-              </button>
-            </form>
-          ) : (
-            <form className="auth-form" onSubmit={submit}>
-              <div className="auth-info" role="status">
-                If {email.trim()} has an account, a code is on its way. Check spam too.
-              </div>
+            </Field>
+            <Button type="submit" block disabled={sending}>
+              {sending ? 'Sending…' : 'Email me a code'}
+            </Button>
+          </form>
+        ) : (
+          <form className="auth-form" onSubmit={submit}>
+            <Notice>
+              If {email.trim()} has an account, a code is on its way. Check spam too.
+            </Notice>
+            <Field label="6-digit code" hideLabel>
               <input
-                className="auth-input auth-input--code"
+                className="auth-input--code"
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 placeholder="6-digit code"
-                aria-label="6-digit code"
                 value={code}
                 onChange={(e) => setCode(cleanCode(e.target.value))}
                 autoFocus
               />
+            </Field>
+            <Field label="New password" hideLabel>
               <input
                 type="password"
-                className="auth-input"
                 placeholder={`New password (${PASSWORD_MIN_LENGTH}+ characters)`}
-                aria-label="New password"
                 autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
-              <button type="submit" className="auth-btn" disabled={saving}>
-                {saving ? 'Saving…' : 'Set new password'}
-              </button>
-              <p className="auth-note">
-                <button type="button" className="auth-link" onClick={() => void sendCode()} disabled={sending}>
-                  Send a new code
-                </button>
-              </p>
-            </form>
-          )}
-          {error && (
-            <div className="auth-error" role="alert">
-              {error}
-            </div>
-          )}
-          <p className="auth-note">
-            Remembered it? <Link to="/login">Log in</Link>
-          </p>
-        </div>
-      </div>
-    </main>
+            </Field>
+            <Button type="submit" block disabled={saving}>
+              {saving ? 'Saving…' : 'Set new password'}
+            </Button>
+            <p className="auth-note">
+              <Button variant="text" onClick={() => void sendCode()} disabled={sending}>
+                Send a new code
+              </Button>
+            </p>
+          </form>
+        )}
+        {error && (
+          <Notice tone="danger">
+            {error}
+          </Notice>
+        )}
+        <p className="auth-note">
+          Remembered it? <Button to="/login" variant="text">Log in</Button>
+        </p>
+      </Panel>
+    </div>
   );
 };
 

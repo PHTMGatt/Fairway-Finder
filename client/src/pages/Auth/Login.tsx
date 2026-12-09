@@ -1,11 +1,13 @@
 import React, { useState, ChangeEvent, FormEvent } from 'react';
-import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@apollo/client';
 import Auth from '../../utils/auth';
 import { LOGIN_USER } from '../../utils/mutations';
+import Notice from '../../components/ui/Notice';
+import { Button, Field, PageHeader, Panel } from '../../components/ui/primitives';
 import { useAuth } from './AuthContext';
 import { getLoginReasonMessage } from './loginReason';
-import './Login.css';
+import './Auth.css';
 
 const Login: React.FC = () => {
   const [credentials, setCredentials] = useState({ email: '', password: '' });
@@ -53,56 +55,56 @@ const Login: React.FC = () => {
   }
 
   return (
-    <main className="auth-page">
-      <div className="auth-card">
-        <h1 className="auth-header">Log In</h1>
-        <div className="auth-body">
-          {reasonMessage && (
-            <div className="auth-info" role="status">
-              {reasonMessage}
-            </div>
-          )}
-          <form className="auth-form" onSubmit={handleSubmit}>
+    <div className="auth-page">
+      <PageHeader title="Log In" />
+      <Panel as="div" className="auth-card">
+        {reasonMessage && (
+          <Notice>
+            {reasonMessage}
+          </Notice>
+        )}
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <Field label="Email" hideLabel>
             <input
               name="email"
               type="email"
-              className="auth-input"
+              autoComplete="email"
               placeholder="Email"
               value={credentials.email}
               onChange={handleChange}
             />
+          </Field>
+          <Field label="Password" hideLabel>
             <input
               name="password"
               type="password"
-              className="auth-input"
+              autoComplete="current-password"
               placeholder="Password"
               value={credentials.password}
               onChange={handleChange}
             />
-            <button type="submit" className="auth-btn" disabled={loading}>
-              {loading ? 'Logging in…' : 'Log In'}
-            </button>
-          </form>
-          {errorMessage && <div className="auth-error" role="alert">{errorMessage}</div>}
-          <p className="auth-note auth-note--row">
-            <Link to="/forgot-password">Forgot password?</Link>
-            <Link to="/signup">Create account</Link>
-          </p>
-          <div className="auth-divider" aria-hidden="true">
-            <span>or skip the account</span>
-          </div>
-          <div className="auth-demo-callout">
-            <div>
-              <strong>Play as a guest</strong>
-              <span>Private to this phone for 24 hours. No email or password.</span>
-            </div>
-            <Link to="/courses" className="auth-btn auth-btn--guest">
-              Start a round
-            </Link>
-          </div>
+          </Field>
+          <Button type="submit" block disabled={loading}>
+            {loading ? 'Logging in…' : 'Log In'}
+          </Button>
+        </form>
+        {errorMessage && <Notice tone="danger">{errorMessage}</Notice>}
+        <p className="auth-note auth-note--row">
+          <Button to="/forgot-password" variant="text">Forgot password?</Button>
+          <Button to="/signup" variant="text">Create account</Button>
+        </p>
+        <div className="auth-divider" aria-hidden="true">
+          <span>or skip the account</span>
         </div>
-      </div>
-    </main>
+        <div className="auth-demo-callout">
+          <div>
+            <strong>Play as a guest</strong>
+            <span>Private to this phone for 24 hours. No email or password.</span>
+          </div>
+          <Button to="/courses" variant="secondary">Start a round</Button>
+        </div>
+      </Panel>
+    </div>
   );
 };
 
