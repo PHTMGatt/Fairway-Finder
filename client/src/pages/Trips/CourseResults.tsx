@@ -5,6 +5,21 @@ import { forwardRef } from 'react';
 import { FaCheck, FaStar } from 'react-icons/fa';
 import { ListRow } from '../../components/ui/primitives';
 import { CourseSearchResult } from './planTripCourse';
+import { courseLocality } from './courseLocality';
+
+// The chosen row carries a short "City, ST" line too; CSS shows it instead of the full address
+// only when the list is collapsed on phones (the Details card below still has the full address).
+const meta = (course: CourseSearchResult, collapsedRow: boolean) => {
+  const full = course.address || 'Address unavailable';
+  const short = collapsedRow && course.address ? courseLocality(course.address) : full;
+  if (short === full) return full;
+  return (
+    <>
+      <span className="plan-trip__address-full">{full}</span>
+      <span className="plan-trip__address-short">{short}</span>
+    </>
+  );
+};
 
 const trailing = (course: CourseSearchResult, selected: boolean) => {
   const { rating } = course;
@@ -42,7 +57,7 @@ const CourseResults = forwardRef<HTMLUListElement, CourseResultsProps>(
               <li key={course.place_id} className={selected ? 'is-selected' : undefined}>
                 <ListRow
                   title={course.name}
-                  meta={course.address || 'Address unavailable'}
+                  meta={meta(course, collapsible && selected)}
                   trailing={trailing(course, selected)}
                   onClick={() => onSelect(course)}
                   pressed={selected}

@@ -16,7 +16,7 @@ import Notice from '../../components/ui/Notice';
 import { Button, Field, PageHeader, Panel } from '../../components/ui/primitives';
 import ToggleSwitch from '../../components/ToggleSwitch/ToggleSwitch';
 import { useWeather } from '../../utils/useWeather';
-import { formatReading, toConditions } from './weatherConditions';
+import { formatPrecipitation, formatReading, formatWind, toConditions } from './weatherConditions';
 import './Weather.css';
 
 const iconMap: Record<string, JSX.Element> = {
@@ -74,7 +74,7 @@ const Weather: React.FC = () => {
       : fahrenheitToCelsius(weather.tempF);
 
   return (
-    <main className="weather-page">
+    <div className="weather-page">
       <PageHeader title="Check the weather before you tee it up." className="weather-page__header" />
 
       <Panel
@@ -140,7 +140,7 @@ const Weather: React.FC = () => {
             <div className="weather-result__detail">
               <WiRain aria-hidden="true" />
               <span>Precipitation</span>
-              <strong>{formatReading(weather.precipitation, ' mm')}</strong>
+              <strong>{formatPrecipitation(weather.precipitation, isFahrenheit)}</strong>
             </div>
             <div className="weather-result__detail">
               <WiRaindrops aria-hidden="true" />
@@ -150,7 +150,7 @@ const Weather: React.FC = () => {
             <div className="weather-result__detail">
               <WiStrongWind aria-hidden="true" />
               <span>Wind</span>
-              <strong>{formatReading(weather.windSpeed, ' mph')}</strong>
+              <strong>{formatWind(weather.windSpeed, isFahrenheit)}</strong>
             </div>
           </>
         ) : !loading ? (
@@ -162,7 +162,7 @@ const Weather: React.FC = () => {
           </>
         ) : null}
       </Panel>
-    </main>
+    </div>
   );
 };
 

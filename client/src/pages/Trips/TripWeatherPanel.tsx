@@ -5,7 +5,7 @@ import Notice from '../../components/ui/Notice';
 import { Button, Chip, Field, Panel } from '../../components/ui/primitives';
 import { PersistedTripCourse } from './tripDetailsCourse';
 import { WeatherData } from '../../utils/weatherApi';
-import { formatReading, precipitationReading, reading } from '../Weather/weatherConditions';
+import { formatPrecipitation, formatReading, precipitationReading, reading } from '../Weather/weatherConditions';
 import { useTripWeather } from './useTripWeather';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -52,7 +52,7 @@ const Conditions: React.FC<{ weather: WeatherData; tripDate?: string | null }> =
             : 'Temp unavailable'}
       </p>
       <div className="trip-details__chips">
-        <Chip icon={<WiRain />}>{chipText('Precipitation', precip, ' mm')}</Chip>
+        <Chip icon={<WiRain />}>{precip === null ? chipText('Precipitation', precip, '') : formatPrecipitation(precip, true)}</Chip>
         {!forecast && (
           <Chip icon={<WiRaindrops />}>{chipText('Humidity', humidity, '%')}</Chip>
         )}

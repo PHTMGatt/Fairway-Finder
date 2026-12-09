@@ -7,6 +7,7 @@ import { QUERY_TRIP } from '../../utils/queries';
 import Notice from '../../components/ui/Notice';
 import { PageHeader, Panel } from '../../components/ui/primitives';
 import ScoreCard from '../../components/ScoreCard/ScoreCard';
+import { formatTripDate } from '../../components/TripList/TripList.utils';
 import TripCoursePanel, { TripCourse } from './TripCoursePanel';
 import TripWeatherPanel from './TripWeatherPanel';
 import { useTeeRating } from './useTeeRating';
@@ -16,11 +17,11 @@ const Status: React.FC<{ tone?: 'info' | 'danger'; children: React.ReactNode }> 
   tone = 'info',
   children,
 }) => (
-  <main className="trip-details">
+  <div className="trip-details">
     <Notice tone={tone} className="trip-details__status">
       {children}
     </Notice>
-  </main>
+  </div>
 );
 
 const TripDetails: React.FC = () => {
@@ -40,10 +41,10 @@ const TripDetails: React.FC = () => {
   }
 
   return (
-    <main className="trip-details">
+    <div className="trip-details">
       <PageHeader
         title={trip.name}
-        subtitle={[trip.date || 'Date not set', course?.name].filter(Boolean).join(' · ')}
+        subtitle={[formatTripDate(trip.date), course?.name].filter(Boolean).join(' · ')}
         className="trip-details__header"
       />
 
@@ -57,7 +58,7 @@ const TripDetails: React.FC = () => {
 
       <TripCoursePanel course={course} teeRating={tee.teeRating} teeError={tee.error} />
       <TripWeatherPanel course={course} tripDate={trip.date} />
-    </main>
+    </div>
   );
 };
 

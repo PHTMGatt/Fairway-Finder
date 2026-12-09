@@ -153,7 +153,7 @@ const HandicapTracker: React.FC = () => {
 
   if (!Auth.loggedIn()) {
     return (
-      <main className="handicap-page">
+      <div className="handicap-page">
         <PageHeader title="Handicap Tracker" />
         <Panel as="div" className="auth-card">
           <p className="handicap-message">Log in to track handicaps for the players on your trips.</p>
@@ -162,16 +162,16 @@ const HandicapTracker: React.FC = () => {
             <Button to="/" variant="secondary">Try the Guest Demo</Button>
           </div>
         </Panel>
-      </main>
+      </div>
     );
   }
 
   if (loading) {
     return (
-      <main className="handicap-page">
+      <div className="handicap-page">
         <PageHeader title="Handicap Tracker" />
         <Notice>Loading your trips…</Notice>
-      </main>
+      </div>
     );
   }
 
@@ -182,7 +182,7 @@ const HandicapTracker: React.FC = () => {
   const shownHandicap = handicap ?? savedPlayerHandicap(players, player);
 
   return (
-    <main className="handicap-page">
+    <div className="handicap-page">
       <PageHeader title="Handicap Tracker" />
 
       {feedback && (
@@ -362,7 +362,7 @@ const HandicapTracker: React.FC = () => {
           {shownHandicap !== null ? shownHandicap.toFixed(1) : 'N/A'}
         </p>
       </Panel>
-    </main>
+    </div>
   );
 };
 

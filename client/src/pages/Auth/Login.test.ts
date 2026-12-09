@@ -11,3 +11,14 @@ describe('login expiry messaging', () => {
     expect(getLoginReasonMessage(null)).toBeNull();
   });
 });
+
+// Phone password managers only offer to fill a login form whose fields say what they hold.
+const loginSource = import.meta.glob('./Login.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+
+describe('login form autofill', () => {
+  it('marks the email and current password fields for password managers', () => {
+    const source = loginSource['./Login.tsx'];
+    expect(source).toMatch(/name="email"[\s\S]{0,120}autoComplete="email"/);
+    expect(source).toMatch(/name="password"[\s\S]{0,120}autoComplete="current-password"/);
+  });
+});

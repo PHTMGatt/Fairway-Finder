@@ -61,7 +61,7 @@ const CourseFinder: React.FC = () => {
   };
 
   return (
-    <main className="course-finder">
+    <div className="course-finder">
       <PageHeader title="Find a course" />
 
       <Panel aria-label="Search courses by city">
@@ -185,7 +185,16 @@ const CourseFinder: React.FC = () => {
                         </p>
                       </div>
 
+                      {/* Main action first (reading and tab order); Map and Plan share the row below. */}
                       <div className="course-card__actions">
+                        <Button
+                          className="course-card__play"
+                          onClick={() => void startRound(course)}
+                          disabled={startingId !== null}
+                          icon={<FaFlagCheckered />}
+                        >
+                          {startingId === (course.place_id || course.name) ? 'Starting…' : 'Play here today'}
+                        </Button>
                         <Button
                           variant="secondary"
                           href={mapsUrl}
@@ -194,13 +203,6 @@ const CourseFinder: React.FC = () => {
                           icon={<FaExternalLinkAlt />}
                         >
                           Open Map
-                        </Button>
-                        <Button
-                          onClick={() => void startRound(course)}
-                          disabled={startingId !== null}
-                          icon={<FaFlagCheckered />}
-                        >
-                          {startingId === (course.place_id || course.name) ? 'Starting…' : 'Play here today'}
                         </Button>
                         {isLoggedIn && (
                           <Button variant="secondary" onClick={() => planWithCourse(course)}>
@@ -216,7 +218,7 @@ const CourseFinder: React.FC = () => {
           )}
         </section>
       )}
-    </main>
+    </div>
   );
 };
 

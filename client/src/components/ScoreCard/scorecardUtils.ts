@@ -45,3 +45,20 @@ export const roundDifferential = (
   const gross = HOLES.reduce((sum, hole) => sum + (score?.[`H${hole}`] ?? 0), 0);
   return Math.round((((gross - courseRating) * 113) / slope) * 10) / 10;
 };
+
+/**
+ * The line under each player's total: this round's differential once it is complete, otherwise
+ * the handicap saved for the player (Handicap page or an earlier full round), otherwise what is missing.
+ */
+export const handicapLabel = (
+  player: { score?: Record<string, number> | null; handicap?: number | null },
+  courseRating: number | null | undefined,
+  slope: number | null | undefined
+): string => {
+  const diff = roundDifferential(player.score, courseRating, slope);
+  if (diff !== null) return `Handicap ${diff.toFixed(1)}`;
+  if (typeof player.handicap === 'number') return `Handicap ${player.handicap.toFixed(1)}`;
+  return courseRating && slope
+    ? `Handicap after 18 (${holesPlayed(player.score)}/18)`
+    : 'Handicap needs course rating';
+};
