@@ -3,6 +3,7 @@ import { Navigate, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@apollo/client';
 import Auth from '../../utils/auth';
 import { LOGIN_USER } from '../../utils/mutations';
+import GuestDemoButton from '../../components/GuestDemoButton';
 import Notice from '../../components/ui/Notice';
 import { Button, Field, PageHeader, Panel } from '../../components/ui/primitives';
 import { useAuth } from './AuthContext';
@@ -13,6 +14,7 @@ const Login: React.FC = () => {
   const [credentials, setCredentials] = useState({ email: '', password: '' });
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [searchParams] = useSearchParams();
+  const planning = searchParams.get('next') === 'plan-trip';
 
   const [loginUser, { loading }] = useMutation(LOGIN_USER);
   const { refreshAuth } = useAuth();
@@ -51,12 +53,12 @@ const Login: React.FC = () => {
   };
 
   if (Auth.loggedIn()) {
-    return <Navigate to="/saved-trips" replace />;
+    return <Navigate to={planning ? '/plan-trip' : '/saved-trips'} replace />;
   }
 
   return (
     <div className="auth-page">
-      <PageHeader title="Log In" />
+      <PageHeader title={planning ? 'Log in to plan your round' : 'Log In'} />
       <Panel as="div" className="auth-card">
         {reasonMessage && (
           <Notice>
@@ -98,10 +100,14 @@ const Login: React.FC = () => {
         </div>
         <div className="auth-demo-callout">
           <div>
-            <strong>Play as a guest</strong>
+            <strong>{planning ? 'Try the planner as a guest' : 'Play as a guest'}</strong>
             <span>Private to this phone for 24 hours. No email or password.</span>
           </div>
-          <Button to="/courses" variant="secondary">Start a round</Button>
+          {planning ? (
+            <GuestDemoButton label="Plan as a guest" destination="/plan-trip" showNote={false} />
+          ) : (
+            <Button to="/courses" variant="secondary">Start a round</Button>
+          )}
         </div>
       </Panel>
     </div>

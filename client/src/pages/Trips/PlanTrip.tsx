@@ -66,7 +66,7 @@ const PlanTrip: React.FC = () => {
   }, [collapsed]);
 
   if (!isLoggedIn) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login?next=plan-trip" replace />;
   }
 
   const handleCourseSearch = (e: FormEvent) => {

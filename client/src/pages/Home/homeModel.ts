@@ -14,10 +14,14 @@ const SIGNED_OUT_PRIMARY_ACTIONS: HomeAction[] = [
   { label: 'Log In', path: '/login' },
 ];
 
-const TOOLS: HomeAction[] = [
-  { label: 'Course Finder', path: '/courses' },
-  { label: 'Route Planner', path: '/routing' },
-  { label: 'Weather', path: '/weather' },
+interface HomeTool extends HomeAction {
+  description: string;
+}
+
+const TOOLS: HomeTool[] = [
+  { label: 'Plan Ahead', path: '/plan-trip', description: 'Choose a course and set a date.' },
+  { label: 'Route Planner', path: '/routing', description: 'Get directions to the course.' },
+  { label: 'Weather', path: '/weather', description: 'Check the forecast before you play.' },
 ];
 
 export const getHomePrimaryActions = (isLoggedIn: boolean): HomeAction[] =>
@@ -25,5 +29,5 @@ export const getHomePrimaryActions = (isLoggedIn: boolean): HomeAction[] =>
     (action) => ({ ...action })
   );
 
-export const getHomeTools = (): HomeAction[] =>
+export const getHomeTools = (): HomeTool[] =>
   TOOLS.map((action) => ({ ...action }));
