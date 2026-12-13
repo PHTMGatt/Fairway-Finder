@@ -26,7 +26,7 @@
     "express": "^4.19.2",
     "graphql": "^16.9.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^8.24.12",
+    "mongoose": "^9.13.4",
     "node-fetch": "^2.7.0",
     "nodemailer": "^10.4.0"
   },
@@ -39,7 +39,7 @@
     "@types/jsonwebtoken": "^9.0.6",
     "@types/node-fetch": "^2.6.13",
     "concurrently": "^8.2.2",
-    "mongodb-memory-server": "^10.4.3",
+    "mongodb-memory-server": "^12.0.0",
     "nodemon": "^3.1.9",
     "typescript": "^5.8.3"
   },

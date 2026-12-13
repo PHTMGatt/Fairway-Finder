@@ -4,7 +4,7 @@ import { IResolvers } from '@graphql-tools/utils';
 import bcrypt from 'bcrypt';
 import { randomBytes } from 'crypto';
 import Profile from '../models/Profile.js';
-import Trip from '../models/Trip.js';
+import Trip, { type CourseSubdoc } from '../models/Trip.js';
 import { claimInvite, isInviteUsable, markInviteUsedBy, releaseInvite } from '../models/Invite.js';
 import { signToken } from '../utils/auth.js';
 import { codeEmail, emailCodesEnabled, sendMail } from '../utils/mailer.js';
@@ -330,8 +330,10 @@ const resolvers: IResolvers<any, Context> = {
       const trip = await Trip.create({
         name: input.name,
         date: input.date,
-        courses: [course],
-        ...(profile.isGuest ? { isGuest: true, expiresAt: profile.expiresAt } : {}),
+        // Note; normalizeTripCourse only adds a field when it has a value; the cast tells Mongoose 9 types that.
+        courses: [course as Omit<CourseSubdoc, '_id'>],
+        // Note; expiresAt is only set when present (Mongoose 9 types reject an undefined value).
+        ...(profile.isGuest ? { isGuest: true, ...(profile.expiresAt ? { expiresAt: profile.expiresAt } : {}) } : {}),
       });
 
       // Link the trip atomically. For guests, the array-position predicate makes the three-trip

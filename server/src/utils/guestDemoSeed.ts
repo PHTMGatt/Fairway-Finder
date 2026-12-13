@@ -43,7 +43,8 @@ export const seedGuestDemoTrip = async (profile: ProfileDoc): Promise<TripDoc> =
     ],
     handicap: 15,
     isGuest: true,
-    expiresAt: profile.expiresAt,
+    // Note; requireActiveGuest above guarantees expiresAt; the spread keeps Mongoose 9 types happy.
+    ...(profile.expiresAt ? { expiresAt: profile.expiresAt } : {}),
   });
 
   const linkedProfile = await Profile.findOneAndUpdate(
