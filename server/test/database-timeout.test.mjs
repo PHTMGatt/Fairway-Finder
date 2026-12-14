@@ -19,6 +19,15 @@ const release = () => {
   for (const send of held.splice(0)) send();
 };
 
+/** Runs a request whose reply is held back, and proves the reply was ready but late. */
+const timeOut = async (request) => {
+  assert.equal(held.length, 0);
+  holding = true;
+  await assert.rejects(request(), /timed out|timeout/i);
+  assert.ok(held.length > 0, 'the database answered, and the relay held that answer back');
+  release();
+};
+
 before(async () => {
   db = await startTestDb('ff_timeout');
   const { port, pathname } = new URL(db.uri);
@@ -60,9 +69,7 @@ test('after a timeout, the next request gets its own reply', { timeout: 20_000 }
   await people.insertMany([{ name: 'Ann', secret: 'A' }, { name: 'Ben', secret: 'B' }]);
 
   for (let round = 0; round < 3; round += 1) {
-    holding = true;
-    await assert.rejects(people.findOne({ name: 'Ann' }), /timed out|timeout/i);
-    release();
+    await timeOut(() => people.findOne({ name: 'Ann' }));
     const reply = await people.findOne({ name: 'Ben' });
     assert.equal(reply?.secret, 'B', `round ${round + 1}`);
   }
@@ -70,9 +77,7 @@ test('after a timeout, the next request gets its own reply', { timeout: 20_000 }
 
 test('after a write times out, the next request gets its own reply', { timeout: 20_000 }, async () => {
   const people = slow.collection('people');
-  holding = true;
-  await assert.rejects(people.updateOne({ name: 'Ann' }, { $set: { seen: true } }), /timed out|timeout/i);
-  release();
+  await timeOut(() => people.updateOne({ name: 'Ann' }, { $set: { seen: true } }));
   const reply = await people.findOne({ name: 'Ben' });
   assert.equal(reply?.secret, 'B');
 });
