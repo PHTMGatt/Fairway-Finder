@@ -12,7 +12,7 @@ const SWEEP_BATCH = 500;
  * accounts and trips can never match. Works in batches so one pass stays bounded.
  */
 export const sweepExpiredGuests = async (now = new Date()) => {
-  const expired = { isGuest: true, expiresAt: { $type: 'date', $lte: now } };
+  const expired = { isGuest: true, expiresAt: { $type: 'date' as const, $lte: now } };
 
   const profiles = await Profile.find(expired, { _id: 1, trips: 1 }).limit(SWEEP_BATCH).lean();
   const tripIds = profiles.flatMap((p) => p.trips);

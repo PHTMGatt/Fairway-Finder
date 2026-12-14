@@ -99,16 +99,21 @@ const optionalText = (value?: string | null) => {
   return trimmed ? trimmed : undefined;
 };
 
+const optionalField = <K extends string>(key: K, value?: string | null): { [P in K]?: string } => {
+  const text = optionalText(value);
+  return (text ? { [key]: text } : {}) as { [P in K]?: string };
+};
+
 const normalizeTripCourse = (input: TripCourseInput) => {
   checkText(input.name, 'courseName', 'Course name', LIMITS.courseName);
   return {
     name: input.name.trim(),
-    ...(optionalText(input.source) ? { source: optionalText(input.source) } : {}),
-    ...(optionalText(input.providerId) ? { providerId: optionalText(input.providerId) } : {}),
-    ...(optionalText(input.address) ? { address: optionalText(input.address) } : {}),
+    ...optionalField('source', input.source),
+    ...optionalField('providerId', input.providerId),
+    ...optionalField('address', input.address),
     ...(input.location ? { location: { lat: input.location.lat, lng: input.location.lng } } : {}),
     ...(typeof input.rating === 'number' ? { rating: input.rating } : {}),
-    ...(optionalText(input.golfCourseApiId) ? { golfCourseApiId: optionalText(input.golfCourseApiId) } : {}),
+    ...optionalField('golfCourseApiId', input.golfCourseApiId),
     ...(typeof input.courseRating === 'number' ? { courseRating: input.courseRating } : {}),
     ...(typeof input.slope === 'number' ? { slope: input.slope } : {}),
   };
@@ -265,7 +270,7 @@ const resolvers: IResolvers<any, Context> = {
       const profile = await Profile.findOneAndUpdate(
         { email: normalizedEmail, emailVerified: false },
         { $set: { emailVerified: true }, $unset: { unverifiedExpiresAt: 1 } },
-        { new: true }
+        { returnDocument: 'after' }
       );
       if (!profile) throw new UserInputError('That sign-up expired. Please sign up again.');
       const token = signToken(profile.name, profile.email, profile._id as unknown as string);
@@ -346,7 +351,7 @@ const resolvers: IResolvers<any, Context> = {
             }
           : { _id: profile._id },
         { $push: { trips: trip._id } },
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       );
 
       if (!linkedProfile) {
@@ -368,7 +373,7 @@ const resolvers: IResolvers<any, Context> = {
       const unlinkedProfile = await Profile.findOneAndUpdate(
         { _id: profile._id, trips: trip._id },
         { $pull: { trips: trip._id } },
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       );
       if (!unlinkedProfile) throw new UserInputError('Trip not found');
       await trip.deleteOne();
@@ -380,7 +385,7 @@ const resolvers: IResolvers<any, Context> = {
       const updated = await Trip.findOneAndUpdate(
         { _id: tripId, [`courses.${LIMITS.coursesPerTrip - 1}`]: { $exists: false } },
         { $push: { courses: { name: courseName } } },
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       );
       if (!updated) throw new UserInputError(`A trip can have at most ${LIMITS.coursesPerTrip} courses`);
       return updated;
@@ -402,7 +407,7 @@ const resolvers: IResolvers<any, Context> = {
       const updated = await Trip.findOneAndUpdate(
         { _id: tripId, 'players.name': { $ne: normalizedName }, [`players.${LIMITS.playersPerTrip - 1}`]: { $exists: false } },
         { $push: { players: { name: normalizedName, scores: fullScores } } },
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       );
       if (!updated) {
         const current = await Trip.findById(tripId).select('players.name').lean();
@@ -413,7 +418,7 @@ const resolvers: IResolvers<any, Context> = {
     },
     removePlayer: async (_p, { tripId, name }, context) => {
       await requireOwnedTrip(tripId, context);
-      return Trip.findByIdAndUpdate(tripId, { $pull: { players: { name } } }, { new: true, runValidators: true });
+      return Trip.findByIdAndUpdate(tripId, { $pull: { players: { name } } }, { returnDocument: 'after', runValidators: true });
     },
     updateScore: async (_p, { tripId, player, hole, score }, context) => {
       checkRange(hole, 'hole', 'Hole', LIMITS.hole, true);
