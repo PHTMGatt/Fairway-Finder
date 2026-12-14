@@ -39,7 +39,7 @@ export const issueCode = async (email: string, purpose: EmailCodePurpose, now = 
       sentAt: new Date(now),
       expiresAt: new Date(now + CODE_TTL_MS),
     },
-    { upsert: true, new: true, setDefaultsOnInsert: true }
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
   );
   return { code };
 };
@@ -52,7 +52,7 @@ export const checkCode = async (email: string, purpose: EmailCodePurpose, code: 
   const record = await EmailCode.findOneAndUpdate(
     { email, purpose, attempts: { $lt: MAX_ATTEMPTS } },
     { $inc: { attempts: 1 } },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!record) {
     const exists = await EmailCode.exists({ email, purpose });

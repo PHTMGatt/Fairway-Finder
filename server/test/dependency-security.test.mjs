@@ -18,6 +18,16 @@ test('patched major versions stay installed', () => {
   assert.ok(major('bcrypt') >= 6);
 });
 
+test('every copy of the MongoDB driver is 7.9 or newer', () => {
+  const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
+  const copies = Object.entries(lock.packages).filter(([path]) => path.endsWith('node_modules/mongodb'));
+  assert.ok(copies.length > 0);
+  for (const [path, { version }] of copies) {
+    const [big, small] = version.split('.').map(Number);
+    assert.ok(big > 7 || (big === 7 && small >= 9), `${path} is ${version}`);
+  }
+});
+
 test('Apollo 5 serves GraphQL over the express4 middleware', async () => {
   const apollo = new ApolloServer({
     typeDefs: 'type Query { ping: String }',
