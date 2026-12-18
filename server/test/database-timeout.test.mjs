@@ -54,6 +54,8 @@ before(async () => {
   slow = await mongoose.createConnection(`mongodb://127.0.0.1:${relay.address().port}${pathname}`, {
     directConnection: true, maxPoolSize: 1, socketTimeoutMS: 400, serverSelectionTimeoutMS: 5000,
   }).asPromise();
+  const people = slow.collection('people');
+  await people.insertMany([{ name: 'Ann', secret: 'A' }, { name: 'Ben', secret: 'B' }]);
 });
 
 after(async () => {
@@ -66,8 +68,6 @@ after(async () => {
 
 test('after a timeout, the next request gets its own reply', { timeout: 20_000 }, async () => {
   const people = slow.collection('people');
-  await people.insertMany([{ name: 'Ann', secret: 'A' }, { name: 'Ben', secret: 'B' }]);
-
   for (let round = 0; round < 3; round += 1) {
     await timeOut(() => people.findOne({ name: 'Ann' }));
     const reply = await people.findOne({ name: 'Ben' });
