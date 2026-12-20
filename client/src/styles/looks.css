@@ -1,0 +1,246 @@
+/* ===== Look samples A and B (Bryen picks one; then this file is folded into the tokens) =====
+   Switched by <html data-look="a|b">, set from ?look= (see utils/look.ts). No attribute = today's look.
+   A: photo hero, dark green shell kept for header and nav, content on light surfaces.
+   B: A plus one warm sand-gold accent, used only for a few small marks. */
+
+/* ---------- Light surface: the same tokens, light values ---------- */
+[data-look] .ff-panel,
+[data-look] .home__workflow,
+[data-look] .home__saved-trips,
+[data-look] .home__tools,
+[data-look] .handicap-help {
+  color-scheme: light;
+  --ff-panel: #f5f7f2;
+  --ff-panel-strong: #ffffff;
+  --ff-bg-soft: #ffffff;
+  --ff-text: #13241b;
+  --ff-muted: #4a5b51;
+  --ff-muted-2: #6a7a70;
+  --ff-line: rgba(19, 60, 38, 0.13);
+  --ff-line-strong: rgba(19, 60, 38, 0.3);
+  /* On light, the bright brand green fails AA as text (1.8:1). Inside light surfaces the green token
+     becomes the deep shade (6.3:1 on white), and fills carry white text. */
+  --ff-green: #11703d;
+  --ff-green-hover: #0b5a30;
+  --ff-on-green: #ffffff;
+  --ff-green-text: #11703d;
+  --ff-focus-ring: rgba(22, 150, 83, 0.3);
+  --ff-danger-bg: #fdeeee;
+  --ff-danger-line: rgba(176, 38, 38, 0.35);
+  --ff-danger-text: #a12626;
+  --ff-success-bg: #e8f6ee;
+  --ff-success-line: rgba(22, 150, 83, 0.35);
+  --ff-success-text: #0f5c33;
+  --ff-select-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3e%3cpath fill='none' stroke='%234a5b51' stroke-width='1.6' d='M1 1.5l5 5 5-5'/%3e%3c/svg%3e");
+  background: var(--ff-panel);
+  color: var(--ff-text);
+  border-color: transparent;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+}
+
+/* A panel inside a panel stays flat (same rule as ui.css). */
+[data-look] .ff-panel .ff-panel {
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-look] .ff-panel .ff-btn--text,
+[data-look] .ff-panel a:not(.ff-btn) {
+  color: var(--ff-green-text);
+}
+
+[data-look] .ff-panel .ff-input:focus {
+  border-color: var(--ff-green-deep);
+}
+
+/* ---------- Photo hero (Home) ---------- */
+[data-look] .home__hero {
+  min-height: clamp(520px, 64vh, 640px);
+  border: 0;
+  background:
+    linear-gradient(90deg, rgba(3, 10, 6, 0.9) 0%, rgba(3, 10, 6, 0.72) 30%, rgba(3, 10, 6, 0.18) 62%, rgba(3, 10, 6, 0) 80%),
+    linear-gradient(0deg, rgba(3, 10, 6, 0.55), transparent 35%),
+    url('../assets/images/hero/fairway-lake-1920.webp') center 58% / cover no-repeat,
+    #07110d;
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.35);
+}
+
+[data-look] .home__hero::after {
+  display: none;
+}
+
+[data-look] .home__title {
+  font-size: clamp(3rem, 6.4vw, 6rem);
+  line-height: 0.95;
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.5);
+}
+
+[data-look] .home__title-accent {
+  display: block;
+  color: var(--ff-green);
+}
+
+[data-look] .home__subtitle {
+  max-width: 34rem;
+  color: #e3ece6;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 1280px) {
+  [data-look] .home__hero {
+    background:
+      linear-gradient(90deg, rgba(3, 10, 6, 0.9) 0%, rgba(3, 10, 6, 0.72) 34%, rgba(3, 10, 6, 0.2) 68%, rgba(3, 10, 6, 0) 86%),
+      linear-gradient(0deg, rgba(3, 10, 6, 0.55), transparent 35%),
+      url('../assets/images/hero/fairway-lake-1280.webp') center 58% / cover no-repeat,
+      #07110d;
+  }
+}
+
+@media (max-width: 760px) {
+  /* Phone: 4:5 photo, the text sits on a dark top and a dark bottom with the lake between. */
+  [data-look] .home__hero {
+    min-height: 640px;
+    justify-content: space-between;
+    background:
+      linear-gradient(180deg, rgba(3, 10, 6, 0.8) 0%, rgba(3, 10, 6, 0.5) 34%, rgba(3, 10, 6, 0.08) 56%, rgba(3, 10, 6, 0.15) 78%, rgba(3, 10, 6, 0.7) 100%),
+      url('../assets/images/hero/fairway-lake-phone-800.webp') center 30% / cover no-repeat,
+      #07110d;
+  }
+}
+
+/* ---------- Home sections on light ---------- */
+[data-look] .home__section-heading h2,
+[data-look] .home__step h3,
+[data-look] .home__empty strong {
+  color: var(--ff-text);
+}
+
+[data-look] .home__section-heading .home__eyebrow {
+  color: var(--ff-green-text);
+}
+
+[data-look] .home__section-heading p:last-child:not(.home__eyebrow),
+[data-look] .home__step p,
+[data-look] .home__empty,
+[data-look] .home__tool > span:last-child,
+[data-look] .home__status {
+  color: var(--ff-muted);
+}
+
+[data-look] .home__step,
+[data-look] .home__tool,
+[data-look] .home__empty,
+[data-look] .home__status {
+  border: 1px solid var(--ff-line);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(19, 60, 38, 0.06);
+}
+
+[data-look] .home__tool {
+  color: var(--ff-text);
+}
+
+[data-look] .home__tool:hover {
+  border-color: rgba(22, 150, 83, 0.45);
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(19, 60, 38, 0.12);
+}
+
+[data-look] .home__step > span:first-child,
+[data-look] .home__tool-icon {
+  border-color: rgba(22, 150, 83, 0.25);
+  background: #e6f4ec;
+  color: var(--ff-green-text);
+}
+
+[data-look] .home__text-link {
+  color: var(--ff-green-text);
+}
+
+[data-look] .home__text-link:hover {
+  color: #0b5a30;
+}
+
+/* ---------- Trip cards on light (Home "Your trips", My Rounds) ---------- */
+[data-look] .trip-card {
+  border: 1px solid var(--ff-line, rgba(19, 60, 38, 0.13));
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(19, 60, 38, 0.06);
+  color: #13241b;
+}
+
+[data-look] .trip-card:hover {
+  border-color: rgba(22, 150, 83, 0.45);
+  box-shadow: 0 10px 24px rgba(19, 60, 38, 0.12);
+}
+
+[data-look] .trip-card__date,
+[data-look] .trip-card__label,
+[data-look] .trip-card__count {
+  color: #4a5b51;
+}
+
+[data-look] .trip-card__name,
+[data-look] .trip-card__course {
+  color: #13241b;
+}
+
+[data-look] .trip-card__btn {
+  border-color: rgba(17, 112, 61, 0.35);
+  background: #e6f4ec;
+  color: #11703d;
+}
+
+[data-look] .trip-card__btn:hover {
+  background: #d6ede0;
+}
+
+[data-look] .trip-card__delete {
+  border-color: rgba(176, 38, 38, 0.25);
+  background: #fdeeee;
+  color: #a12626;
+}
+
+[data-look] .trip-list__empty {
+  border-color: rgba(19, 60, 38, 0.2);
+  background: #ffffff;
+  color: #4a5b51;
+}
+
+/* ---------- B: one warm accent, used sparingly ---------- */
+[data-look='b'] {
+  --ff-warm: #e6b35a;
+  --ff-warm-text: #8a5a12; /* on white, 5.6:1 */
+}
+
+[data-look='b'] .home__title::after {
+  content: '';
+  display: block;
+  width: 4.5rem;
+  height: 4px;
+  margin-top: 1.1rem;
+  border-radius: 2px;
+  background: var(--ff-warm);
+}
+
+[data-look='b'] .home__eyebrow {
+  color: var(--ff-warm);
+}
+
+[data-look='b'] .home__section-heading .home__eyebrow {
+  color: var(--ff-warm-text);
+}
+
+[data-look='b'] .home__step > span:first-child {
+  border-color: rgba(230, 179, 90, 0.55);
+  background: #fbf1df;
+  color: var(--ff-warm-text);
+}
+
+[data-look='b'] .home__btn--guest {
+  border-color: rgba(230, 179, 90, 0.75);
+}
+
+[data-look='b'] .home__btn--guest:hover {
+  border-color: var(--ff-warm);
+}

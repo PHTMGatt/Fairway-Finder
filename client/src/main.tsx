@@ -6,6 +6,8 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import './styles/tokens.css';
 import './styles/base.css';
 import './components/ui/ui.css';
+import './styles/looks.css';
+import { applyLook } from './utils/look';
 import { AuthProvider } from './pages/Auth/AuthContext';
 
 import App from './App';
@@ -52,6 +54,8 @@ const router = createBrowserRouter([
     ],
   },
 ]);
+
+applyLook();
 
 ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement

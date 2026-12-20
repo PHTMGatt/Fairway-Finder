@@ -9,6 +9,7 @@ import TripList from '../../components/TripList/TripList';
 import GuestDemoButton from '../../components/GuestDemoButton';
 import Auth from '../../utils/auth';
 import { getHomePrimaryActions, getHomeTools } from './homeModel';
+import { currentLook } from '../../utils/look';
 import './Home.css';
 
 const toolIcons: Record<string, ReactNode> = {
@@ -22,6 +23,7 @@ const Home: React.FC = () => {
   const isLoggedIn = Auth.loggedIn();
   const primaryActions = getHomePrimaryActions(isLoggedIn);
   const tools = getHomeTools();
+  const look = currentLook();
 
   const { loading, error, data } = useQuery(QUERY_TRIPS, {
     skip: !isLoggedIn,
@@ -33,7 +35,13 @@ const Home: React.FC = () => {
       <section className="home__hero" aria-labelledby="home-title">
         <p className="home__eyebrow">Golf, made simple.</p>
         <h1 id="home-title" className="home__title">
-          Pick a course. Keep score. That&apos;s it.
+          {look ? (
+            <>
+              Find your next <span className="home__title-accent">golf round.</span>
+            </>
+          ) : (
+            <>Pick a course. Keep score. That&apos;s it.</>
+          )}
         </h1>
         <p className="home__subtitle">
           Tap a course near you and your scorecard is ready, with weather, directions and handicaps
