@@ -4,11 +4,11 @@
    B: A plus one warm sand-gold accent, used only for a few small marks. */
 
 /* ---------- Light surface: the same tokens, light values ---------- */
-[data-look] .ff-panel,
-[data-look] .home__workflow,
-[data-look] .home__saved-trips,
-[data-look] .home__tools,
-[data-look] .handicap-help {
+:is([data-look='a'], [data-look='b']) .ff-panel,
+:is([data-look='a'], [data-look='b']) .home__workflow,
+:is([data-look='a'], [data-look='b']) .home__saved-trips,
+:is([data-look='a'], [data-look='b']) .home__tools,
+:is([data-look='a'], [data-look='b']) .handicap-help {
   color-scheme: light;
   --ff-panel: #f5f7f2;
   --ff-panel-strong: #ffffff;
@@ -39,22 +39,22 @@
 }
 
 /* A panel inside a panel stays flat (same rule as ui.css). */
-[data-look] .ff-panel .ff-panel {
+:is([data-look='a'], [data-look='b']) .ff-panel .ff-panel {
   background: transparent;
   box-shadow: none;
 }
 
-[data-look] .ff-panel .ff-btn--text,
-[data-look] .ff-panel a:not(.ff-btn) {
+:is([data-look='a'], [data-look='b']) .ff-panel .ff-btn--text,
+:is([data-look='a'], [data-look='b']) .ff-panel a:not(.ff-btn) {
   color: var(--ff-green-text);
 }
 
-[data-look] .ff-panel .ff-input:focus {
+:is([data-look='a'], [data-look='b']) .ff-panel .ff-input:focus {
   border-color: var(--ff-green-deep);
 }
 
 /* ---------- Photo hero (Home) ---------- */
-[data-look] .home__hero {
+:is([data-look='a'], [data-look='b']) .home__hero {
   min-height: clamp(520px, 64vh, 640px);
   border: 0;
   background:
@@ -65,29 +65,29 @@
   box-shadow: 0 26px 60px rgba(0, 0, 0, 0.35);
 }
 
-[data-look] .home__hero::after {
+:is([data-look='a'], [data-look='b']) .home__hero::after {
   display: none;
 }
 
-[data-look] .home__title {
+:is([data-look='a'], [data-look='b']) .home__title {
   font-size: clamp(3rem, 6.4vw, 6rem);
   line-height: 0.95;
   text-shadow: 0 4px 28px rgba(0, 0, 0, 0.5);
 }
 
-[data-look] .home__title-accent {
+:is([data-look='a'], [data-look='b']) .home__title-accent {
   display: block;
   color: var(--ff-green);
 }
 
-[data-look] .home__subtitle {
+:is([data-look='a'], [data-look='b']) .home__subtitle {
   max-width: 34rem;
   color: #e3ece6;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
 }
 
 @media (max-width: 1280px) {
-  [data-look] .home__hero {
+  :is([data-look='a'], [data-look='b']) .home__hero {
     background:
       linear-gradient(90deg, rgba(3, 10, 6, 0.9) 0%, rgba(3, 10, 6, 0.72) 34%, rgba(3, 10, 6, 0.2) 68%, rgba(3, 10, 6, 0) 86%),
       linear-gradient(0deg, rgba(3, 10, 6, 0.55), transparent 35%),
@@ -98,7 +98,7 @@
 
 @media (max-width: 760px) {
   /* Phone: 4:5 photo, the text sits on a dark top and a dark bottom with the lake between. */
-  [data-look] .home__hero {
+  :is([data-look='a'], [data-look='b']) .home__hero {
     min-height: 640px;
     justify-content: space-between;
     background:
@@ -109,99 +109,99 @@
 }
 
 /* ---------- Home sections on light ---------- */
-[data-look] .home__section-heading h2,
-[data-look] .home__step h3,
-[data-look] .home__empty strong {
+:is([data-look='a'], [data-look='b']) .home__section-heading h2,
+:is([data-look='a'], [data-look='b']) .home__step h3,
+:is([data-look='a'], [data-look='b']) .home__empty strong {
   color: var(--ff-text);
 }
 
-[data-look] .home__section-heading .home__eyebrow {
+:is([data-look='a'], [data-look='b']) .home__section-heading .home__eyebrow {
   color: var(--ff-green-text);
 }
 
-[data-look] .home__section-heading p:last-child:not(.home__eyebrow),
-[data-look] .home__step p,
-[data-look] .home__empty,
-[data-look] .home__tool > span:last-child,
-[data-look] .home__status {
+:is([data-look='a'], [data-look='b']) .home__section-heading p:last-child:not(.home__eyebrow),
+:is([data-look='a'], [data-look='b']) .home__step p,
+:is([data-look='a'], [data-look='b']) .home__empty,
+:is([data-look='a'], [data-look='b']) .home__tool > span:last-child,
+:is([data-look='a'], [data-look='b']) .home__status {
   color: var(--ff-muted);
 }
 
-[data-look] .home__step,
-[data-look] .home__tool,
-[data-look] .home__empty,
-[data-look] .home__status {
+:is([data-look='a'], [data-look='b']) .home__step,
+:is([data-look='a'], [data-look='b']) .home__tool,
+:is([data-look='a'], [data-look='b']) .home__empty,
+:is([data-look='a'], [data-look='b']) .home__status {
   border: 1px solid var(--ff-line);
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(19, 60, 38, 0.06);
 }
 
-[data-look] .home__tool {
+:is([data-look='a'], [data-look='b']) .home__tool {
   color: var(--ff-text);
 }
 
-[data-look] .home__tool:hover {
+:is([data-look='a'], [data-look='b']) .home__tool:hover {
   border-color: rgba(22, 150, 83, 0.45);
   background: #ffffff;
   box-shadow: 0 10px 24px rgba(19, 60, 38, 0.12);
 }
 
-[data-look] .home__step > span:first-child,
-[data-look] .home__tool-icon {
+:is([data-look='a'], [data-look='b']) .home__step > span:first-child,
+:is([data-look='a'], [data-look='b']) .home__tool-icon {
   border-color: rgba(22, 150, 83, 0.25);
   background: #e6f4ec;
   color: var(--ff-green-text);
 }
 
-[data-look] .home__text-link {
+:is([data-look='a'], [data-look='b']) .home__text-link {
   color: var(--ff-green-text);
 }
 
-[data-look] .home__text-link:hover {
+:is([data-look='a'], [data-look='b']) .home__text-link:hover {
   color: #0b5a30;
 }
 
 /* ---------- Trip cards on light (Home "Your trips", My Rounds) ---------- */
-[data-look] .trip-card {
+:is([data-look='a'], [data-look='b']) .trip-card {
   border: 1px solid var(--ff-line, rgba(19, 60, 38, 0.13));
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(19, 60, 38, 0.06);
   color: #13241b;
 }
 
-[data-look] .trip-card:hover {
+:is([data-look='a'], [data-look='b']) .trip-card:hover {
   border-color: rgba(22, 150, 83, 0.45);
   box-shadow: 0 10px 24px rgba(19, 60, 38, 0.12);
 }
 
-[data-look] .trip-card__date,
-[data-look] .trip-card__label,
-[data-look] .trip-card__count {
+:is([data-look='a'], [data-look='b']) .trip-card__date,
+:is([data-look='a'], [data-look='b']) .trip-card__label,
+:is([data-look='a'], [data-look='b']) .trip-card__count {
   color: #4a5b51;
 }
 
-[data-look] .trip-card__name,
-[data-look] .trip-card__course {
+:is([data-look='a'], [data-look='b']) .trip-card__name,
+:is([data-look='a'], [data-look='b']) .trip-card__course {
   color: #13241b;
 }
 
-[data-look] .trip-card__btn {
+:is([data-look='a'], [data-look='b']) .trip-card__btn {
   border-color: rgba(17, 112, 61, 0.35);
   background: #e6f4ec;
   color: #11703d;
 }
 
-[data-look] .trip-card__btn:hover {
+:is([data-look='a'], [data-look='b']) .trip-card__btn:hover {
   background: #d6ede0;
 }
 
-[data-look] .trip-card__delete {
+:is([data-look='a'], [data-look='b']) .trip-card__delete {
   border-color: rgba(176, 38, 38, 0.25);
   background: #fdeeee;
   color: #a12626;
 }
 
-[data-look] .trip-list__empty {
+:is([data-look='a'], [data-look='b']) .trip-list__empty {
   border-color: rgba(19, 60, 38, 0.2);
   background: #ffffff;
   color: #4a5b51;
@@ -243,4 +243,280 @@
 
 [data-look='b'] .home__btn--guest:hover {
   border-color: var(--ff-warm);
+}
+
+/* =====================================================================================
+   Looks C and D (v3): the photo runs edge to edge behind the side nav and the hero,
+   darker on the left for the nav and headline, lighter top right, then fades into a
+   non-green page. Sections lose their boxes; only the cards are surfaces, in paper
+   tones, so green is left for the main buttons.
+   C = golden-hour course (sunset amber accent, warm paper cards).
+   D = lake at dusk (dusk-sky blue accent, cool paper cards).
+   ===================================================================================== */
+[data-look='c'] {
+  --lk-base: #0d1214;
+  --lk-shade: 13, 18, 20;
+  --lk-photo: url('../assets/images/hero/fairway-course-1920.webp');
+  --lk-photo-sm: url('../assets/images/hero/fairway-course-1280.webp');
+  --lk-photo-phone: url('../assets/images/hero/fairway-course-phone-800.webp');
+  --lk-photo-pos: center 34%;
+  --lk-accent: #f2b366; /* on the dark page: 10.6:1 */
+  --lk-card: #f8f3ea;
+  --lk-card-line: rgba(64, 44, 14, 0.12);
+  --lk-ink: #201b13;
+  --lk-ink-muted: #5e5546; /* on the card: 6.9:1 */
+  --lk-mark-bg: #f6e2c2;
+  --lk-mark-text: #7a4708; /* on the mark: 6.3:1 */
+}
+
+[data-look='d'] {
+  --lk-base: #0a131b;
+  --lk-shade: 10, 19, 27;
+  --lk-photo: url('../assets/images/hero/fairway-lake-1920.webp');
+  --lk-photo-sm: url('../assets/images/hero/fairway-lake-1280.webp');
+  --lk-photo-phone: url('../assets/images/hero/fairway-lake-phone-800.webp');
+  --lk-photo-pos: center 52%;
+  --lk-accent: #93cdf3; /* on the dark page: 11.4:1 */
+  --lk-card: #f3f7fa;
+  --lk-card-line: rgba(16, 42, 66, 0.12);
+  --lk-ink: #0f1c28;
+  --lk-ink-muted: #4a5867; /* on the card: 7.0:1 */
+  --lk-mark-bg: #dcebf7;
+  --lk-mark-text: #1b527c; /* on the mark: 6.6:1 */
+}
+
+:is([data-look='c'], [data-look='d']) {
+  background: var(--lk-base);
+}
+
+:is([data-look='c'], [data-look='d']) body {
+  background: var(--lk-base);
+}
+
+/* ---------- The photo: one layer behind nav, guest bar and hero (Home only) ---------- */
+:is([data-look='c'], [data-look='d']) .app-layout {
+  position: relative;
+  isolation: isolate;
+}
+
+:is([data-look='c'], [data-look='d']) .app-layout:has(.home)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: clamp(720px, 92vh, 860px);
+  background:
+    linear-gradient(90deg, rgba(var(--lk-shade), 0.92) 0%, rgba(var(--lk-shade), 0.78) 24%, rgba(var(--lk-shade), 0.36) 48%, rgba(var(--lk-shade), 0) 70%),
+    linear-gradient(0deg, var(--lk-base) 0%, rgba(var(--lk-shade), 0.6) 14%, rgba(var(--lk-shade), 0) 34%),
+    var(--lk-photo) var(--lk-photo-pos) / cover no-repeat;
+}
+
+@media (max-width: 1280px) {
+  :is([data-look='c'], [data-look='d']) .app-layout:has(.home)::before {
+    background:
+      linear-gradient(90deg, rgba(var(--lk-shade), 0.92) 0%, rgba(var(--lk-shade), 0.8) 28%, rgba(var(--lk-shade), 0.4) 54%, rgba(var(--lk-shade), 0) 76%),
+      linear-gradient(0deg, var(--lk-base) 0%, rgba(var(--lk-shade), 0.6) 14%, rgba(var(--lk-shade), 0) 34%),
+      var(--lk-photo-sm) var(--lk-photo-pos) / cover no-repeat;
+  }
+}
+
+/* ---------- Side nav sits on the dark edge of the photo ---------- */
+:is([data-look='c'], [data-look='d']) .nav-side {
+  border-right: 0;
+  background: linear-gradient(180deg, rgba(var(--lk-shade), 0.35) 0%, rgba(var(--lk-shade), 0) 40%);
+}
+
+:is([data-look='c'], [data-look='d']) .nav-side__item {
+  color: #d9e0dc;
+}
+
+:is([data-look='c'], [data-look='d']) .nav-side__item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+:is([data-look='c'], [data-look='d']) .nav-side__item.is-active {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+:is([data-look='c'], [data-look='d']) .nav-side__item.is-active svg {
+  color: var(--lk-accent);
+}
+
+:is([data-look='c'], [data-look='d']) .nav__logout {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(var(--lk-shade), 0.35);
+}
+
+:is([data-look='c'], [data-look='d']) .header__guest-banner {
+  border-top: 0;
+  background: rgba(var(--lk-shade), 0.5);
+}
+
+/* ---------- Hero: no box, the headline sits straight on the photo ---------- */
+:is([data-look='c'], [data-look='d']) .home__hero {
+  min-height: clamp(560px, 74vh, 690px);
+  padding: 2rem 0 3rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:is([data-look='c'], [data-look='d']) .home__hero::after {
+  display: none;
+}
+
+:is([data-look='c'], [data-look='d']) .home__eyebrow {
+  color: var(--lk-accent);
+}
+
+:is([data-look='c'], [data-look='d']) .home__title {
+  font-size: clamp(3.1rem, 6.6vw, 6.4rem);
+  line-height: 0.94;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.45);
+}
+
+:is([data-look='c'], [data-look='d']) .home__title-accent {
+  display: block;
+  color: var(--lk-accent);
+}
+
+:is([data-look='c'], [data-look='d']) .home__subtitle {
+  max-width: 33rem;
+  color: #e9ece8;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+}
+
+:is([data-look='c'], [data-look='d']) .home__btn:not(.home__btn--primary) {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(var(--lk-shade), 0.45);
+}
+
+:is([data-look='c'], [data-look='d']) .home__guest {
+  color: #dfe4e0;
+}
+
+/* ---------- Sections: no outer box, heading on the page, paper cards ---------- */
+:is([data-look='c'], [data-look='d']) .home__workflow,
+:is([data-look='c'], [data-look='d']) .home__saved-trips,
+:is([data-look='c'], [data-look='d']) .home__tools {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:is([data-look='c'], [data-look='d']) .home__workflow {
+  margin-top: -0.5rem;
+}
+
+:is([data-look='c'], [data-look='d']) .home__saved-trips,
+:is([data-look='c'], [data-look='d']) .home__tools {
+  margin-top: 1.5rem;
+}
+
+:is([data-look='c'], [data-look='d']) .home__section-heading h2 {
+  color: #f5f3ee;
+}
+
+:is([data-look='c'], [data-look='d']) .home__section-heading p:last-child:not(.home__eyebrow) {
+  color: #b9c0bd;
+}
+
+:is([data-look='c'], [data-look='d']) .home__text-link {
+  color: var(--lk-accent);
+}
+
+:is([data-look='c'], [data-look='d']) .home__step,
+:is([data-look='c'], [data-look='d']) .home__tool,
+:is([data-look='c'], [data-look='d']) .home__empty,
+:is([data-look='c'], [data-look='d']) .home__status,
+:is([data-look='c'], [data-look='d']) .trip-card {
+  border: 1px solid var(--lk-card-line);
+  background: var(--lk-card);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+  color: var(--lk-ink);
+}
+
+:is([data-look='c'], [data-look='d']) .home__step h3,
+:is([data-look='c'], [data-look='d']) .home__tool,
+:is([data-look='c'], [data-look='d']) .home__empty strong,
+:is([data-look='c'], [data-look='d']) .trip-card__name,
+:is([data-look='c'], [data-look='d']) .trip-card__course {
+  color: var(--lk-ink);
+}
+
+:is([data-look='c'], [data-look='d']) .home__step p,
+:is([data-look='c'], [data-look='d']) .home__tool > span:last-child,
+:is([data-look='c'], [data-look='d']) .home__empty,
+:is([data-look='c'], [data-look='d']) .home__status,
+:is([data-look='c'], [data-look='d']) .trip-card__label,
+:is([data-look='c'], [data-look='d']) .trip-card__count {
+  color: var(--lk-ink-muted);
+}
+
+:is([data-look='c'], [data-look='d']) .home__tool:hover,
+:is([data-look='c'], [data-look='d']) .trip-card:hover {
+  border-color: var(--lk-card-line);
+  background: #ffffff;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34);
+}
+
+:is([data-look='c'], [data-look='d']) .home__step > span:first-child,
+:is([data-look='c'], [data-look='d']) .home__tool-icon,
+:is([data-look='c'], [data-look='d']) .trip-card__date {
+  border-color: transparent;
+  background: var(--lk-mark-bg);
+  color: var(--lk-mark-text);
+}
+
+/* Trip card: the green top line goes; the main action stays the one green thing. */
+:is([data-look='c'], [data-look='d']) .trip-card__header {
+  border-top: 0;
+}
+
+:is([data-look='c'], [data-look='d']) .trip-card__btn {
+  border-color: #11703d;
+  background: #11703d;
+  color: #fff;
+}
+
+:is([data-look='c'], [data-look='d']) .trip-card__btn:hover {
+  background: #0b5a30;
+}
+
+:is([data-look='c'], [data-look='d']) .trip-card__delete {
+  border-color: rgba(176, 38, 38, 0.25);
+  background: #fdeeee;
+  color: #a12626;
+}
+
+/* ---------- Phone: top bar over the photo, 4:5 photo, text top, buttons bottom ---------- */
+@media (max-width: 899px) {
+  :is([data-look='c'], [data-look='d']) .nav-top {
+    border-bottom: 0;
+    background: rgba(var(--lk-shade), 0.82);
+  }
+}
+
+@media (max-width: 760px) {
+  :is([data-look='c'], [data-look='d']) .app-layout:has(.home)::before {
+    height: 780px;
+    background:
+      linear-gradient(180deg, rgba(var(--lk-shade), 0.85) 0%, rgba(var(--lk-shade), 0.5) 28%, rgba(var(--lk-shade), 0.3) 44%, rgba(var(--lk-shade), 0.62) 62%, rgba(var(--lk-shade), 0.55) 80%, var(--lk-base) 100%),
+      var(--lk-photo-phone) center 30% / cover no-repeat;
+  }
+
+  :is([data-look='c'], [data-look='d']) .home__hero {
+    min-height: 620px;
+    justify-content: space-between;
+    padding: 1.25rem 0.5rem 1.5rem;
+  }
+
+  :is([data-look='c'], [data-look='d']) .home__title {
+    font-size: clamp(2.7rem, 12.5vw, 3.6rem);
+  }
 }

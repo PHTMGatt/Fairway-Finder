@@ -1,8 +1,8 @@
 // client/src/utils/look.ts
-// Look samples for Bryen's pick: ?look=a or ?look=b (remembered), ?look=off goes back.
+// Look samples for Bryen's pick: ?look=a|b|c|d (remembered), ?look=off goes back.
 // Removed once a look is chosen and folded into the design tokens.
 const KEY = 'ff-look';
-const LOOKS = ['a', 'b'] as const;
+const LOOKS = ['a', 'b', 'c', 'd'] as const;
 export type Look = (typeof LOOKS)[number];
 
 export const parseLook = (value: string | null | undefined): Look | 'off' | null => {
