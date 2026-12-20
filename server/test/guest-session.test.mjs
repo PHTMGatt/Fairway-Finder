@@ -267,3 +267,17 @@ test('the backup sweep deletes only expired guests and their trips', async () =>
   const permanentCount = await Profile.countDocuments({ isGuest: { $ne: true } });
   assert.ok(permanentCount >= 2, 'permanent profiles untouched');
 });
+
+test('a guest can delete the seeded demo trip, and it stays gone', async () => {
+  const { token, error } = await startGuest();
+  assert.equal(error, null);
+  const seeded = (await api.gql(ME, {}, { token })).data.me.trips[0];
+
+  const res = await api.gql(`mutation($tripId: ID!) { deleteTrip(tripId: $tripId) { _id name } }`, { tripId: seeded._id }, { token });
+  assert.equal(res.error, null, `deleteTrip error: ${JSON.stringify(res.error)}`);
+  assert.equal(res.data.deleteTrip._id, seeded._id);
+
+  const after = await api.gql(ME, {}, { token });
+  assert.deepEqual(after.data.me.trips, []);
+  assert.equal(await Trip.findById(seeded._id), null);
+});
