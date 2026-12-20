@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchWeather } from './weatherApi';
+import { fetchWeather, weatherErrorMessage } from './weatherApi';
 
-const reply = (ok: boolean, body: unknown) => {
-  const fetchMock = vi.fn().mockResolvedValue({ ok, json: async () => body });
+const reply = (ok: boolean, body: unknown, status = ok ? 200 : 500) => {
+  const fetchMock = vi.fn().mockResolvedValue({ ok, status, json: async () => body });
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 };
@@ -18,8 +18,20 @@ describe('fetchWeather', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/weather?city=Austin%2C+TX&date=2026-12-01');
   });
 
-  it('rejects when the response is not ok', async () => {
-    reply(false, {});
-    await expect(fetchWeather({ city: 'Nowhere' })).rejects.toThrow('Failed to fetch weather');
+  it('rejects with a plain message when the city is not found', async () => {
+    reply(false, { error: 'City not found' }, 404);
+    await expect(fetchWeather({ city: 'Nowhere' })).rejects.toThrow("We couldn't find that place");
+  });
+
+  it('rejects with a try-again message when the service fails', async () => {
+    reply(false, {}, 502);
+    await expect(fetchWeather({ city: 'Austin' })).rejects.toThrow("The weather service didn't answer");
+  });
+
+  it('maps each status to words a golfer understands', () => {
+    expect(weatherErrorMessage(400)).toMatch(/Type a city/);
+    expect(weatherErrorMessage(429)).toMatch(/Try again in a minute/);
+    expect(weatherErrorMessage()).toMatch(/Try again in a moment/);
+    for (const s of [400, 404, 429, 500]) expect(weatherErrorMessage(s)).not.toMatch(/fetch|error|HTTP/i);
   });
 });

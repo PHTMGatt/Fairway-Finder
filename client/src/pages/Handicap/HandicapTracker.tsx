@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, FormEvent } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
+import { useNavigate } from 'react-router-dom';
 import { QUERY_MY_TRIPS } from '../../utils/queries';
 import { UPDATE_PLAYER_HANDICAP } from '../../utils/mutations';
 import {
@@ -11,6 +12,7 @@ import Notice from '../../components/ui/Notice';
 import { Button, Field, PageHeader, Panel } from '../../components/ui/primitives';
 import Auth from '../../utils/auth';
 import {
+  handicapSetupHint,
   keepTripSelection,
   noCourseMatchMessage,
   parseRoundInput,
@@ -33,6 +35,7 @@ type Gender = 'male' | 'female';
 type Feedback = { kind: 'error' | 'success' | 'info'; message: string } | null;
 
 const HandicapTracker: React.FC = () => {
+  const navigate = useNavigate();
   const { data, loading } = useQuery<{ me: { trips: Trip[] } }>(QUERY_MY_TRIPS);
   const [updatePlayerHandicap] = useMutation(UPDATE_PLAYER_HANDICAP);
 
@@ -209,6 +212,8 @@ const HandicapTracker: React.FC = () => {
 
   const selectedTrip = data?.me.trips.find((t) => t._id === tripId);
   const players = selectedTrip?.players ?? [];
+  const tripCount = data?.me.trips.length ?? 0;
+  const setupHint = handicapSetupHint(tripCount, players.length);
   const tripCourse = selectedTrip?.courses?.[0]?.name ?? '';
   // Fresh result from this session wins; otherwise show what is already saved for the player.
   const shownHandicap = handicap ?? savedPlayerHandicap(players, player);
@@ -228,6 +233,17 @@ const HandicapTracker: React.FC = () => {
         </Notice>
       )}
 
+      {setupHint && (
+        <Notice className="handicap-feedback handicap-empty" live="polite">
+          <span>{setupHint}</span>
+          {tripCount === 0 && (
+            <Button type="button" onClick={() => navigate('/courses')}>
+              Start a round
+            </Button>
+          )}
+        </Notice>
+      )}
+
       <Panel as="div" className="handicap-setup">
         <div className="handicap-grid">
           <Field label="Select Trip">
@@ -243,6 +259,7 @@ const HandicapTracker: React.FC = () => {
                 setFeedback(null);
               }}
             >
+              {tripCount === 0 && <option value="">No rounds yet</option>}
               {data?.me.trips.map((t) => (
                 <option key={t._id} value={t._id}>
                   {t.name}
@@ -259,6 +276,7 @@ const HandicapTracker: React.FC = () => {
                 setHandicap(null);
               }}
             >
+              {players.length === 0 && <option value="">No players yet</option>}
               {players.map((p) => (
                 <option key={p.name} value={p.name}>
                   {p.name}
@@ -418,8 +436,9 @@ const HandicapTracker: React.FC = () => {
 
       <Panel title="Your Handicap Index">
         <p className="handicap-value">
-          {shownHandicap !== null ? shownHandicap.toFixed(1) : 'N/A'}
+          {shownHandicap !== null ? shownHandicap.toFixed(1) : '—'}
         </p>
+        {shownHandicap === null && <p className="handicap-value-note">Save a round to see your index here.</p>}
       </Panel>
     </div>
   );
