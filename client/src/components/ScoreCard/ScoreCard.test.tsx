@@ -76,3 +76,20 @@ describe('handicap label under each total', () => {
     expect(handicapLabel({ score: { H1: 4 } }, 72.1, 128)).toBe('Handicap after 18 (1/18)');
   });
 });
+
+import { nextPlayerPlaceholder } from './scorecardUtils';
+
+describe('add-player and score inputs', () => {
+  it('suggests "Player N", never a personal name', () => {
+    expect(nextPlayerPlaceholder(0)).toBe('Player 1');
+    expect(nextPlayerPlaceholder(2)).toBe('Player 3');
+  });
+
+  it('hole scores open the number keypad and never offer old entries', () => {
+    const markup = renderToStaticMarkup(
+      React.createElement(ScoreInput, { value: 4, onCommit: () => true })
+    );
+    expect(markup).toMatch(/inputmode="numeric"/i);
+    expect(markup).toMatch(/autocomplete="off"/i);
+  });
+});

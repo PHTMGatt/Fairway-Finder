@@ -62,3 +62,7 @@ export const handicapLabel = (
     ? `Handicap after 18 (${holesPlayed(player.score)}/18)`
     : 'Handicap needs course rating';
 };
+
+/** Placeholder for the "Add a player" box: a neutral "Player N", never a personal name. */
+export const nextPlayerPlaceholder = (playerCount: number): string =>
+  `Player ${Math.max(0, Math.floor(playerCount)) + 1}`;

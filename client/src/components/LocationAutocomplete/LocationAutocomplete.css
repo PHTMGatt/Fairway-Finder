@@ -17,6 +17,8 @@
 
 .location-autocomplete__menu {
   position: static;
+  list-style: none;
+  box-sizing: border-box;
   width: 100%;
   margin-top: 0.4rem;
   padding: 0.3rem;
@@ -99,4 +101,17 @@
   flex: 0 0 auto;
   max-width: none;
   align-self: stretch;
+}
+
+.location-autocomplete__menu[hidden] {
+  display: none;
+}
+
+/* Plain-words note when nothing matched or the lookup failed. */
+.location-autocomplete__note {
+  margin: 0.4rem 0 0;
+  padding: 0.55rem 0.7rem;
+  color: var(--ff-muted);
+  font-size: 0.9rem;
+  line-height: 1.35;
 }

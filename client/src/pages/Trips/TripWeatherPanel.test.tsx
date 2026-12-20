@@ -31,6 +31,7 @@ const render = (data: unknown) => {
     city: '',
     setCity: vi.fn(),
     submitCity: vi.fn(),
+    searchCity: vi.fn(),
     missingCity: false,
     dismissMissingCity: vi.fn(),
   });

@@ -16,9 +16,8 @@ export const useTripWeather = (course?: PersistedTripCourse | null, tripDate?: s
     if (params) void load(params);
   }, [course, load, tripDate]);
 
-  const submitCity = (event: FormEvent) => {
-    event.preventDefault();
-    const trimmedCity = city.trim();
+  const searchCity = (value: string) => {
+    const trimmedCity = value.trim();
 
     if (!trimmedCity) {
       setMissingCity(true);
@@ -31,6 +30,11 @@ export const useTripWeather = (course?: PersistedTripCourse | null, tripDate?: s
     void load(params);
   };
 
+  const submitCity = (event: FormEvent) => {
+    event.preventDefault();
+    searchCity(city);
+  };
+
   return {
     data,
     loading,
@@ -38,6 +42,7 @@ export const useTripWeather = (course?: PersistedTripCourse | null, tripDate?: s
     city,
     setCity,
     submitCity,
+    searchCity,
     missingCity,
     dismissMissingCity: () => setMissingCity(false),
   };

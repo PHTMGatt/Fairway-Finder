@@ -246,6 +246,10 @@ const HandicapTracker: React.FC = () => {
                   className="ff-input"
                   type="text"
                   placeholder="Course name…"
+                  autoComplete="off"
+                  autoCapitalize="words"
+                  spellCheck={false}
+                  enterKeyHint="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
@@ -307,6 +311,7 @@ const HandicapTracker: React.FC = () => {
           <Field label="Course Rating">
             <input
               id="hc-rating"
+              autoComplete="off"
               type="number"
               inputMode="decimal"
               step="0.1"
@@ -319,6 +324,7 @@ const HandicapTracker: React.FC = () => {
           <Field label="Slope">
             <input
               id="hc-slope"
+              autoComplete="off"
               type="number"
               inputMode="numeric"
               placeholder="e.g. 125"
@@ -330,6 +336,7 @@ const HandicapTracker: React.FC = () => {
           <Field label="Gross Score" className="handicap-grid__wide">
             <input
               id="hc-gross"
+              autoComplete="off"
               inputMode="numeric"
               type="number"
               value={gross}

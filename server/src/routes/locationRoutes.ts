@@ -43,7 +43,8 @@ router.get(
       url.searchParams.set('countryCode', 'US');
 
       const response = await fetch(url.toString());
-      if (!response.ok) return res.json([]);
+      // A failed lookup is not "no cities": the box tells the user suggestions are unavailable.
+      if (!response.ok) return res.status(502).json({ error: 'City suggestions are unavailable' });
 
       const payload: any = await response.json();
       let results = Array.isArray(payload.results) ? payload.results : [];
@@ -91,7 +92,7 @@ router.get(
         'Location autocomplete failed:',
         error instanceof Error ? error.message : error
       );
-      return res.json([]);
+      return res.status(502).json({ error: 'City suggestions are unavailable' });
     }
   }
 );
