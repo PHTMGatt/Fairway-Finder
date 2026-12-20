@@ -10,13 +10,22 @@ import {
 import Notice from '../../components/ui/Notice';
 import { Button, Field, PageHeader, Panel } from '../../components/ui/primitives';
 import Auth from '../../utils/auth';
-import { parseRoundInput, savedPlayerHandicap, scoreDifferential } from './handicapMath';
+import {
+  keepTripSelection,
+  noCourseMatchMessage,
+  parseRoundInput,
+  roundFieldErrors,
+  savedCourseRating,
+  savedPlayerHandicap,
+  scoreDifferential,
+} from './handicapMath';
+import HandicapHelp from './HandicapHelp';
 import './HandicapTracker.css';
 
 interface Trip {
   _id: string;
   name: string;
-  courses: { name: string }[];
+  courses: { name: string; source?: string | null; courseRating?: number | null; slope?: number | null }[];
   players: { name: string; handicap?: number | null }[];
 }
 
@@ -41,6 +50,7 @@ const HandicapTracker: React.FC = () => {
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [searching, setSearching] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<ReturnType<typeof roundFieldErrors>>({});
 
   const handleCourseSearch = useCallback(
     async (manualQuery?: string, requestedGender: Gender = gender) => {
@@ -61,7 +71,7 @@ const HandicapTracker: React.FC = () => {
         if (results.length === 0) {
           setAvailableTees([]);
           setTeeColor('');
-          setFeedback({ kind: 'info', message: 'No matching courses were found. Try a broader course name.' });
+          setFeedback({ kind: 'info', message: noCourseMatchMessage(raw) });
           return;
         }
 
@@ -94,9 +104,10 @@ const HandicapTracker: React.FC = () => {
     [searchQuery, gender]
   );
 
+  // Saving a round refetches the trips; that must not jump back to the first trip.
   useEffect(() => {
     if (!loading && data?.me.trips.length) {
-      setTripId(data.me.trips[0]._id);
+      setTripId((current) => keepTripSelection(current, data.me.trips.map((t) => t._id)));
     }
   }, [loading, data]);
 
@@ -105,11 +116,26 @@ const HandicapTracker: React.FC = () => {
   const searchRef = useRef(handleCourseSearch);
   searchRef.current = handleCourseSearch;
 
+  // Set up a trip once, when it is chosen: not again on every refetch (that used to wipe
+  // the golfer's choices and re-run the course lookup after each saved round).
+  const preparedTripRef = useRef('');
   useEffect(() => {
     const trip = data?.me.trips.find((t) => t._id === tripId);
-    if (!trip) return;
+    if (!trip || preparedTripRef.current === tripId) return;
+    preparedTripRef.current = tripId;
 
     setPlayer((current) => current || trip.players[0]?.name || '');
+
+    // Rating and slope already on the trip (the demo round has fixed ones): use them, no lookup.
+    const saved = savedCourseRating(trip.courses[0]);
+    if (saved) {
+      setRating(String(saved.rating));
+      setSlope(String(saved.slope));
+      setSearchQuery('');
+      setAvailableTees([]);
+      setTeeColor('');
+      return;
+    }
 
     const rawName = trip.courses[0]?.name || '';
     const splitAmpersand = rawName.split('&')[0].trim();
@@ -124,9 +150,14 @@ const HandicapTracker: React.FC = () => {
       setFeedback({ kind: 'error', message: 'Choose a trip and a player first.' });
       return;
     }
+    const errors = roundFieldErrors(gross, rating, slope);
+    setFieldErrors(errors);
     const round = parseRoundInput(gross, rating, slope);
-    if (!round.ok) {
-      setFeedback({ kind: 'error', message: round.message });
+    if (!round.ok || Object.keys(errors).length > 0) {
+      setFeedback({
+        kind: 'error',
+        message: errors.index ?? 'Fix the highlighted field below, then save again.',
+      });
       return;
     }
 
@@ -139,12 +170,13 @@ const HandicapTracker: React.FC = () => {
       });
       setHandicap(idx);
       setGross('');
+      setFieldErrors({});
       setFeedback({ kind: 'success', message: `Saved ${player}'s handicap index at ${idx.toFixed(1)}.` });
     } catch (err) {
       console.error('Error calculating handicap:', err);
       setFeedback({
         kind: 'error',
-        message: 'The handicap could not be calculated or saved. Your existing player data was not changed.',
+        message: `The round could not be saved${err instanceof Error && err.message ? ` (${err.message})` : ''}. Nothing was changed; check the numbers and try again.`,
       });
     } finally {
       setSaving(false);
@@ -184,6 +216,7 @@ const HandicapTracker: React.FC = () => {
   return (
     <div className="handicap-page">
       <PageHeader title="Handicap Tracker" />
+      <HandicapHelp />
 
       {feedback && (
         <Notice
@@ -306,9 +339,13 @@ const HandicapTracker: React.FC = () => {
 
         <form className="handicap-grid" onSubmit={handleSubmit}>
           <p className="handicap-message">
-            Rating and slope are printed on the scorecard for your tee. Picking a tee above fills them in.
+            Rating and slope are printed on the scorecard next to your tee. Picking a tee above fills them in.
           </p>
-          <Field label="Course Rating">
+          <Field
+            label="Course Rating"
+            hint="What a scratch golfer shoots here, e.g. 70.4"
+            error={fieldErrors.rating}
+          >
             <input
               id="hc-rating"
               autoComplete="off"
@@ -317,11 +354,14 @@ const HandicapTracker: React.FC = () => {
               step="0.1"
               placeholder="e.g. 70.4"
               value={rating}
-              onChange={(e) => setRating(e.target.value)}
+              onChange={(e) => {
+                setRating(e.target.value);
+                setFieldErrors((current) => ({ ...current, rating: undefined, index: undefined }));
+              }}
               required
             />
           </Field>
-          <Field label="Slope">
+          <Field label="Slope" hint="How hard it is for others; 113 is average" error={fieldErrors.slope}>
             <input
               id="hc-slope"
               autoComplete="off"
@@ -329,18 +369,29 @@ const HandicapTracker: React.FC = () => {
               inputMode="numeric"
               placeholder="e.g. 125"
               value={slope}
-              onChange={(e) => setSlope(e.target.value)}
+              onChange={(e) => {
+                setSlope(e.target.value);
+                setFieldErrors((current) => ({ ...current, slope: undefined, index: undefined }));
+              }}
               required
             />
           </Field>
-          <Field label="Gross Score" className="handicap-grid__wide">
+          <Field
+            label="Gross Score"
+            hint="Your total strokes for the 18 holes"
+            error={fieldErrors.gross}
+            className="handicap-grid__wide"
+          >
             <input
               id="hc-gross"
               autoComplete="off"
               inputMode="numeric"
               type="number"
               value={gross}
-              onChange={(e) => setGross(e.target.value)}
+              onChange={(e) => {
+                setGross(e.target.value);
+                setFieldErrors((current) => ({ ...current, gross: undefined, index: undefined }));
+              }}
               required
             />
           </Field>
@@ -356,6 +407,7 @@ const HandicapTracker: React.FC = () => {
                 setGross('');
                 setHandicap(null);
                 setFeedback(null);
+                setFieldErrors({});
               }}
             >
               Clear
