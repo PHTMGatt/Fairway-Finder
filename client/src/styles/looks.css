@@ -287,6 +287,26 @@
 
 :is([data-look='c'], [data-look='d']) {
   background: var(--lk-base);
+  /* Inner pages: the shared surfaces go neutral (photo's shadow tones), green stays on actions. */
+  --ff-bg: var(--lk-base);
+  --ff-bg-soft: var(--lk-surface);
+  --ff-panel: var(--lk-surface);
+  --ff-panel-strong: var(--lk-surface-2);
+  --ff-line: rgba(220, 228, 232, 0.13);
+  --ff-line-strong: rgba(220, 228, 232, 0.26);
+  --ff-muted: #b3bcc0;
+  --ff-muted-2: #87918f;
+  --ff-hero-bg: var(--lk-surface);
+}
+
+[data-look='c'] {
+  --lk-surface: #171d20;
+  --lk-surface-2: #1d2428;
+}
+
+[data-look='d'] {
+  --lk-surface: #12202b;
+  --lk-surface-2: #172734;
 }
 
 :is([data-look='c'], [data-look='d']) body {
