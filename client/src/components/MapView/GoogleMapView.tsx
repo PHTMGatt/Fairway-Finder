@@ -1,6 +1,7 @@
 // client/src/components/MapView/GoogleMapView.tsx
 
-import React, { useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useRef, useCallback, useState } from 'react';
+import { googleMapsDirectionsUrl, MAP_PROBLEM_MESSAGES, MapProblem, onMapsAuthFailure } from './mapProblems';
 import './GoogleMapView.css';
 
 interface GoogleMapViewProps {
@@ -28,6 +29,9 @@ const GoogleMapView: React.FC<GoogleMapViewProps> = ({
   const coordDisplayRef = useRef<HTMLDivElement>(null);
   const routePolylineRef = useRef<any>(null);
   const poiMarkersRef = useRef<any[]>([]);
+  const [problem, setProblem] = useState<MapProblem | null>(null);
+
+  useEffect(() => onMapsAuthFailure(() => setProblem('map-unavailable')), []);
 
   const initializeMap = useCallback(() => {
     const container = mapContainerRef.current;
@@ -100,6 +104,7 @@ const GoogleMapView: React.FC<GoogleMapViewProps> = ({
     if (!origin || !destination || !mapInstanceRef.current) return;
 
     clearPoiMarkers();
+    setProblem((current) => (current === 'route-failed' ? null : current));
 
     try {
       const response = await fetch(
@@ -191,6 +196,7 @@ const GoogleMapView: React.FC<GoogleMapViewProps> = ({
       });
     } catch (error) {
       console.error('Failed to render route:', error);
+      setProblem((current) => current ?? 'route-failed');
     }
   }, [
     origin,
@@ -227,6 +233,16 @@ const GoogleMapView: React.FC<GoogleMapViewProps> = ({
   return (
     <div className="map-container">
       <div ref={mapContainerRef} className="google-map" />
+      {problem && (
+        <div className="map-problem" role="alert">
+          <p>{MAP_PROBLEM_MESSAGES[problem]}</p>
+          {problem === 'map-unavailable' && origin && destination && (
+            <a href={googleMapsDirectionsUrl(origin, destination)} target="_blank" rel="noopener noreferrer">
+              Open the route in Google Maps
+            </a>
+          )}
+        </div>
+      )}
       <div className="glass-card">Drag to move map • Scroll to zoom</div>
       <div ref={coordDisplayRef} className="coord-display" />
     </div>
