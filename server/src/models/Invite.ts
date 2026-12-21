@@ -91,7 +91,7 @@ export const claimInvite = (code: string, email: string) => {
   return Invite.findOneAndUpdate(
     usableInviteFilter(code, email, now),
     { $set: { usedAt: now } },
-    { new: true }
+    { returnDocument: 'after' }
   );
 };
 
