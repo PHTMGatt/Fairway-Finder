@@ -1215,6 +1215,15 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  [data-look='e'] .saved-trips > .ff-page-header {
+    min-height: 200px;
+    padding-bottom: 6.5rem;
+  }
+
+  [data-look='e'] .saved-trips__actions {
+    margin: -6.1rem 1rem var(--ff-space-6);
+  }
+
 
 
   [data-look='e'] .cf-tile {
@@ -1262,6 +1271,113 @@
   [data-look='e'] .course-finder .course-card,
   [data-look='e'] .course-finder .course-card:hover {
     transition: none;
+    transform: none;
+  }
+}
+
+/* ---------- My Rounds ("Night Range"): the title band carries the two actions on its lower edge,
+   round cards become dark tickets with a photo strip, gold date and a full-width open button. ---------- */
+[data-look='e'] .saved-trips > .ff-page-header {
+  min-height: 220px;
+  align-items: flex-start;
+  padding-top: clamp(1.75rem, 3vw, 2.5rem);
+  padding-bottom: 5rem;
+}
+
+[data-look='e'] .saved-trips > .ff-page-header .ff-page-header__title {
+  font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+  line-height: 1.05;
+}
+
+[data-look='e'] .saved-trips__actions {
+  position: relative;
+  z-index: 1;
+  margin: -4.6rem clamp(1.25rem, 3vw, 2rem) var(--ff-space-8);
+}
+
+[data-look='e'] .saved-trips__actions .ff-btn--secondary {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(var(--lk-shade), 0.6);
+  color: #fff;
+}
+
+[data-look='e'] .saved-trips__board > h2 {
+  color: #f6eedf;
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+}
+
+[data-look='e'] .saved-trips__board > p {
+  color: var(--ff-muted);
+}
+
+[data-look='e'] .app-layout .trip-list__grid {
+  gap: var(--ff-space-4);
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .trip-card {
+  border: 1px solid rgba(236, 224, 200, 0.12);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #1a201c 0%, #141916 100%);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.4);
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .trip-card::before {
+  content: '';
+  height: 96px;
+  flex: none;
+  background:
+    linear-gradient(0deg, rgba(20, 25, 22, 1) 0%, rgba(20, 25, 22, 0) 70%),
+    url('../assets/images/hero/fairway-course-1280.webp') 70% 62% / cover no-repeat;
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .trip-card:nth-child(even)::before {
+  background:
+    linear-gradient(0deg, rgba(20, 25, 22, 1) 0%, rgba(20, 25, 22, 0) 70%),
+    url('../assets/images/hero/fairway-lake-1280.webp') 60% 50% / cover no-repeat;
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .trip-card:hover {
+  border-color: rgba(234, 181, 108, 0.45);
+  transform: translateY(-3px);
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .trip-card__header {
+  margin-top: -1.6rem;
+  border-top: 0;
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .trip-card__date {
+  background: var(--lk-touch);
+  color: #2a1a05;
+  font-weight: 800;
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .trip-card__name,
+[data-look='e'] .app-layout:not(:has(.home)) .trip-card__course {
+  color: #f6eedf;
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .trip-card__label {
+  color: #a39d8e;
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .trip-card__btn {
+  border-color: var(--ff-green);
+  background: var(--ff-green);
+  color: var(--ff-on-green);
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .trip-list__empty {
+  margin: 0;
+  padding: 2.5rem 1.5rem;
+  border-radius: 18px;
+  background: #f6efe3;
+  color: #201b13;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-look='e'] .app-layout:not(:has(.home)) .trip-card:hover {
     transform: none;
   }
 }
