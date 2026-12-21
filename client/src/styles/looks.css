@@ -1382,6 +1382,109 @@
   }
 }
 
+/* ---------- Round page and scorecard ("Night Range"): a taller photo title, the hole number as the
+   big gold moment, a cream active tab, round player rows, totals as gold numbers on cream. ---------- */
+[data-look='e'] .trip-details > .ff-page-header {
+  min-height: 230px;
+}
+
+[data-look='e'] .trip-details > .ff-page-header .ff-page-header__title {
+  font-size: clamp(2rem, 4.2vw, 3.2rem);
+  line-height: 1.05;
+}
+
+[data-look='e'] .trip-details > .ff-page-header .ff-page-header__action {
+  align-self: flex-start;
+}
+
+[data-look='e'] .trip-details > .ff-page-header .ff-btn--danger {
+  border-color: rgba(255, 190, 180, 0.45);
+  background: rgba(40, 10, 8, 0.6);
+  color: #ffd9d2;
+}
+
+[data-look='e'] .scorecard__modes {
+  border-color: rgba(236, 224, 200, 0.12);
+  background: #101411;
+}
+
+[data-look='e'] .scorecard__mode {
+  color: #cfc8b8;
+}
+
+[data-look='e'] .scorecard__mode[aria-selected='true'] {
+  background: #f6efe3;
+  color: #201b13;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+[data-look='e'] .scorecard__hole-title {
+  color: #cfc8b8;
+}
+
+[data-look='e'] .scorecard__hole-title strong {
+  color: var(--lk-touch);
+  font-size: clamp(2.8rem, 6vw, 4rem);
+  line-height: 1;
+}
+
+[data-look='e'] .scorecard__arrow {
+  border-color: rgba(236, 224, 200, 0.18);
+  background: #1b211d;
+  color: #f6eedf;
+}
+
+[data-look='e'] .scorecard__player {
+  padding-inline: var(--ff-space-3);
+  border: 1px solid rgba(236, 224, 200, 0.08);
+  border-radius: 14px;
+  background: #111612;
+}
+
+[data-look='e'] .scorecard__players {
+  display: grid;
+  gap: var(--ff-space-2);
+}
+
+[data-look='e'] .scorecard__who strong {
+  color: #f6eedf;
+  font-size: 1.15rem;
+}
+
+[data-look='e'] .scorecard__step:not(.scorecard__step--plus) {
+  border-color: rgba(236, 224, 200, 0.28);
+  background: transparent;
+  color: #f6eedf;
+}
+
+[data-look='e'] .scorecard__value {
+  color: #fff;
+}
+
+[data-look='e'] .scorecard__summary {
+  padding: var(--ff-space-4);
+  border-radius: 14px;
+  background: #f6efe3;
+}
+
+[data-look='e'] .scorecard__summary span {
+  color: #5b5245;
+}
+
+[data-look='e'] .scorecard__summary strong {
+  color: #201b13;
+  font-size: 2rem;
+}
+
+[data-look='e'] .scorecard__summary small {
+  color: #8a4f0c; /* on cream: 5.6:1 */
+  font-weight: 700;
+}
+
+[data-look='e'] .scorecard__table thead th {
+  color: var(--lk-touch);
+}
+
 /* Cream "paper" card for empty states: the warm break in a dark page. */
 [data-look='e'] .course-finder__empty.ff-panel,
 [data-look='e'] .handicap-empty {
