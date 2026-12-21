@@ -129,6 +129,11 @@
   width: 100%;
 }
 
+/* The in-sidebar footer is used only by look E (it replaces the page footer on desktop). */
+.nav-side__legal {
+  display: none;
+}
+
 /* --- Phone top bar + bottom tabs (hidden on desktop) --- */
 .nav-top,
 .nav-tabs {
