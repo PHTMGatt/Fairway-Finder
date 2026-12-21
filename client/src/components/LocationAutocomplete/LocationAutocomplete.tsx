@@ -1,31 +1,47 @@
-import React, { KeyboardEvent, useEffect, useRef, useState } from 'react';
+import React, { KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
+import {
+  LocationSuggestion,
+  MENU_MESSAGES,
+  MIN_QUERY_LENGTH,
+  menuStatus,
+  nextActiveIndex,
+  parseSuggestions,
+} from './locationAutocomplete.utils';
 import './LocationAutocomplete.css';
-
-interface LocationSuggestion {
-  label: string;
-  value: string;
-}
 
 interface LocationAutocompleteProps {
   id?: string;
   value: string;
   onChange: (value: string) => void;
+  /** Called when a suggestion is picked (tap, click or Enter), after onChange. */
+  onSelect?: (value: string) => void;
   placeholder?: string;
   inputClassName?: string;
   disabled?: boolean;
   ariaLabel?: string;
+  describedBy?: string;
 }
 
+/**
+ * City type-ahead (ARIA 1.2 combobox + listbox). Suggestions come from the server's
+ * /api/locations/suggest (Open-Meteo geocoding, free, no key). The browser's own
+ * autofill is off so it never covers this list.
+ */
 const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
   id,
   value,
   onChange,
+  onSelect,
   placeholder,
   inputClassName,
   disabled = false,
   ariaLabel,
+  describedBy,
 }) => {
+  const listId = `${useId()}-cities`;
   const [suggestions, setSuggestions] = useState<LocationSuggestion[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [searched, setSearched] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [open, setOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -35,8 +51,10 @@ const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
 
   useEffect(() => {
     const query = value.trim();
-    if (query.length < 2 || disabled) {
+    if (query.length < MIN_QUERY_LENGTH || disabled) {
       setSuggestions([]);
+      setSearched(false);
+      setFailed(false);
       setOpen(false);
       setActiveIndex(-1);
       return;
@@ -45,24 +63,20 @@ const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
     let cancelled = false;
     const timeout = window.setTimeout(async () => {
       try {
-        const response = await fetch(
-          `/api/locations/suggest?q=${encodeURIComponent(query)}`
-        );
-        if (!response.ok) return;
-
-        const data: LocationSuggestion[] = await response.json();
+        const response = await fetch(`/api/locations/suggest?q=${encodeURIComponent(query)}`);
+        if (!response.ok) throw new Error(`suggest ${response.status}`);
+        const next = parseSuggestions(await response.json());
         if (cancelled) return;
-
-        const compactSuggestions = data.slice(0, 4);
-        setSuggestions(compactSuggestions);
-        setOpen(compactSuggestions.length > 0 && canOpen());
-        setActiveIndex(-1);
+        setSuggestions(next);
+        setFailed(false);
       } catch {
-        if (!cancelled) {
-          setSuggestions([]);
-          setOpen(false);
-        }
+        if (cancelled) return;
+        setSuggestions([]);
+        setFailed(true);
       }
+      setSearched(true);
+      setActiveIndex(-1);
+      setOpen(canOpen());
     }, 250);
 
     return () => {
@@ -71,6 +85,11 @@ const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
     };
   }, [value, disabled]);
 
+  const status = menuStatus({ query: value, suggestions, failed, searched });
+  const showMenu = open && status !== 'hidden';
+  const showList = showMenu && status === 'results';
+  const optionId = (index: number) => `${listId}-${index}`;
+
   const selectSuggestion = (suggestion: LocationSuggestion) => {
     // The new value triggers another suggestion fetch; it must not reopen the menu.
     dismissedRef.current = true;
@@ -78,42 +97,54 @@ const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
     setSuggestions([]);
     setOpen(false);
     setActiveIndex(-1);
+    onSelect?.(suggestion.value);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Escape') dismissedRef.current = true;
-    if (!open || suggestions.length === 0) return;
+    if (event.key === 'Escape') {
+      dismissedRef.current = true;
+      setOpen(false);
+      setActiveIndex(-1);
+      return;
+    }
+    if (event.key === 'ArrowDown' && !open && status === 'results') {
+      event.preventDefault();
+      dismissedRef.current = false;
+      setOpen(true);
+      setActiveIndex(0);
+      return;
+    }
+    if (!showList) return;
 
-    if (event.key === 'ArrowDown') {
+    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
       event.preventDefault();
-      setActiveIndex((current) =>
-        current >= suggestions.length - 1 ? 0 : current + 1
-      );
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      setActiveIndex((current) =>
-        current <= 0 ? suggestions.length - 1 : current - 1
-      );
+      setActiveIndex((current) => nextActiveIndex(event.key, current, suggestions.length));
     } else if (event.key === 'Enter' && activeIndex >= 0) {
       event.preventDefault();
       selectSuggestion(suggestions[activeIndex]);
-    } else if (event.key === 'Escape') {
-      setOpen(false);
-      setActiveIndex(-1);
     }
   };
 
   return (
-    <div className={`location-autocomplete${open ? ' is-open' : ''}`}>
+    <div className={`location-autocomplete${showMenu ? ' is-open' : ''}`}>
       <input
         ref={inputRef}
         id={id}
         className={inputClassName}
         type="text"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={showList}
+        aria-controls={listId}
+        aria-activedescendant={showList && activeIndex >= 0 ? optionId(activeIndex) : undefined}
+        aria-describedby={describedBy}
         value={value}
         placeholder={placeholder}
         disabled={disabled}
         autoComplete="off"
+        autoCapitalize="words"
+        spellCheck={false}
+        enterKeyHint="search"
         // With an id, a <label> names the input; the placeholder must not override it.
         aria-label={ariaLabel ?? (id ? undefined : placeholder)}
         onChange={(event) => {
@@ -121,29 +152,32 @@ const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
           onChange(event.target.value);
         }}
         onKeyDown={handleKeyDown}
-        onFocus={() => suggestions.length > 0 && !dismissedRef.current && setOpen(true)}
+        onFocus={() => !dismissedRef.current && status !== 'hidden' && setOpen(true)}
         onBlur={() => window.setTimeout(() => setOpen(false), 120)}
       />
 
-      {open && suggestions.length > 0 && (
-        <div className="location-autocomplete__menu" role="listbox">
-          {suggestions.map((suggestion, index) => (
-            <button
+      <ul id={listId} className="location-autocomplete__menu" role="listbox" hidden={!showList}>
+        {showList &&
+          suggestions.map((suggestion, index) => (
+            <li
               key={`${suggestion.value}-${index}`}
-              type="button"
-              className={`location-autocomplete__option${
-                index === activeIndex ? ' active' : ''
-              }`}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => selectSuggestion(suggestion)}
+              id={optionId(index)}
+              className={`location-autocomplete__option${index === activeIndex ? ' active' : ''}`}
               role="option"
               aria-selected={index === activeIndex}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => selectSuggestion(suggestion)}
             >
               <span className="location-autocomplete__pin" aria-hidden="true">📍</span>
               <span>{suggestion.label}</span>
-            </button>
+            </li>
           ))}
-        </div>
+      </ul>
+
+      {showMenu && (status === 'empty' || status === 'error') && (
+        <p className="location-autocomplete__menu location-autocomplete__note" role="status">
+          {MENU_MESSAGES[status]}
+        </p>
       )}
     </div>
   );

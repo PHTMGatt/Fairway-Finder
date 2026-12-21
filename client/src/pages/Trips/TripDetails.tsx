@@ -1,11 +1,15 @@
 // client/src/pages/Trips/TripDetails.tsx
 // Game day first: the scorecard sits right under the trip title; course + weather follow.
-import React from 'react';
-import { useQuery } from '@apollo/client';
-import { useParams } from 'react-router-dom';
-import { QUERY_TRIP } from '../../utils/queries';
+import React, { useState } from 'react';
+import { useMutation, useQuery } from '@apollo/client';
+import { useNavigate, useParams } from 'react-router-dom';
+import { FaTrashAlt } from 'react-icons/fa';
+import { QUERY_MY_TRIPS, QUERY_TRIP } from '../../utils/queries';
+import { DELETE_TRIP } from '../../utils/mutations';
 import Notice from '../../components/ui/Notice';
-import { PageHeader, Panel } from '../../components/ui/primitives';
+import { Button, PageHeader, Panel } from '../../components/ui/primitives';
+import { TripDeleteError } from '../../components/TripList/TripList';
+import { deleteTripFromDetails } from './deleteTripFromDetails';
 import ScoreCard from '../../components/ScoreCard/ScoreCard';
 import { formatTripDate } from '../../components/TripList/TripList.utils';
 import TripCoursePanel, { TripCourse } from './TripCoursePanel';
@@ -33,6 +37,30 @@ const TripDetails: React.FC = () => {
   const trip = data?.trip;
   const course: TripCourse | undefined = trip?.courses?.[0];
   const tee = useTeeRating(course);
+  const navigate = useNavigate();
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleteTrip, { loading: deleting }] = useMutation(DELETE_TRIP, {
+    update(cache, { data: deleted }) {
+      const id = deleted?.deleteTrip?._id;
+      if (!id) return;
+      cache.evict({ id: cache.identify({ __typename: 'Trip', _id: id }) });
+      cache.gc();
+    },
+    refetchQueries: [QUERY_MY_TRIPS],
+  });
+
+  const handleDelete = async () => {
+    if (!trip) return;
+    setDeleteError(null);
+    setDeleteError(
+      await deleteTripFromDetails(
+        trip,
+        (options) => deleteTrip(options),
+        (prompt) => window.confirm(prompt),
+        () => navigate('/saved-trips', { replace: true })
+      )
+    );
+  };
 
   if (!tripId) return <Status tone="danger">No trip ID provided.</Status>;
   if (loading) return <Status>Loading trip details…</Status>;
@@ -46,7 +74,19 @@ const TripDetails: React.FC = () => {
         title={trip.name}
         subtitle={[formatTripDate(trip.date), course?.name].filter(Boolean).join(' · ')}
         className="trip-details__header"
+        action={
+          <Button
+            variant="danger"
+            icon={<FaTrashAlt aria-hidden="true" />}
+            onClick={() => void handleDelete()}
+            disabled={deleting}
+            aria-label={`Delete ${trip.name}`}
+          >
+            Delete
+          </Button>
+        }
       />
+      <TripDeleteError message={deleteError} />
 
       <Panel title="Players & scorecard" className="trip-details__scorecard">
         <ScoreCard

@@ -6,7 +6,7 @@ import Notice from '../ui/Notice';
 import { Button, Field } from '../ui/primitives';
 import CardView from './CardView';
 import HoleView from './HoleView';
-import { handicapLabel, nextOpenHole } from './scorecardUtils';
+import { handicapLabel, nextOpenHole, nextPlayerPlaceholder } from './scorecardUtils';
 import { useScorecard } from './useScorecard';
 import './ScoreCard.css';
 
@@ -92,10 +92,13 @@ const ScoreCard: React.FC<ScoreCardProps> = ({ tripId, courseRating, slope }) =>
         <Field label="Add a player">
           <input
             type="text"
-            placeholder="Name (e.g. Mom)"
+            placeholder={nextPlayerPlaceholder(players.length)}
             value={newPlayerName}
             onChange={(event) => setNewPlayerName(event.target.value)}
             autoComplete="off"
+            autoCapitalize="words"
+            spellCheck={false}
+            enterKeyHint="done"
             maxLength={40}
           />
         </Field>

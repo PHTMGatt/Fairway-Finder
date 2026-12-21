@@ -78,3 +78,71 @@ form.handicap-grid {
     width: calc(100% - 1rem);
   }
 }
+
+/* "How this works": closed by default so the form stays first on a phone. */
+.handicap-help {
+  margin-bottom: var(--ff-space-4);
+  border: 1px solid var(--ff-line);
+  border-radius: var(--ff-radius-sm);
+  background: var(--ff-panel);
+}
+
+.handicap-help__summary {
+  min-height: var(--ff-tap);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--ff-space-4);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.handicap-help__summary:focus-visible {
+  outline: 3px solid rgba(53, 215, 125, 0.52);
+  outline-offset: 2px;
+}
+
+.handicap-help__body {
+  padding: 0 var(--ff-space-4) var(--ff-space-4);
+  color: var(--ff-muted);
+  line-height: 1.5;
+}
+
+.handicap-help__body p {
+  margin: var(--ff-space-3) 0 0;
+}
+
+.handicap-help__body strong,
+.handicap-help__terms dt {
+  color: var(--ff-text);
+}
+
+.handicap-help__terms {
+  display: grid;
+  gap: var(--ff-space-2);
+  margin: 0;
+}
+
+.handicap-help__terms dt {
+  font-weight: 600;
+}
+
+.handicap-help__terms dd {
+  margin: 0;
+}
+
+.handicap-help__formula {
+  font-variant-numeric: tabular-nums;
+}
+
+.handicap-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ff-space-3);
+}
+
+.handicap-value-note {
+  margin: 0.35rem 0 0;
+  color: var(--ff-muted);
+}

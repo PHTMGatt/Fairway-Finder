@@ -1,6 +1,6 @@
 // client/src/pages/Weather/Weather.tsx
 
-import React, { useState, ChangeEvent, FormEvent } from 'react';
+import React, { useState, FormEvent } from 'react';
 import {
   WiDaySunny,
   WiCloudy,
@@ -15,6 +15,7 @@ import {
 import Notice from '../../components/ui/Notice';
 import { Button, Field, PageHeader, Panel } from '../../components/ui/primitives';
 import ToggleSwitch from '../../components/ToggleSwitch/ToggleSwitch';
+import LocationAutocomplete from '../../components/LocationAutocomplete/LocationAutocomplete';
 import { useWeather } from '../../utils/useWeather';
 import { formatPrecipitation, formatReading, formatWind, toConditions } from './weatherConditions';
 import './Weather.css';
@@ -47,17 +48,19 @@ const Weather: React.FC = () => {
   const weather = data ? toConditions(data) : null;
   const error = loadError || (data && !weather ? 'Incomplete weather data' : '');
 
-  const handleCityChange = (e: ChangeEvent<HTMLInputElement>) => setCity(e.target.value);
-
-  const handleSearch = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const name = city.trim();
+  const searchCity = (value: string) => {
+    const name = value.trim();
     if (!name) {
       reset('Please enter a city name.');
       return;
     }
     reset();
     void load({ city: name });
+  };
+
+  const handleSearch = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    searchCity(city);
   };
 
   const renderIcon = () => {
@@ -94,13 +97,16 @@ const Weather: React.FC = () => {
 
         <form className="weather-page__search" onSubmit={handleSearch}>
           <Field label="Weather city" hideLabel>
-            <input
-              type="text"
-              placeholder="City, state"
-              value={city}
-              onChange={handleCityChange}
-              aria-label="Weather city"
-            />
+            {({ id }) => (
+              <LocationAutocomplete
+                id={id}
+                value={city}
+                onChange={setCity}
+                onSelect={searchCity}
+                placeholder="City, state"
+                inputClassName="ff-input"
+              />
+            )}
           </Field>
           <Button type="submit" disabled={loading}>
             {loading ? 'Checking…' : 'Check Weather'}

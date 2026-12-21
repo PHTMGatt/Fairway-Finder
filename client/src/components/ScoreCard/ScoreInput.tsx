@@ -41,6 +41,8 @@ const ScoreInput: React.FC<ScoreInputProps> = ({ value, onCommit, ariaLabel }) =
       max={30}
       step={1}
       inputMode="numeric"
+      autoComplete="off"
+      enterKeyHint="next"
       className="scorecard__input"
       value={draft}
       aria-label={ariaLabel}

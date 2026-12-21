@@ -88,3 +88,42 @@
     padding: 6px 12px;
   }
 }
+
+/* Plain-words problem card: covers Google's grey "didn't load correctly" box. */
+.map-problem {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ff-space-3, 0.75rem);
+  padding: var(--ff-space-6, 1.5rem);
+  background: var(--ff-panel-strong, #13271e);
+  color: var(--ff-text, #f3f8f4);
+  text-align: center;
+  line-height: 1.45;
+}
+
+.map-problem p {
+  max-width: 36rem;
+  margin: 0;
+}
+
+.map-problem a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ff-tap, 44px);
+  padding: 0 var(--ff-space-4, 1rem);
+  border-radius: var(--ff-radius-sm, 10px);
+  background: var(--ff-green, #35d77d);
+  color: #06140c;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.map-problem a:focus-visible {
+  outline: 3px solid rgba(53, 215, 125, 0.52);
+  outline-offset: 3px;
+}

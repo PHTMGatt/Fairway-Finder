@@ -25,6 +25,14 @@ export const fetchWeather = async (
   params: URLSearchParams | Record<string, string>
 ): Promise<WeatherData> => {
   const response = await fetch(`/api/weather?${new URLSearchParams(params).toString()}`);
-  if (!response.ok) throw new Error('Failed to fetch weather');
+  if (!response.ok) throw new Error(weatherErrorMessage(response.status));
   return response.json();
+};
+
+/** Plain-words message for a failed weather lookup, by HTTP status. */
+export const weatherErrorMessage = (status?: number): string => {
+  if (status === 404) return "We couldn't find that place. Check the spelling, or pick a suggestion from the list.";
+  if (status === 400) return 'Type a city (and state) to check the weather.';
+  if (status === 429) return 'Too many weather checks just now. Try again in a minute.';
+  return "The weather service didn't answer. Try again in a moment.";
 };

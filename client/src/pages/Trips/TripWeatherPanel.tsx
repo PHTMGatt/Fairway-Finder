@@ -3,6 +3,7 @@ import React from 'react';
 import { WiRain, WiRaindrops, WiStrongWind } from 'react-icons/wi';
 import Notice from '../../components/ui/Notice';
 import { Button, Chip, Field, Panel } from '../../components/ui/primitives';
+import LocationAutocomplete from '../../components/LocationAutocomplete/LocationAutocomplete';
 import { PersistedTripCourse } from './tripDetailsCourse';
 import { WeatherData } from '../../utils/weatherApi';
 import { formatPrecipitation, formatReading, precipitationReading, reading } from '../Weather/weatherConditions';
@@ -109,12 +110,16 @@ const TripWeatherPanel: React.FC<TripWeatherPanelProps> = ({ course, tripDate })
         )}
         <form className="trip-details__weather-form" onSubmit={weather.submitCity}>
           <Field label="Weather location" hideLabel>
-            <input
-              type="text"
-              placeholder="City, state"
-              value={weather.city}
-              onChange={(event) => weather.setCity(event.target.value)}
-            />
+            {({ id }) => (
+              <LocationAutocomplete
+                id={id}
+                value={weather.city}
+                onChange={weather.setCity}
+                onSelect={weather.searchCity}
+                placeholder="City, state"
+                inputClassName="ff-input"
+              />
+            )}
           </Field>
           <Button type="submit" variant="secondary" disabled={weather.loading}>
             {weather.loading ? 'Loading…' : 'Update Weather'}

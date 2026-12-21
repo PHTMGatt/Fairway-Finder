@@ -49,6 +49,9 @@ const CourseForm: React.FC<{ tripId: string }> = memo(({ tripId }) => {
             value={courseName}
             onChange={handleInputChange}
             placeholder="Enter golf course name..."
+            autoComplete="off"
+            autoCapitalize="words"
+            spellCheck={false}
           />
           {/*Note; primary action button*/}
           <button

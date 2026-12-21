@@ -8,7 +8,9 @@ describe('Weather search', () => {
   it('submits the city field with Enter: input and submit button sit in one form', () => {
     const html = renderToStaticMarkup(createElement(Weather));
     const form = html.match(/<form[^>]*>.*?<\/form>/s)?.[0] ?? '';
-    expect(form).toContain('aria-label="Weather city"');
+    // The city box is named by its (visually hidden) label and offers city suggestions as you type.
+    expect(form).toMatch(/<label for="([^"]+)"[^>]*>Weather city<\/label>[\s\S]*id="\1"/);
+    expect(form).toContain('role="combobox"');
     expect(form).toMatch(/<button type="submit"[^>]*>Check Weather<\/button>/);
   });
 });
