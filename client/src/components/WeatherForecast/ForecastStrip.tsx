@@ -1,7 +1,7 @@
 // client/src/components/WeatherForecast/ForecastStrip.tsx
 // The next days as a row of day cards. Built from my Weather App's forecast cards
 // (https://github.com/PHTMGatt/09-Weather-App); see forecastModel.ts.
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ForecastDayData, toForecastCards } from './forecastModel';
 import { WeatherIcon } from './weatherIcons';
 import './ForecastStrip.css';
@@ -13,6 +13,23 @@ interface ForecastStripProps {
 
 const ForecastStrip: React.FC<ForecastStripProps> = ({ days, imperial }) => {
   const cards = toForecastCards(days, imperial);
+  const rowRef = useRef<HTMLOListElement>(null);
+  // Which edges have more cards beyond them: they fade, so the row reads as swipeable.
+  const [more, setMore] = useState({ start: false, end: false });
+
+  const measure = () => {
+    const row = rowRef.current;
+    if (!row) return;
+    const maxScroll = row.scrollWidth - row.clientWidth;
+    setMore({ start: row.scrollLeft > 4, end: row.scrollLeft < maxScroll - 4 });
+  };
+
+  useEffect(() => {
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [cards.length]);
+
   if (!cards.length) return null;
 
   return (
@@ -20,7 +37,11 @@ const ForecastStrip: React.FC<ForecastStripProps> = ({ days, imperial }) => {
       <h3 id="forecast-strip-title" className="forecast-strip__title">
         Next {cards.length} days
       </h3>
-      <ol className="forecast-strip__days">
+      <ol
+        ref={rowRef}
+        className={`forecast-strip__days${more.start ? ' has-more-start' : ''}${more.end ? ' has-more-end' : ''}`}
+        onScroll={measure}
+      >
         {cards.map((card) => (
           <li key={card.date} className="forecast-day">
             <p className="forecast-day__date">

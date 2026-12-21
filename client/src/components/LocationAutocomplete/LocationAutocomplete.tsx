@@ -85,6 +85,20 @@ const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
     };
   }, [value, disabled]);
 
+  // Close the list for good when the surrounding form is submitted (Enter, or a tap on its button):
+  // the results appear below and must not sit under an open list. Typing again reopens it.
+  useEffect(() => {
+    const form = inputRef.current?.form;
+    if (!form) return;
+    const dismiss = () => {
+      dismissedRef.current = true;
+      setOpen(false);
+      setActiveIndex(-1);
+    };
+    form.addEventListener('submit', dismiss);
+    return () => form.removeEventListener('submit', dismiss);
+  }, []);
+
   const status = menuStatus({ query: value, suggestions, failed, searched });
   const showMenu = open && status !== 'hidden';
   const showList = showMenu && status === 'results';

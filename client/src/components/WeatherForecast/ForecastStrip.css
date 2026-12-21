@@ -101,3 +101,23 @@
   font-size: 0.75rem;
   font-weight: 700;
 }
+
+/* Fade the edge that has more days beyond it, so the row reads as swipeable. */
+.forecast-strip__days.has-more-end {
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 48px), transparent 100%);
+}
+
+.forecast-strip__days.has-more-start {
+  mask-image: linear-gradient(90deg, transparent 0, #000 48px, #000 100%);
+}
+
+.forecast-strip__days.has-more-start.has-more-end {
+  mask-image: linear-gradient(90deg, transparent 0, #000 48px, #000 calc(100% - 48px), transparent 100%);
+}
+
+/* Phones: about two and a half cards across, so the next one peeks in. */
+@media (max-width: 599px) {
+  .forecast-strip__days {
+    grid-auto-columns: 40%;
+  }
+}
