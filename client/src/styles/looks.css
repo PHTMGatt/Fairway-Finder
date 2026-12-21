@@ -683,32 +683,94 @@
   min-height: 420px;
   border: 1px solid rgba(236, 224, 200, 0.14);
   border-radius: var(--ff-radius-lg);
-  background: url('../assets/images/hero/fairway-course-panel-960.webp') 70% 62% / cover no-repeat;
+  background:
+    linear-gradient(0deg, rgba(10, 8, 4, 0.6) 0%, rgba(10, 8, 4, 0) 42%),
+    url('../assets/images/hero/fairway-course-panel-960.webp') 70% 62% / cover no-repeat;
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
 }
 
+/* Right column: a cream card (same language as Play's search bar), so the form is the bright,
+   finished object on the page. Tokens are re-pointed inside it so every field, note and link follows. */
 [data-look='e'] .auth-page > .ff-page-header,
 [data-look='e'] .auth-page > .auth-card {
   grid-column: 2;
-  border: 1px solid rgba(236, 224, 200, 0.12);
-  background: #191f1b;
+  --ff-text: #201b13;
+  --ff-muted: #5b5245; /* on cream: 7.1:1 */
+  --ff-muted-2: #857a68;
+  --ff-bg-soft: #fffaf1;
+  --ff-panel: #f7f0e3;
+  --ff-line: rgba(64, 44, 14, 0.14);
+  --ff-line-strong: rgba(64, 44, 14, 0.28);
+  --ff-green: #127a43; /* links and focus on cream: 5.2:1 */
+  --ff-focus-ring: rgba(18, 122, 67, 0.3);
+  --ff-danger-bg: #fbe4e0;
+  --ff-danger-line: rgba(160, 40, 30, 0.3);
+  --ff-danger-text: #8a1f1a;
+  --ff-success-bg: #e3f3e8;
+  --ff-success-line: rgba(18, 122, 67, 0.3);
+  --ff-success-text: #0f5a32;
+  color: var(--ff-text);
+  border: 0;
+  background: #f7f0e3;
 }
 
 [data-look='e'] .auth-page > .ff-page-header {
   grid-row: 1;
   margin: 0;
   padding: clamp(1.75rem, 3.5vw, 2.5rem) clamp(1.5rem, 3vw, 2.5rem) var(--ff-space-3);
-  border-bottom: 0;
-  border-radius: var(--ff-radius-lg) var(--ff-radius-lg) 0 0;
+  border-radius: 20px 20px 0 0;
 }
 
-[data-look='e'] .auth-page > .auth-card {
+[data-look='e'] .auth-page > .ff-page-header .ff-page-header__title {
+  color: #201b13;
+  font-size: clamp(2rem, 3.2vw, 2.6rem);
+}
+
+[data-look='e'] .app-layout .auth-page > .auth-card.ff-panel {
   grid-row: 2;
   align-content: start;
   padding: var(--ff-space-3) clamp(1.5rem, 3vw, 2.5rem) clamp(1.75rem, 3.5vw, 2.5rem);
-  border-top: 0;
-  border-radius: 0 0 var(--ff-radius-lg) var(--ff-radius-lg);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+  border: 0;
+  border-radius: 0 0 20px 20px;
+  background: #f7f0e3;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.4);
+}
+
+[data-look='e'] .auth-page .ff-btn--primary {
+  border-color: #127a43;
+  background: #127a43;
+  color: #fff;
+}
+
+[data-look='e'] .auth-page .ff-btn--primary:hover:not(:disabled) {
+  background: #0e6436;
+}
+
+[data-look='e'] .auth-page .auth-demo-callout {
+  padding: var(--ff-space-4);
+  border-radius: 14px;
+  background: #efe5d2;
+}
+
+/* Photo panel: height follows the form, with a short caption on its dark lower edge. */
+[data-look='e'] .auth-page::before {
+  min-height: 0;
+  border: 0;
+  border-radius: 20px;
+}
+
+[data-look='e'] .auth-page::after {
+  content: 'Your round, scorecard and handicap in one place.';
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+  margin: 0 clamp(1.25rem, 3vw, 2rem) clamp(1.25rem, 3vw, 2rem);
+  max-width: 22rem;
+  color: #fff;
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.25;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
 }
 
 /* ---------- Every page except Home: less green, more warmth and depth ---------- */
@@ -1291,13 +1353,17 @@
     background-position: 70% 60%;
   }
 
+  [data-look='e'] .auth-page::after {
+    display: none;
+  }
+
   [data-look='e'] .auth-page > .ff-page-header {
     grid-column: 1;
     grid-row: 2;
     padding: var(--ff-space-6) var(--ff-space-4) var(--ff-space-3);
   }
 
-  [data-look='e'] .auth-page > .auth-card {
+  [data-look='e'] .app-layout .auth-page > .auth-card.ff-panel {
     grid-column: 1;
     grid-row: 3;
     padding: var(--ff-space-2) var(--ff-space-4) var(--ff-space-6);
