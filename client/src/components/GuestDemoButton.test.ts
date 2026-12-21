@@ -4,6 +4,7 @@ import {
   extractGuestToken,
   GUEST_DEMO_NOTE,
   getGuestDemoNavigation,
+  startGuestAndGo,
 } from './GuestDemoButton.utils';
 
 describe('Guest Demo control', () => {
@@ -30,5 +31,42 @@ describe('Guest Demo control', () => {
       destination: '/plan-trip',
       options: { replace: true, state: courseState },
     });
+  });
+});
+
+describe('starting a guest session', () => {
+  it('creates the session, signs in with its token, then opens the destination', async () => {
+    const calls: string[] = [];
+    let session: string | null = null;
+    await startGuestAndGo(
+      {
+        startGuestSession: async () => {
+          calls.push('mutation');
+          return { data: { startGuestSession: { token: 'guest-token' } } };
+        },
+        login: (token) => {
+          session = token;
+          calls.push('login');
+        },
+        refreshAuth: () => calls.push('refresh'),
+        navigate: (to) => calls.push(`go ${to}`),
+      },
+      '/courses'
+    );
+    expect(session).toBe('guest-token');
+    expect(calls).toEqual(['mutation', 'login', 'refresh', 'go /courses']);
+  });
+
+  it('does not navigate when no session comes back', async () => {
+    const gone: string[] = [];
+    await expect(
+      startGuestAndGo({
+        startGuestSession: async () => ({ data: {} }),
+        login: () => gone.push('login'),
+        refreshAuth: () => gone.push('refresh'),
+        navigate: () => gone.push('navigate'),
+      })
+    ).rejects.toThrow('session token');
+    expect(gone).toEqual([]);
   });
 });

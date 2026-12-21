@@ -5,9 +5,8 @@ import Auth from '../utils/auth';
 import { START_GUEST_SESSION } from '../utils/mutations';
 import { useAuth } from '../pages/Auth/AuthContext';
 import {
-  extractGuestToken,
   GUEST_DEMO_NOTE,
-  getGuestDemoNavigation,
+  startGuestAndGo,
 } from './GuestDemoButton.utils';
 import './GuestDemoButton.css';
 
@@ -40,14 +39,11 @@ const GuestDemoButton: React.FC<GuestDemoButtonProps> = ({
   const handleStartGuest = async () => {
     setErrorMessage(null);
     try {
-      const { data } = await startGuestSession();
-      const token = extractGuestToken(data);
-      if (!token) throw new Error('Guest Demo did not return a session token.');
-
-      Auth.login(token);
-      refreshAuth();
-      const next = getGuestDemoNavigation(destination, navigationState);
-      navigate(next.destination, next.options);
+      await startGuestAndGo(
+        { startGuestSession, login: (token) => Auth.login(token), refreshAuth, navigate },
+        destination,
+        navigationState
+      );
     } catch (error: unknown) {
       setErrorMessage(
         error instanceof Error && error.message

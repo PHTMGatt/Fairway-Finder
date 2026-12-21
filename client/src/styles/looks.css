@@ -3096,3 +3096,12 @@
     font-size: 1.05rem;
   }
 }
+
+/* Log in / sign up / reset: the stack is exactly header + card tall. App.css gives every page
+   flex: 1 inside .app-content, which stretched .auth-page (and the backing card drawn on it) to the
+   column height on tall windows: a striped slab below the card. */
+[data-look='e'] .app-layout:has(.auth-page) .app-content > .auth-page {
+  flex: 0 0 auto;
+  align-self: center;
+  height: auto;
+}
