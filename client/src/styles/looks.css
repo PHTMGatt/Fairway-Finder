@@ -801,7 +801,7 @@
 
 [data-look='e'] .app-layout:not(:has(.home)) .trip-card {
   border: 1px solid rgba(236, 224, 200, 0.12);
-  border-radius: 18px;
+  border-radius: var(--ff-radius-lg); /* same corner as every panel */
   background: linear-gradient(180deg, #1a201c 0%, #141916 100%);
   box-shadow: 0 16px 38px rgba(0, 0, 0, 0.4);
 }
@@ -855,7 +855,7 @@
 [data-look='e'] .app-layout:not(:has(.home)) .trip-list__empty {
   margin: 0;
   padding: 2.5rem 1.5rem;
-  border-radius: 18px;
+  border-radius: var(--ff-radius-lg); /* same corner as every panel */
   background: #f6efe3;
   color: #201b13;
   text-align: center;
@@ -2777,4 +2777,11 @@
     min-height: 22px;
     padding: 0.1rem 0.45rem;
   }
+}
+
+/* Keyboard focus everywhere: a green ring that reads on the cream page (5:1) and on the black
+   cards (3.4:1). :where() keeps it weaker than any component's own focus style. */
+[data-look='e'] :where(a, button, select, textarea, input, summary, [tabindex]):focus-visible {
+  outline: 3px solid #167a3c;
+  outline-offset: 2px;
 }
