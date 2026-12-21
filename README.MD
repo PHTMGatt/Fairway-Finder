@@ -5,7 +5,7 @@
 
 A full-stack golf trip planner for small groups. Find courses, plan driving routes, check the forecast for your tee date, track your handicap, and keep scorecards for every round — in one phone-friendly app.
 
-**Live:** [fairway-finder.onrender.com](https://fairway-finder.onrender.com) · Accounts are invite-only, but **Try as Guest** on the login page opens a 24-hour demo with no sign-up.
+**Live:** [fairway-finder.onrender.com](https://fairway-finder.onrender.com) · Accounts are invite-only, but **Play as a guest → Start a round** on the login page (or **See a sample round** on the home page) opens a 24-hour demo with no sign-up.
 
 <p align="center">
   <img src="docs/screenshot.png" alt="Fairway Finder on desktop" width="640" />
@@ -17,12 +17,12 @@ A full-stack golf trip planner for small groups. Find courses, plan driving rout
 ## Features
 
 - **Course finder** — search for courses, see tee boxes with course rating and slope, and save a course to a trip.
-- **Trips and rounds** — plan a trip, add players, keep a scorecard per round, and review saved trips.
+- **Trips and rounds** — plan a trip, add players, keep a scorecard per round, and review saved trips. The scorecard is built for one hand on the course: big − / + steppers, swipe between holes, a hole picker that shows progress at a glance, and scores entered with no signal are kept on the phone and sync when it comes back.
 - **Directions** — driving routes with nearby stops along the way (Google Maps).
 - **Weather** — current conditions plus a 10-day forecast (high / low, rain chance, wind, humidity per day), and the forecast for each saved trip date, with a °F / °C toggle (Open-Meteo, no API key needed).
 - **Handicap tracker** — calculates a handicap index from live course rating and slope data and saves it to your profile.
 - **Auth** — JWT sessions; email-code sign-up verification and password reset; invite-only registration; time-limited guest demo (24 h, capped trips, rate-limited, cleaned up automatically).
-- **Phone-first UI** — responsive layout with a bottom navigation bar on small screens.
+- **Phone-first UI** — the course is where it's used: bottom tab bar, 44px tap targets, 16px inputs (no zoom on focus), notch and home-bar safe areas, skeleton loading on a weak signal. Desktop gets a full-height sidebar layout for showing it off.
 
 ## Tech stack
 
