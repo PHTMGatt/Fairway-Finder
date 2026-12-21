@@ -2933,3 +2933,166 @@
 [data-look='e'] .app-layout .weather-page > .ff-panel:last-child {
   min-height: 300px;
 }
+
+/* Round page hole picker (Bryen 2026-12-21: the dark chips vanished into the black card).
+   Coins: sand with ink numbers to play (12:1); solid green with white numbers once scored (5.4:1),
+   so progress reads at a glance; the current hole gets a bright green ring and grows a little.
+   Desktop keeps 9 + 9; phones scroll one row sideways. */
+[data-look='e'] .scorecard__dots {
+  grid-template-columns: repeat(9, 38px);
+  justify-content: space-between;
+  gap: 0.6rem 0.4rem;
+  padding: 0.35rem 0.25rem;
+}
+
+[data-look='e'] .scorecard__dot,
+[data-look='e'] .scorecard__dot.is-done,
+[data-look='e'] .scorecard__dot.is-current {
+  width: 38px;
+  height: 38px;
+  min-height: 0;
+  border: 1px solid rgba(60, 40, 15, 0.35);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f7ead6 0%, #ead6b8 55%, #d9bf98 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 4px rgba(0, 0, 0, 0.35);
+  color: #1e1c17;
+  font-size: 0.9rem;
+  font-weight: 800;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+[data-look='e'] .scorecard__dot.is-done {
+  border-color: #0f5c2d;
+  background: radial-gradient(circle at 35% 30%, #23974f 0%, #167a3c 60%, #11652f 100%);
+  color: #ffffff;
+}
+
+[data-look='e'] .scorecard__dot.is-current {
+  box-shadow:
+    0 0 0 3px #151716,
+    0 0 0 5px #35d77d,
+    0 4px 12px rgba(53, 215, 125, 0.35);
+  transform: scale(1.12);
+}
+
+[data-look='e'] .scorecard__dot:hover:not(.is-current) {
+  transform: translateY(-1px);
+}
+
+[data-look='e'] .scorecard__dot:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 4px;
+}
+
+@media (max-width: 599px) {
+  [data-look='e'] .scorecard__dots {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.5rem 0.4rem 0.6rem;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+
+  [data-look='e'] .scorecard__dot {
+    flex: 0 0 auto;
+    scroll-snap-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-look='e'] .scorecard__dot,
+  [data-look='e'] .scorecard__dot.is-current,
+  [data-look='e'] .scorecard__dot:hover {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Weather, one wide card (Bryen 2026-12-21: the right photo card did nothing). The search row is
+   city | °F toggle | Check Weather; the result fills the same card: now on the left, the three
+   readings as a strip across. The API gives current conditions only, so there's no hourly strip. */
+[data-look='e'] .app-layout .weather-page > .ff-panel.weather-page__card:last-child {
+  min-height: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: var(--sys-radius);
+  background: var(--sys-card);
+  box-shadow: var(--sys-card-gloss), 0 22px 46px rgba(40, 26, 8, 0.24);
+  color: #f4f1ea;
+}
+
+[data-look='e'] .weather-page__card .weather-page__search > .ff-btn {
+  align-self: center;
+}
+
+[data-look='e'] .weather-page__card .weather-result {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.85fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  margin-top: var(--ff-space-5);
+  padding-top: var(--ff-space-5);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+[data-look='e'] .weather-page__card .weather-result__temp {
+  margin: var(--ff-space-3) 0 0;
+  font-size: clamp(3.5rem, 7vw, 5.5rem);
+  text-shadow: none;
+}
+
+[data-look='e'] .weather-page__card .weather-result__desc,
+[data-look='e'] .weather-page__card .weather-result__temp span {
+  color: #bcb6a9; /* on the card 9.4:1 */
+}
+
+[data-look='e'] .weather-page__card .weather-icon {
+  color: #e9c98f;
+}
+
+[data-look='e'] .weather-page__card .weather-result__strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ff-space-3);
+}
+
+[data-look='e'] .weather-page__card .weather-result__detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: var(--ff-space-4);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #bcb6a9;
+}
+
+[data-look='e'] .weather-page__card .weather-result__detail svg {
+  color: #35d77d;
+  font-size: 1.8rem;
+}
+
+[data-look='e'] .weather-page__card .weather-result__detail strong {
+  color: #ffffff;
+  font-size: 1.25rem;
+}
+
+@media (max-width: 699px) {
+  [data-look='e'] .weather-page__card .weather-result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-look='e'] .weather-page__card .weather-result__detail {
+    padding: var(--ff-space-3);
+  }
+
+  [data-look='e'] .weather-page__card .weather-result__detail span {
+    font-size: 0.78rem;
+  }
+
+  [data-look='e'] .weather-page__card .weather-result__detail strong {
+    font-size: 1.05rem;
+  }
+}

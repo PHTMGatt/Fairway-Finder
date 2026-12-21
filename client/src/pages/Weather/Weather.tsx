@@ -80,17 +80,8 @@ const Weather: React.FC = () => {
     <div className="weather-page">
       <PageHeader title="Check the weather before you tee it up." className="weather-page__header" />
 
-      <Panel
-        title="Weather check"
-        action={
-          <ToggleSwitch
-            id="unitToggle"
-            checked={isFahrenheit}
-            onChange={setIsFahrenheit}
-            label={isFahrenheit ? '°F' : '°C'}
-          />
-        }
-      >
+      {/* One wide card: the search row, then the result in the same card. */}
+      <Panel title="Weather check" className="weather-page__card">
         <p className="weather-page__desc">
           Search the city near your course or lodging. Trip-specific weather is also available inside each saved trip.
         </p>
@@ -108,6 +99,12 @@ const Weather: React.FC = () => {
               />
             )}
           </Field>
+          <ToggleSwitch
+            id="unitToggle"
+            checked={isFahrenheit}
+            onChange={setIsFahrenheit}
+            label={isFahrenheit ? '°F' : '°C'}
+          />
           <Button type="submit" disabled={loading}>
             {loading ? 'Checking…' : 'Check Weather'}
           </Button>
@@ -126,47 +123,43 @@ const Weather: React.FC = () => {
             <span>Looking up the latest available weather for {city.trim() || 'your location'}.</span>
           </Notice>
         )}
-      </Panel>
 
-      <Panel aria-live="polite">
-        {weather && displayTemp !== null ? (
-          <>
-            <div className="weather-result__topline">
-              {renderIcon()}
-              <div>
-                <h2 className="weather-result__city">{weather.name}</h2>
-                <p className="weather-result__desc">{weather.description}</p>
+        <div aria-live="polite">
+          {weather && displayTemp !== null && (
+            <div className="weather-result">
+              <div className="weather-result__now">
+                <div className="weather-result__topline">
+                  {renderIcon()}
+                  <div>
+                    <h2 className="weather-result__city">{weather.name}</h2>
+                    <p className="weather-result__desc">{weather.description}</p>
+                  </div>
+                </div>
+                <p className="weather-result__temp">
+                  {displayTemp}°<span>{isFahrenheit ? 'F' : 'C'}</span>
+                </p>
+              </div>
+
+              <div className="weather-result__strip">
+                <div className="weather-result__detail">
+                  <WiRain aria-hidden="true" />
+                  <span>Precipitation</span>
+                  <strong>{formatPrecipitation(weather.precipitation, isFahrenheit)}</strong>
+                </div>
+                <div className="weather-result__detail">
+                  <WiRaindrops aria-hidden="true" />
+                  <span>Humidity</span>
+                  <strong>{formatReading(weather.humidity, '%')}</strong>
+                </div>
+                <div className="weather-result__detail">
+                  <WiStrongWind aria-hidden="true" />
+                  <span>Wind</span>
+                  <strong>{formatWind(weather.windSpeed, isFahrenheit)}</strong>
+                </div>
               </div>
             </div>
-
-            <p className="weather-result__temp">
-              {displayTemp}°<span>{isFahrenheit ? 'F' : 'C'}</span>
-            </p>
-
-            <div className="weather-result__detail">
-              <WiRain aria-hidden="true" />
-              <span>Precipitation</span>
-              <strong>{formatPrecipitation(weather.precipitation, isFahrenheit)}</strong>
-            </div>
-            <div className="weather-result__detail">
-              <WiRaindrops aria-hidden="true" />
-              <span>Humidity</span>
-              <strong>{formatReading(weather.humidity, '%')}</strong>
-            </div>
-            <div className="weather-result__detail">
-              <WiStrongWind aria-hidden="true" />
-              <span>Wind</span>
-              <strong>{formatWind(weather.windSpeed, isFahrenheit)}</strong>
-            </div>
-          </>
-        ) : !loading ? (
-          <>
-            <h2 className="weather-result__city">Search a golf destination.</h2>
-            <p className="weather-result__empty">
-              Conditions will appear here with the details that matter most before a round.
-            </p>
-          </>
-        ) : null}
+          )}
+        </div>
       </Panel>
     </div>
   );

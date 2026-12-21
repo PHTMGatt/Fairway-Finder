@@ -4,7 +4,7 @@
   margin: 0 auto;
   padding: 0 0 var(--ff-space-8);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1fr); /* one wide card: search on top, result inside it */
   align-items: start;
   align-content: start;
   gap: var(--ff-space-4);
@@ -29,7 +29,8 @@
 
 .weather-page__search {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
   gap: var(--ff-space-3);
   margin-top: var(--ff-space-3);
 }
@@ -110,14 +111,17 @@
   }
 
   .weather-page__search {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .weather-page__search > .ff-field {
+    grid-column: 1 / -1;
   }
 }
 
 @media (max-height: 540px) and (orientation: landscape) {
   .weather-page {
     width: calc(100% - 1rem);
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--ff-space-3);
   }
 
