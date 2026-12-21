@@ -2811,3 +2811,31 @@
   border-color: rgba(255, 255, 255, 0.08);
   background: var(--sys-card-flat);
 }
+
+/* Weather search row, root cause (Command Center, 1440): the shared city box carries
+   flex: 1 1 240px for row layouts; inside the field's column it became a 240px-tall box, so the
+   toggle and button centred far below the input. Here it is only as tall as the input. */
+[data-look='e'] .weather-page__card form.weather-page__search .ff-field {
+  justify-content: center;
+}
+
+[data-look='e'] .weather-page__card form.weather-page__search .location-autocomplete {
+  flex: 0 0 auto;
+  height: auto;
+}
+
+/* The 10-day row: its width comes from the card, never from its ten cards (inline-size
+   containment), and it scrolls on its own, so the page never scrolls sideways. */
+[data-look='e'] .forecast-strip {
+  contain: inline-size;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Desktop: narrower day cards so all 10 days fit across the card at 1440 (it fades and swipes
+   when they don't). */
+@media (min-width: 900px) {
+  [data-look='e'] .weather-page__card .forecast-strip__days {
+    grid-auto-columns: minmax(96px, 1fr);
+  }
+}
