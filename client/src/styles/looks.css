@@ -2127,3 +2127,28 @@
   background: var(--lk-touch-soft);
   color: var(--lk-touch);
 }
+
+/* Hero guest controls (fix: the sample-round pill lost to the generic secondary-button rule, and
+   the demo note was too faint on the photo). Higher specificity on purpose. */
+[data-look='e'] .home__hero .home__guest .home__btn.home__btn--guest {
+  border: 1px solid #ffffff;
+  background: #ffffff;
+  color: #14201a; /* on white 16:1 */
+  text-shadow: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+[data-look='e'] .home__hero .home__guest .home__btn.home__btn--guest:hover:not(:disabled) {
+  background: #f1f5f2;
+}
+
+[data-look='e'] .home__hero .guest-demo__note {
+  color: #ffffff;
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7), 0 2px 14px rgba(0, 0, 0, 0.55);
+}
+
+[data-look='e'] .home__hero .guest-demo__error {
+  color: #ffd4d4;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
