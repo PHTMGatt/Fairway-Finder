@@ -12,9 +12,13 @@ const memoryStorage = () => {
 const fakeRoot = () => ({ dataset: {} as Record<string, string | undefined> }) as unknown as HTMLElement;
 
 describe('look samples', () => {
-  it('accepts only a and b, and off', () => {
+  it('accepts only the sample letters a to e, and off', () => {
     expect(parseLook('A')).toBe('a');
     expect(parseLook('b')).toBe('b');
+    expect(parseLook('c')).toBe('c');
+    expect(parseLook('d')).toBe('d');
+    expect(parseLook('E')).toBe('e');
+    expect(parseLook('f')).toBeNull();
     expect(parseLook('off')).toBe('off');
     expect(parseLook('purple')).toBeNull();
     expect(parseLook(null)).toBeNull();

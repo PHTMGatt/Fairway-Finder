@@ -540,3 +540,233 @@
     font-size: clamp(2.7rem, 12.5vw, 3.6rem);
   }
 }
+
+/* =====================================================================
+   Look E (Bryen 2026-12-21: "best of both worlds"): today's green look and
+   layout everywhere, one big course-photo hero on Home, and a small gold
+   touch (eyebrows, active nav, page titles, step marks) so it isn't all green.
+   ===================================================================== */
+[data-look='e'] {
+  --lk-shade: 7, 17, 13; /* today's page green-black */
+  --lk-touch: #eab56c; /* gold on the dark page: 10.4:1 */
+  --lk-touch-soft: rgba(234, 181, 108, 0.14);
+  --lk-photo: url('../assets/images/hero/fairway-course-1920.webp');
+  --lk-photo-sm: url('../assets/images/hero/fairway-course-1280.webp');
+  --lk-photo-phone: url('../assets/images/hero/fairway-course-phone-800.webp');
+}
+
+/* ---------- Gold touch, every page ---------- */
+[data-look='e'] .nav-side__item.is-active svg,
+[data-look='e'] .nav-tabs .is-active svg {
+  color: var(--lk-touch);
+}
+
+[data-look='e'] .ff-page-header__title::after {
+  content: '';
+  display: block;
+  width: 2.25rem;
+  height: 3px;
+  margin-top: 0.55rem;
+  border-radius: 2px;
+  background: var(--lk-touch);
+}
+
+[data-look='e'] .home__eyebrow {
+  color: var(--lk-touch);
+}
+
+[data-look='e'] .home__step > span:first-child {
+  border-color: rgba(234, 181, 108, 0.35);
+  background: var(--lk-touch-soft);
+  color: var(--lk-touch);
+}
+
+/* ---------- Home: the photo is the hero ---------- */
+[data-look='e'] .home__hero {
+  min-height: clamp(600px, 80vh, 740px);
+  justify-content: flex-start;
+  padding: clamp(2.25rem, 5vw, 4.25rem) clamp(1.75rem, 4.5vw, 4rem) clamp(1.25rem, 2.5vw, 2rem);
+  border: 1px solid rgba(164, 210, 179, 0.18);
+  background:
+    linear-gradient(90deg, rgba(var(--lk-shade), 0.82) 0%, rgba(var(--lk-shade), 0.55) 30%, rgba(var(--lk-shade), 0.08) 56%, rgba(var(--lk-shade), 0) 70%),
+    linear-gradient(0deg, rgba(var(--lk-shade), 0.8) 0%, rgba(var(--lk-shade), 0) 30%),
+    var(--lk-photo) center 40% / cover no-repeat;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+@media (max-width: 1280px) {
+  [data-look='e'] .home__hero {
+    background:
+      linear-gradient(90deg, rgba(var(--lk-shade), 0.84) 0%, rgba(var(--lk-shade), 0.6) 34%, rgba(var(--lk-shade), 0.1) 62%, rgba(var(--lk-shade), 0) 76%),
+      linear-gradient(0deg, rgba(var(--lk-shade), 0.8) 0%, rgba(var(--lk-shade), 0) 30%),
+      var(--lk-photo-sm) center 40% / cover no-repeat;
+  }
+}
+
+[data-look='e'] .home__hero::after {
+  display: none;
+}
+
+[data-look='e'] .home__title {
+  font-size: clamp(2.9rem, 5.6vw, 5.6rem);
+  line-height: 0.95;
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.45);
+}
+
+[data-look='e'] .home__title-accent {
+  display: block;
+  color: var(--lk-touch);
+}
+
+[data-look='e'] .home__subtitle {
+  max-width: 33rem;
+  color: #eef2ee;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+}
+
+[data-look='e'] .home__btn:not(.home__btn--primary) {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(var(--lk-shade), 0.5);
+}
+
+/* Quick tools on the bottom edge of the photo: one unit with the hero, three across. */
+[data-look='e'] .home__hero > .home__hero-tools {
+  width: 100%;
+  max-width: none;
+  margin-top: auto;
+  padding-top: 2.5rem;
+}
+
+[data-look='e'] .home__hero-tools .home__tool-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+[data-look='e'] .home__hero-tools .home__tool {
+  min-height: 0;
+  padding: 0.9rem 1rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.85rem;
+  row-gap: 0.1rem;
+  align-items: center;
+  border: 1px solid rgba(164, 210, 179, 0.22);
+  border-radius: 14px;
+  background: rgba(var(--lk-shade), 0.86);
+  box-shadow: none;
+}
+
+[data-look='e'] .home__hero-tools .home__tool:hover {
+  border-color: var(--ff-green);
+  transform: none;
+}
+
+[data-look='e'] .home__hero-tools .home__tool-icon {
+  grid-row: 1 / span 2;
+}
+
+/* ---------- Log in / sign up: split, the hero photo left, title and form right (stacked on phone) ---------- */
+[data-look='e'] .auth-page {
+  width: min(1180px, calc(100% - 2.5rem));
+  min-height: clamp(560px, 78vh, 720px);
+  margin: var(--ff-space-4) auto var(--ff-space-8);
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border: 1px solid rgba(164, 210, 179, 0.18);
+  border-radius: var(--ff-radius-lg);
+  background: var(--ff-panel);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+[data-look='e'] .auth-page::before {
+  content: '';
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  min-height: 100%;
+  background:
+    linear-gradient(270deg, rgba(var(--lk-shade), 0.55) 0%, rgba(var(--lk-shade), 0) 30%),
+    var(--lk-photo-sm) 62% 40% / cover no-repeat;
+}
+
+[data-look='e'] .auth-page > .ff-page-header {
+  grid-column: 2;
+  grid-row: 1;
+  padding: clamp(2rem, 4vw, 3.25rem) clamp(1.5rem, 3.5vw, 3rem) var(--ff-space-4);
+}
+
+[data-look='e'] .auth-page > .auth-card {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  padding: 0 clamp(1.5rem, 3.5vw, 3rem) clamp(2rem, 4vw, 3rem);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 760px) {
+  [data-look='e'] .home__hero {
+    min-height: 680px;
+    padding: 1.75rem 1.1rem 1.1rem;
+    background:
+      linear-gradient(180deg, rgba(var(--lk-shade), 0.84) 0%, rgba(var(--lk-shade), 0.52) 34%, rgba(var(--lk-shade), 0.06) 52%, rgba(var(--lk-shade), 0.2) 66%, rgba(var(--lk-shade), 0.88) 100%),
+      var(--lk-photo-phone) center 30% / cover no-repeat;
+  }
+
+  [data-look='e'] .home__title {
+    font-size: clamp(2.6rem, 12vw, 3.4rem);
+  }
+
+  [data-look='e'] .home__hero-tools .home__tool-grid {
+    gap: 0.5rem;
+  }
+
+  [data-look='e'] .home__hero-tools .home__tool {
+    min-height: 88px;
+    padding: 0.75rem 0.4rem;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    row-gap: 0.4rem;
+    text-align: center;
+    font-size: 0.86rem;
+  }
+
+  [data-look='e'] .home__hero-tools .home__tool-icon {
+    grid-row: auto;
+  }
+
+  [data-look='e'] .home__hero-tools .home__tool > span:last-child {
+    display: none;
+  }
+
+  [data-look='e'] .auth-page {
+    width: calc(100% - 1.5rem);
+    min-height: 0;
+    margin-top: var(--ff-space-3);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 190px auto auto;
+  }
+
+  [data-look='e'] .auth-page::before {
+    grid-column: 1;
+    grid-row: 1;
+    background:
+      linear-gradient(0deg, rgba(var(--lk-shade), 0.6) 0%, rgba(var(--lk-shade), 0) 45%),
+      var(--lk-photo-phone) center 35% / cover no-repeat;
+  }
+
+  [data-look='e'] .auth-page > .ff-page-header {
+    grid-column: 1;
+    grid-row: 2;
+    padding: var(--ff-space-6) var(--ff-space-4) var(--ff-space-3);
+  }
+
+  [data-look='e'] .auth-page > .auth-card {
+    grid-column: 1;
+    grid-row: 3;
+    padding: 0 var(--ff-space-4) var(--ff-space-6);
+  }
+}

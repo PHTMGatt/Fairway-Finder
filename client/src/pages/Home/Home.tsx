@@ -24,6 +24,19 @@ const Home: React.FC = () => {
   const primaryActions = getHomePrimaryActions(isLoggedIn);
   const tools = getHomeTools();
   const look = currentLook();
+  // Look E: the quick tools sit on the bottom edge of the hero photo instead of a section of their own.
+  const toolsInHero = look === 'e';
+  const toolGrid = (
+    <nav className="home__tool-grid" aria-label="Fairway Finder tools">
+      {tools.map((tool) => (
+        <button key={tool.path} className="home__tool" onClick={() => navigate(tool.path)}>
+          <span className="home__tool-icon">{toolIcons[tool.label]}</span>
+          <strong>{tool.label}</strong>
+          <span>Open tool</span>
+        </button>
+      ))}
+    </nav>
+  );
 
   const { loading, error, data } = useQuery(QUERY_TRIPS, {
     skip: !isLoggedIn,
@@ -66,6 +79,8 @@ const Home: React.FC = () => {
             <GuestDemoButton className="home__btn home__btn--guest" label="See a sample round" />
           </div>
         )}
+
+        {toolsInHero && <div className="home__hero-tools">{toolGrid}</div>}
       </section>
 
       <section className="home__workflow" aria-labelledby="workflow-title">
@@ -122,22 +137,16 @@ const Home: React.FC = () => {
         </section>
       )}
 
-      <section className="home__tools" aria-labelledby="tools-title">
-        <div className="home__section-heading">
-          <p className="home__eyebrow">Quick tools</p>
-          <h2 id="tools-title">Need one thing right now?</h2>
-          <p>Find a course, get directions or check the forecast.</p>
-        </div>
-        <nav className="home__tool-grid" aria-label="Fairway Finder tools">
-          {tools.map((tool) => (
-            <button key={tool.path} className="home__tool" onClick={() => navigate(tool.path)}>
-              <span className="home__tool-icon">{toolIcons[tool.label]}</span>
-              <strong>{tool.label}</strong>
-              <span>Open tool</span>
-            </button>
-          ))}
-        </nav>
-      </section>
+      {!toolsInHero && (
+        <section className="home__tools" aria-labelledby="tools-title">
+          <div className="home__section-heading">
+            <p className="home__eyebrow">Quick tools</p>
+            <h2 id="tools-title">Need one thing right now?</h2>
+            <p>Find a course, get directions or check the forecast.</p>
+          </div>
+          {toolGrid}
+        </section>
+      )}
     </div>
   );
 };
