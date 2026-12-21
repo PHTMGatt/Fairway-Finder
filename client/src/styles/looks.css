@@ -2286,3 +2286,150 @@
     margin: 1rem auto;
   }
 }
+
+/* =====================================================================
+   Home pass 4, layout (Bryen 2026-12-21): a grid of [nav | content] with a FULL-WIDTH footer
+   under both. Home fits one screen with no scrolling at 1440x900 and 1366x768: the hero takes
+   whatever height is left. The nav ends level with the bottom of "The simple path".
+   Desktop only; phones keep the top bar, the bottom tabs and normal scrolling.
+   ===================================================================== */
+@media (min-width: 900px) {
+  [data-look='e'] .app-layout {
+    display: grid;
+    grid-template-columns: var(--ff-side-w) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto; /* the middle row still grows if content needs it */
+    min-height: 100vh;
+    padding-left: 0;
+  }
+
+  [data-look='e'] .app-layout > .nav-side {
+    position: sticky;
+    top: 0.75rem;
+    grid-column: 1;
+    grid-row: 1 / 3;
+    align-self: start;
+    width: auto;
+    height: calc(100vh - 1.5rem);
+    margin: 0.75rem 0 0 0.75rem;
+    inset: auto;
+  }
+
+  /* On Home the nav stretches to the content's bottom (level with "The simple path"). */
+  [data-look='e'] .app-layout:has(.home) > .nav-side {
+    position: relative;
+    top: auto;
+    align-self: stretch;
+    height: auto;
+  }
+
+  [data-look='e'] .app-layout > .header__guest-banner {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  [data-look='e'] .app-layout > .app-content {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  [data-look='e'] .app-layout > .footer {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    width: auto;
+    margin: 0.75rem;
+  }
+
+  /* Home fills the content cell; the hero absorbs the spare height. */
+  [data-look='e'] .home {
+    flex: 1;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+  }
+
+  [data-look='e'] .home__hero {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: clamp(1.25rem, 2.4vw, 2.25rem) clamp(1.5rem, 3.5vw, 3rem) clamp(0.9rem, 1.6vw, 1.25rem);
+  }
+
+  [data-look='e'] .home__title {
+    font-size: clamp(2.2rem, 3.6vw, 3.6rem);
+  }
+
+  [data-look='e'] .home__subtitle {
+    font-size: 0.95rem;
+  }
+
+  [data-look='e'] .home__hero > .home__hero-tools {
+    padding-top: 1rem;
+  }
+}
+
+/* Compact "simple path": number beside the title, short cards. */
+[data-look='e'] .app-layout .home__workflow {
+  padding: 1rem 1.25rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__section-heading {
+  margin-bottom: 0.6rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__eyebrow {
+  margin-bottom: 0.2rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__section-heading h2 {
+  font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+}
+
+[data-look='e'] .app-layout .home__workflow .home__steps {
+  gap: 0.6rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.7rem;
+  align-items: start;
+  padding: 0.7rem 0.85rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step > span:first-child {
+  grid-row: 1 / span 2;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step h3 {
+  margin: 0.2rem 0 0.15rem;
+  font-size: 0.98rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+/* Footer: one slim row (wordmark left, copyright right) so the page fits. */
+[data-look='e'] .app-layout .footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.85rem 1.5rem;
+}
+
+[data-look='e'] .app-layout .footer .footer__brand {
+  margin: 0;
+}
+
+@media (max-width: 899px) {
+  [data-look='e'] .app-layout .footer {
+    justify-content: center;
+    text-align: center;
+  }
+}
