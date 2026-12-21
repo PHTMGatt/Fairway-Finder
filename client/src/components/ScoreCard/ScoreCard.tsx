@@ -56,12 +56,6 @@ const ScoreCard: React.FC<ScoreCardProps> = ({ tripId, courseRating, slope, layo
         </button>
       </div>
 
-      {players.length > 0 && mode !== 'summary' && (
-        <Button variant="secondary" block className="scorecard__finish-open" onClick={() => setMode('summary')}>
-          Finish round
-        </Button>
-      )}
-
       {saveError && (
         <Notice tone="danger" className="scorecard__alert">
           {saveError}
@@ -103,6 +97,13 @@ const ScoreCard: React.FC<ScoreCardProps> = ({ tripId, courseRating, slope, layo
 
       {players.length > 0 && mode === 'card' && (
         <CardView players={players} onScore={setScore} onRemove={(name) => void remove(name)} />
+      )}
+
+      {/* One Finish round, under the players. On hole 18 the hole view's own button already says it. */}
+      {players.length > 0 && (mode === 'card' || (mode === 'hole' && (hole ?? 1) < 18)) && (
+        <Button variant="secondary" block className="scorecard__finish-open" onClick={() => setMode('summary')}>
+          Finish round
+        </Button>
       )}
 
       {players.length > 0 && mode !== 'summary' && (

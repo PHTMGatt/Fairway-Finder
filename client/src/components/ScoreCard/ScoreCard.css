@@ -351,7 +351,7 @@
 }
 
 .scorecard__finish-open {
-  margin-bottom: var(--ff-space-3);
+  margin-top: var(--ff-space-2);
 }
 
 .scorecard__finish {

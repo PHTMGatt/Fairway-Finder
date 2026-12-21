@@ -2676,3 +2676,98 @@
 [data-look='e'] .scorecard__finish-score span {
   color: var(--lk-touch);
 }
+
+/* Phone round page: the scorecard is the point, so the top stays short. Title + date in a slim
+   dark bar (~80px, no photo), a one-line guest strip, and the hole number with the first player
+   rows inside the first screen at 390x844. */
+@media (max-width: 899px) {
+  [data-look='e'] .app-layout .trip-details > .ff-page-header {
+    min-height: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--ff-space-3);
+    margin: var(--ff-space-2) 0 var(--ff-space-3);
+    padding: 0.7rem 0.9rem;
+    border-radius: 14px;
+    background: var(--sys-card-flat);
+    box-shadow: none;
+  }
+
+  [data-look='e'] .app-layout .trip-details > .ff-page-header .ff-page-header__text {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  [data-look='e'] .app-layout .trip-details > .ff-page-header .ff-page-header__title {
+    overflow: hidden;
+    font-size: 1.3rem;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow: none;
+  }
+
+  [data-look='e'] .app-layout .trip-details > .ff-page-header .ff-page-header__title::after {
+    display: none;
+  }
+
+  [data-look='e'] .app-layout .trip-details > .ff-page-header .ff-page-header__subtitle {
+    overflow: hidden;
+    margin-top: 2px;
+    font-size: 0.85rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-look='e'] .app-layout .trip-details > .ff-page-header .ff-page-header__action {
+    align-self: center;
+    flex: 0 0 auto;
+  }
+
+  [data-look='e'] .app-layout .trip-details > .ff-page-header .ff-btn--danger {
+    min-height: 44px;
+    padding: 0 0.8rem;
+  }
+
+  [data-look='e'] .app-layout .trip-details__scorecard {
+    padding-top: var(--ff-space-3);
+  }
+
+  /* The panel title stays for screen readers only. */
+  [data-look='e'] .app-layout .trip-details__scorecard > .ff-panel__head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Guest strip: one line, the deletion time shortened, Start over kept as a real tap target. */
+  [data-look='e'] .app-layout .header__guest-banner {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    margin: 0.5rem 0.75rem 0;
+    padding: 0.25rem 0.4rem 0.25rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  [data-look='e'] .app-layout .header__guest-copy {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 0.45rem;
+    overflow: hidden;
+  }
+
+  [data-look='e'] .app-layout .header__guest-copy > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-look='e'] .app-layout .header__demo-badge {
+    min-height: 22px;
+    padding: 0.1rem 0.45rem;
+  }
+}

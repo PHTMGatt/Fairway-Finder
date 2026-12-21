@@ -66,7 +66,7 @@ const Home: React.FC = () => {
         {!isLoggedIn && (
           <div className="home__guest">
             <span>Just looking? Open a sample round:</span>
-            <GuestDemoButton className="home__btn home__btn--guest" label="See a sample round" />
+            <GuestDemoButton className="home__btn home__btn--guest" label="See a sample round" openSampleRound />
           </div>
         )}
 

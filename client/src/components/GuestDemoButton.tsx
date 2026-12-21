@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { useMutation } from '@apollo/client';
+import { useApolloClient, useMutation } from '@apollo/client';
 import { useNavigate } from 'react-router-dom';
 import Auth from '../utils/auth';
 import { START_GUEST_SESSION } from '../utils/mutations';
+import { QUERY_MY_TRIPS } from '../utils/queries';
 import { useAuth } from '../pages/Auth/AuthContext';
 import {
   GUEST_DEMO_NOTE,
+  firstTripId,
   startGuestAndGo,
 } from './GuestDemoButton.utils';
 import './GuestDemoButton.css';
@@ -22,6 +24,8 @@ interface GuestDemoButtonProps {
   navigationState?: unknown;
   showNote?: boolean;
   label?: string;
+  /** Open the guest's sample round directly instead of the destination. */
+  openSampleRound?: boolean;
 }
 
 const GuestDemoButton: React.FC<GuestDemoButtonProps> = ({
@@ -30,7 +34,9 @@ const GuestDemoButton: React.FC<GuestDemoButtonProps> = ({
   navigationState,
   showNote = true,
   label = 'Continue as Guest',
+  openSampleRound = false,
 }) => {
+  const client = useApolloClient();
   const [startGuestSession, { loading }] = useMutation<StartGuestSessionData>(START_GUEST_SESSION);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { refreshAuth } = useAuth();
@@ -40,7 +46,19 @@ const GuestDemoButton: React.FC<GuestDemoButtonProps> = ({
     setErrorMessage(null);
     try {
       await startGuestAndGo(
-        { startGuestSession, login: (token) => Auth.login(token), refreshAuth, navigate },
+        {
+          startGuestSession,
+          login: (token) => Auth.login(token),
+          refreshAuth,
+          navigate,
+          findRound: openSampleRound
+            ? async () => {
+                await client.clearStore();
+                const { data } = await client.query({ query: QUERY_MY_TRIPS, fetchPolicy: 'network-only' });
+                return firstTripId(data);
+              }
+            : undefined,
+        },
         destination,
         navigationState
       );

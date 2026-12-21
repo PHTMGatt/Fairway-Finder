@@ -60,3 +60,9 @@ describe('round summary', () => {
     expect(ranked.map((p) => p.name)).toEqual(['C', 'A', 'B']);
   });
 });
+
+describe('without course data', () => {
+  it('shows no hole line at all', () => {
+    expect(holeLine(undefined)).toBe('');
+  });
+});
