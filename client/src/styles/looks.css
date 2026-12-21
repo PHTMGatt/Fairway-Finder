@@ -765,24 +765,25 @@
 
 /* ---------- Every page except Home: less green, more warmth and depth ---------- */
 /* Surfaces go warm charcoal; green stays on actions, progress and the active tab. */
+/* Bryen: "the page still feels a bit dark" -> a lighter graphite canvas, not near-black. */
 [data-look='e'] .app-layout:not(:has(.home)) {
-  --ff-bg: #0c0f0d;
-  --ff-bg-soft: #111512;
-  --ff-panel: #161b18;
-  --ff-panel-strong: #1c221e;
+  --ff-bg: #1e2422;
+  --ff-bg-soft: #242b28;
+  --ff-panel: #29312d;
+  --ff-panel-strong: #303934;
   --ff-line: rgba(236, 224, 200, 0.12);
   --ff-line-strong: rgba(236, 224, 200, 0.24);
   --ff-muted: #bdb7a8; /* warm grey on the panel: 8.9:1 */
-  --ff-muted-2: #8f8a7d;
-  background: #0c0f0d;
+  --ff-muted-2: #9a9587;
+  background: #1e2422;
 }
 
 [data-look='e'] .app-layout:not(:has(.home)) .ff-panel {
   border-color: rgba(236, 224, 200, 0.1);
-  background: linear-gradient(180deg, #191f1b 0%, #141916 100%);
+  background: linear-gradient(180deg, #2c3430 0%, #262d2a 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 18px 44px rgba(0, 0, 0, 0.38);
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 18px 44px rgba(0, 0, 0, 0.3);
 }
 
 [data-look='e'] .app-layout:not(:has(.home)) .ff-panel .ff-panel {
@@ -1660,4 +1661,45 @@
   [data-look='e'] .app-layout .auth-page > .auth-card.ff-panel {
     padding: 0.5rem 1.25rem 1.5rem;
   }
+}
+
+/* ---------- A/B (?card=gloss): the login card as gloss black sitting on a cream layer. ---------- */
+[data-look='e'][data-card='gloss'] .auth-page > .ff-page-header,
+[data-look='e'][data-card='gloss'] .auth-page > .auth-card {
+  --ff-text: #f4f1ea;
+  --ff-muted: #b9b4a8;
+  --ff-muted-2: #8e897d;
+  --ff-bg-soft: #1b1e1d;
+  --ff-line: rgba(255, 255, 255, 0.12);
+  --ff-line-strong: rgba(255, 255, 255, 0.22);
+  --ff-green: #35d77d;
+  --ff-focus-ring: rgba(53, 215, 125, 0.35);
+  --ff-danger-bg: rgba(66, 22, 22, 0.9);
+  --ff-danger-line: rgba(228, 102, 102, 0.32);
+  --ff-danger-text: #ffd4d4;
+  color: var(--ff-text);
+  background: linear-gradient(160deg, #202422 0%, #0b0c0c 58%, #121414 100%);
+}
+
+[data-look='e'][data-card='gloss'] .auth-page > .ff-page-header {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 14px 14px 0 #f7f0e3;
+}
+
+[data-look='e'][data-card='gloss'] .app-layout .auth-page > .auth-card.ff-panel {
+  background: linear-gradient(180deg, #121414 0%, #0b0c0c 100%);
+  box-shadow: 14px 14px 0 #f7f0e3, 0 30px 60px rgba(0, 0, 0, 0.5);
+}
+
+[data-look='e'][data-card='gloss'] .auth-page > .ff-page-header .ff-page-header__title {
+  color: #fff;
+}
+
+[data-look='e'][data-card='gloss'] .auth-page .ff-btn--primary {
+  border-color: #35d77d;
+  background: #35d77d;
+  color: #04130b;
+}
+
+[data-look='e'][data-card='gloss'] .auth-page .auth-demo-callout {
+  background: rgba(255, 255, 255, 0.06);
 }

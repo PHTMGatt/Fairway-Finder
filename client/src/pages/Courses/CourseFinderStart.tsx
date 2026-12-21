@@ -1,9 +1,9 @@
 // client/src/pages/Courses/CourseFinderStart.tsx
-// Look E only: what Play shows before the first search (destination shortcuts and the three steps).
+// Look E only: what Play shows before the first search (destination shortcuts).
 // The tiles run the same city search as the search box. Each has a small drawn landscape for its kind
 // of golf (we have no licensed photos of these towns, so no photo pretends to be one).
 import React from 'react';
-import { FaArrowRight, FaFlagCheckered, FaListOl, FaSearchLocation } from 'react-icons/fa';
+import { FaArrowRight } from 'react-icons/fa';
 
 export const START_CITIES = [
   { city: 'Myrtle Beach, SC', note: 'Coastal links', tone: 'coast' },
@@ -59,7 +59,6 @@ interface Props {
 }
 
 const CourseFinderStart: React.FC<Props> = ({ onPick, disabled }) => (
-  <>
     <section className="cf-start" aria-labelledby="cf-start-title">
       <div className="cf-start__head">
         <p className="cf-start__eyebrow">Not sure where?</p>
@@ -90,28 +89,6 @@ const CourseFinderStart: React.FC<Props> = ({ onPick, disabled }) => (
         ))}
       </ul>
     </section>
-
-    <section className="cf-steps" aria-labelledby="cf-steps-title">
-      <h2 id="cf-steps-title" className="cf-steps__title">From search to first tee</h2>
-      <ol className="cf-steps__list">
-        <li>
-          <span className="cf-steps__icon" aria-hidden="true"><FaSearchLocation /></span>
-          <strong>Search a city</strong>
-          <span>Courses near it, with ratings and a map link.</span>
-        </li>
-        <li>
-          <span className="cf-steps__icon" aria-hidden="true"><FaFlagCheckered /></span>
-          <strong>Tap Play here today</strong>
-          <span>Your round is created with the course filled in.</span>
-        </li>
-        <li>
-          <span className="cf-steps__icon" aria-hidden="true"><FaListOl /></span>
-          <strong>Keep score</strong>
-          <span>Hole by hole, totals and handicaps as you go.</span>
-        </li>
-      </ol>
-    </section>
-  </>
 );
 
 export default CourseFinderStart;

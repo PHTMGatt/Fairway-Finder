@@ -18,6 +18,9 @@ export const applyLook = (search = window.location.search, storage: Pick<Storage
   const look = asked === 'off' ? null : asked ?? parseLook(storage.getItem(KEY));
   if (look && look !== 'off') root.dataset.look = look;
   else delete root.dataset.look;
+  // A/B for Bryen: ?card=gloss shows the gloss-black card on a cream layer (this visit only).
+  if (new URLSearchParams(search).get('card') === 'gloss') root.dataset.card = 'gloss';
+  else delete root.dataset.card;
   return look && look !== 'off' ? look : null;
 };
 
