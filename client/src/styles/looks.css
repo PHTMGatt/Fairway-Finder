@@ -1736,12 +1736,30 @@
 }
 
 [data-look='e'] .app-layout:has(.auth-page) .nav-side {
-  inset: 0.75rem auto 0.75rem 0.75rem;
+  inset: 0.75rem auto auto 0.75rem;
   width: calc(var(--ff-side-w) - 1.5rem);
+  max-height: calc(100vh - 1.5rem);
+  gap: 1.1rem;
+  padding: 1.1rem 0.7rem 0.9rem;
   border: 0;
   border-radius: var(--sys-radius);
   background: var(--sys-card);
   box-shadow: var(--sys-card-gloss), var(--sys-lift);
+}
+
+/* Wordmark fits inside the card (it was clipped at the right edge). */
+[data-look='e'] .app-layout:has(.auth-page) .nav-side .nav__brand {
+  padding: 0 0.25rem;
+  gap: 0.55rem;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .nav-side .nav__brand-name {
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .nav-side__list {
+  flex: none;
 }
 
 [data-look='e'] .app-layout:has(.auth-page) .header__guest-banner {
@@ -1792,17 +1810,21 @@
   background: var(--sys-card-flat);
 }
 
+/* The title sits on the photo, big and white; the card below is ONE continuous gloss surface. */
 [data-look='e'] .app-layout:has(.auth-page) .auth-page > .ff-page-header {
-  background: linear-gradient(160deg, #262a28 0%, #121413 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    var(--sys-plate-offset) var(--sys-plate-offset) 0 var(--sys-plate);
+  padding: 0 0 1.25rem;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
   text-align: center;
   justify-content: center;
 }
 
 [data-look='e'] .app-layout:has(.auth-page) .auth-page > .ff-page-header .ff-page-header__title {
   color: #fff;
+  font-size: clamp(2.6rem, 5vw, 3.8rem);
+  letter-spacing: -0.02em;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.55);
 }
 
 /* No rule under the title here (Bryen: remove the thin line under "Log In"). */
@@ -1811,10 +1833,14 @@
 }
 
 [data-look='e'] .app-layout:has(.auth-page) .auth-page > .auth-card.ff-panel {
-  background: var(--sys-card-flat);
+  padding: 2rem;
+  border-radius: var(--sys-radius);
+  background: var(--sys-card);
   box-shadow:
+    var(--sys-card-gloss),
     var(--sys-plate-offset) var(--sys-plate-offset) 0 var(--sys-plate),
     0 34px 70px rgba(0, 0, 0, 0.5);
+  clip-path: none;
 }
 
 [data-look='e'] .app-layout:has(.auth-page) .auth-page .ff-btn--primary {
