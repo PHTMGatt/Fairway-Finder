@@ -1485,6 +1485,97 @@
   color: var(--lk-touch);
 }
 
+/* ---------- Cream key object (shared): the one bright card per page. Tokens re-pointed so every
+   field, note, link and notice inside follows. Used by Weather's search and Handicap's index. ---------- */
+[data-look='e'] .app-layout .weather-page > .ff-panel:first-of-type,
+[data-look='e'] .app-layout .handicap-page > .ff-panel:last-child {
+  --ff-text: #201b13;
+  --ff-muted: #5b5245; /* on cream: 7.1:1 */
+  --ff-muted-2: #857a68;
+  --ff-bg-soft: #fffaf1;
+  --ff-line: rgba(64, 44, 14, 0.14);
+  --ff-line-strong: rgba(64, 44, 14, 0.28);
+  --ff-green: #127a43;
+  --ff-focus-ring: rgba(18, 122, 67, 0.3);
+  --ff-danger-bg: #fbe4e0;
+  --ff-danger-line: rgba(160, 40, 30, 0.3);
+  --ff-danger-text: #8a1f1a;
+  color: #201b13;
+  border: 0;
+  background: #f7f0e3;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.4);
+}
+
+[data-look='e'] .app-layout .weather-page > .ff-panel:first-of-type .ff-panel__title,
+[data-look='e'] .app-layout .handicap-page > .ff-panel:last-child .ff-panel__title {
+  color: #201b13;
+}
+
+[data-look='e'] .weather-page > .ff-panel:first-of-type .ff-btn--primary {
+  border-color: #127a43;
+  background: #127a43;
+  color: #fff;
+}
+
+/* ---------- Weather: the result is a sky card over the lake photo, temperature as the big number. ---------- */
+[data-look='e'] .app-layout .weather-page > .ff-panel:last-child {
+  position: relative;
+  isolation: isolate;
+  min-height: 300px;
+  overflow: hidden;
+  border: 0;
+  background:
+    linear-gradient(180deg, rgba(8, 24, 40, 0.35) 0%, rgba(8, 20, 30, 0.82) 100%),
+    url('../assets/images/hero/fairway-lake-1280.webp') center 40% / cover no-repeat;
+  color: #fff;
+}
+
+[data-look='e'] .weather-page .weather-result__city {
+  color: #fff;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+}
+
+[data-look='e'] .weather-page .weather-result__desc,
+[data-look='e'] .weather-page .weather-result__empty {
+  color: #dbe7ef;
+  text-transform: capitalize;
+}
+
+[data-look='e'] .weather-page .weather-result__empty {
+  max-width: 30rem;
+  text-transform: none;
+}
+
+[data-look='e'] .weather-page .weather-result__temp {
+  font-size: clamp(4.5rem, 10vw, 7rem);
+  letter-spacing: -0.03em;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.35);
+}
+
+[data-look='e'] .weather-page .weather-result__temp span {
+  color: #dbe7ef;
+}
+
+[data-look='e'] .weather-page .weather-icon {
+  color: #ffe0a8;
+}
+
+[data-look='e'] .weather-page .weather-result__detail {
+  border-top-color: rgba(255, 255, 255, 0.18);
+  color: #eef4f8;
+}
+
+[data-look='e'] .weather-page .weather-result__detail svg {
+  color: #93cdf3;
+}
+
+/* ---------- Handicap: the index is the big moment, a huge number on the cream card. ---------- */
+[data-look='e'] .handicap-page .handicap-value {
+  color: #201b13;
+  font-size: clamp(3.5rem, 8vw, 5.5rem);
+  letter-spacing: -0.02em;
+}
+
 /* Cream "paper" card for empty states: the warm break in a dark page. */
 [data-look='e'] .course-finder__empty.ff-panel,
 [data-look='e'] .handicap-empty {
