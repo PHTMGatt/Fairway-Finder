@@ -2433,3 +2433,44 @@
     text-align: center;
   }
 }
+
+/* Short laptop screens (1366x768 and similar): tighten the hero further so Home still fits. */
+@media (min-width: 900px) and (max-height: 820px) {
+  [data-look='e'] .home__hero {
+    padding: 1rem 2.25rem 0.85rem;
+  }
+
+  [data-look='e'] .home__eyebrow {
+    margin-bottom: 0.35rem;
+  }
+
+  [data-look='e'] .home__title {
+    font-size: clamp(2rem, 3.2vw, 3rem);
+  }
+
+  [data-look='e'] .home__subtitle {
+    margin-top: 0.4rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
+  [data-look='e'] .home__buttons {
+    margin-top: 0.8rem;
+  }
+
+  [data-look='e'] .home__guest {
+    margin-top: 0.5rem;
+  }
+
+  [data-look='e'] .home__hero > .home__hero-tools {
+    padding-top: 0.75rem;
+  }
+
+  [data-look='e'] .home__hero-tools .home__tool {
+    padding: 0.5rem 0.8rem;
+  }
+
+  [data-look='e'] .app-layout .home__workflow .home__step p {
+    font-size: 0.82rem;
+  }
+}
