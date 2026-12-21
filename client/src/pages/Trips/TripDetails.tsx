@@ -72,7 +72,13 @@ const TripDetails: React.FC = () => {
     <div className="trip-details">
       <PageHeader
         title={trip.name}
-        subtitle={[formatTripDate(trip.date), course?.name].filter(Boolean).join(' · ')}
+        subtitle={
+          <>
+            {formatTripDate(trip.date)}
+            {/* The course name is in the Course card below; phones drop it here to keep one line. */}
+            {course?.name && <span className="trip-details__subtitle-course"> · {course.name}</span>}
+          </>
+        }
         className="trip-details__header"
         action={
           <Button

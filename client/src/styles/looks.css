@@ -2698,13 +2698,20 @@
     flex: 1 1 auto;
   }
 
+  /* Up to two lines, so names like "Fairway Finder Demo Round" read in full. */
   [data-look='e'] .app-layout .trip-details > .ff-page-header .ff-page-header__title {
+    display: -webkit-box;
     overflow: hidden;
     font-size: 1.3rem;
     line-height: 1.2;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     text-shadow: none;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  [data-look='e'] .app-layout .trip-details__subtitle-course {
+    display: none;
   }
 
   [data-look='e'] .app-layout .trip-details > .ff-page-header .ff-page-header__title::after {
