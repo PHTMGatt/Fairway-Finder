@@ -2031,3 +2031,99 @@
 [data-look='e'] .app-layout .footer a {
   color: #1d4f78;
 }
+
+/* =====================================================================
+   Look E, Home pass 2 (Bryen 2026-12-21, live on Home):
+   1. The green striped backdrop moves from the old hero onto the left nav.
+   2. The hero keeps the real course photo.
+   3. No white panels behind content: no pale plates, no white cards; black cards on the cream.
+   4. The page is a warm "sunset" cream; ?bg=1|2|3 compares three swatches.
+   ===================================================================== */
+[data-look='e'] {
+  --sys-plate-offset: 0px;
+  /* Swatch 1 (default), apricot sand. */
+  --sys-canvas: linear-gradient(180deg, #f2e1cb 0%, #ecd4b8 100%);
+}
+
+/* Swatch 2: flat sand, the lightest. */
+[data-look='e'][data-bg='2'] {
+  --sys-canvas: linear-gradient(180deg, #f0ddc6 0%, #eed9c0 100%);
+}
+
+/* Swatch 3: golden hour, warmer at the bottom. */
+[data-look='e'][data-bg='3'] {
+  --sys-canvas: linear-gradient(180deg, #f3e2cc 0%, #ecd1b2 55%, #e8cbaa 100%);
+}
+
+[data-look='e'] .app-layout {
+  background: var(--sys-canvas);
+  background-attachment: fixed;
+}
+
+[data-look='e'] body,
+[data-look='e'] html {
+  background: #efdcc4;
+}
+
+/* 1. Nav: dark, with the green fairway glow and mowing stripes. */
+[data-look='e'] .app-layout .nav-side {
+  --ff-text: #f3f8f4;
+  --ff-muted: #c3d3c8; /* on the dark nav 10:1 */
+  --ff-line: rgba(164, 210, 179, 0.18);
+  --ff-green: #35d77d;
+  background: var(--ff-hero-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 40px rgba(60, 40, 15, 0.22);
+}
+
+[data-look='e'] .app-layout .nav-side__item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+[data-look='e'] .app-layout .nav-side__item.is-active {
+  border-color: rgba(53, 215, 125, 0.35);
+  background: rgba(53, 215, 125, 0.16);
+  color: #ffffff;
+}
+
+[data-look='e'] .app-layout .nav-side__item.is-active svg {
+  color: #35d77d;
+}
+
+[data-look='e'] .app-layout .nav-side .nav__logout:hover {
+  border-color: rgba(255, 140, 140, 0.4);
+  background: rgba(255, 120, 120, 0.08);
+  color: #ffc9c9;
+}
+
+/* 3. "The simple path" goes back to the black card (no white panel). */
+[data-look='e'] .app-layout .home__workflow {
+  --ff-text: #f4f1ea;
+  --ff-muted: #b9b4a8;
+  background: var(--sys-card);
+  box-shadow: var(--sys-card-gloss), var(--sys-lift);
+}
+
+[data-look='e'] .app-layout .home__workflow .home__section-heading h2,
+[data-look='e'] .app-layout .home__workflow .home__step h3 {
+  color: #f4f1ea;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__section-heading p:last-child:not(.home__eyebrow),
+[data-look='e'] .app-layout .home__workflow .home__step p {
+  color: #b9b4a8;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__eyebrow {
+  color: var(--lk-touch);
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step > span:first-child {
+  border-color: rgba(234, 181, 108, 0.35);
+  background: var(--lk-touch-soft);
+  color: var(--lk-touch);
+}

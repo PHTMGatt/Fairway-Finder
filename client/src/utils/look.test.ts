@@ -40,6 +40,15 @@ describe('look samples', () => {
     const root = fakeRoot();
     expect(applyLook('?look=off', storage, root)).toBeNull();
     expect(root.dataset.look).toBeUndefined();
-    expect(applyLook('', storage, fakeRoot())).toBeNull();
+    // With nothing asked or stored, look E is the default.
+    expect(applyLook('', storage, fakeRoot())).toBe('e');
+  });
+
+  it('?bg=1|2|3 sets a background swatch for this visit only', () => {
+    const root = fakeRoot();
+    applyLook('?bg=2', memoryStorage(), root);
+    expect(root.dataset.bg).toBe('2');
+    applyLook('?bg=9', memoryStorage(), root);
+    expect(root.dataset.bg).toBeUndefined();
   });
 });
