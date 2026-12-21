@@ -5,7 +5,14 @@
 // lines, and keep the last two remaining parts. Anything it can't shorten comes back as given.
 
 const COUNTRY = /^(usa|us|u\.s\.a?\.?|united states( of america)?|uk|united kingdom|great britain)$/i;
-const POSTAL_TAIL = /(\s+\S*\d\S*)+$/; // "IL 62704", "ON M5V 2T6", "St Andrews KY16 9SF"
+// Postal codes at the end of a part: "IL 62704", "ON M5V 2T6", "St Andrews KY16 9SF". Done by
+// popping trailing words that contain a digit (the first word always stays), with no repeated
+// regex groups: a nested-quantifier pattern could freeze the tab on a long address (CodeQL).
+const stripPostalTail = (part: string): string => {
+  const words = part.split(/\s+/);
+  while (words.length > 1 && /\d/.test(words[words.length - 1])) words.pop();
+  return words.join(' ');
+};
 const STREET = /^\d/; // "120 Fairway Dr", "1-2-3 Chuo"
 
 export const courseLocality = (address: string): string => {
@@ -23,7 +30,7 @@ export const courseLocality = (address: string): string => {
   }
 
   parts = parts
-    .map((part, i) => (i === parts.length - 1 ? part.replace(POSTAL_TAIL, '').trim() : part))
+    .map((part, i) => (i === parts.length - 1 ? stripPostalTail(part).trim() : part))
     .filter((part) => part && !/^\S*\d\S*$/.test(part));
 
   let kept = parts.slice(-2);

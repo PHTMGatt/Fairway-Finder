@@ -29,7 +29,7 @@ router.get(
     res: Response
   ) => {
     const rawQuery = req.query.q?.trim() || '';
-    if (rawQuery.length < 2) return res.json([]);
+    if (rawQuery.length < 2 || rawQuery.length > 100) return res.json([]);
 
     const [namePart, regionPart] = rawQuery.split(',').map((part) => part.trim());
     const searchName = namePart || rawQuery;

@@ -100,6 +100,11 @@ export const codeLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 20
 
 // Note; Light limit on the /api proxies to paid Google/Golf/weather APIs
 export const apiLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 120 });
+// GraphQL gets its own IP-wide budget: every score tap is a mutation, a group on one course Wi-Fi
+// shares an IP, and a phone back in signal replays its queued scores in a burst.
+export const graphqlLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 300 });
+// The single-page app fallback (index.html for any path).
+export const staticLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 300 });
 
 // Note; Quota-protecting limits for the metered providers (cache hits still count, which is fine:
 // a real golfer makes a handful of lookups per round).

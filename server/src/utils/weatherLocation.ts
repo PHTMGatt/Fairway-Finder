@@ -45,11 +45,12 @@ export const parseWeatherRequest = (
       kind: 'coordinates',
       latitude,
       longitude,
-      name: query.name?.trim() || 'Selected location',
+      name: query.name?.trim().slice(0, 100) || 'Selected location',
     };
   }
 
   const city = query.city?.trim();
+  if (city && city.length > 100) return { kind: 'invalid', error: 'City name is too long' };
   if (city) return { kind: 'city', city };
 
   return { kind: 'invalid', error: 'Provide city or lat/lng for weather' };
