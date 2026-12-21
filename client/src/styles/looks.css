@@ -2634,3 +2634,15 @@
     align-items: center;
   }
 }
+
+/* Phone: every tappable chip and the guest pill reach 44px. */
+@media (max-width: 899px) {
+  [data-look='e'] button.ff-chip,
+  [data-look='e'] a.ff-chip {
+    min-height: 44px;
+  }
+
+  [data-look='e'] .home__hero .home__guest .home__btn.home__btn--guest {
+    min-height: 44px;
+  }
+}
