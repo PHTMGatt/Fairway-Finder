@@ -133,3 +133,16 @@ form.handicap-grid {
 .handicap-help__formula {
   font-variant-numeric: tabular-nums;
 }
+
+.handicap-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ff-space-3);
+}
+
+.handicap-value-note {
+  margin: 0.35rem 0 0;
+  color: var(--ff-muted);
+}

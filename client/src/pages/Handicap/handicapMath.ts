@@ -97,3 +97,10 @@ export const savedPlayerHandicap = (
   const value = players?.find((p) => p.name === name)?.handicap;
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 };
+
+/** What to tell the golfer when the form has nothing to work with yet (null = ready). */
+export const handicapSetupHint = (tripCount: number, playerCount: number): string | null => {
+  if (tripCount === 0) return 'No rounds yet. Start a round and add your players, then come back here to save a score.';
+  if (playerCount === 0) return 'This round has no players yet. Add a player on the round page first.';
+  return null;
+};

@@ -304,3 +304,11 @@
     padding: 0.5rem 0.75rem;
   }
 }
+
+/* Phones: the reset button is a real tap target. */
+@media (max-width: 599px) {
+  .header__demo-reset {
+    min-height: var(--ff-tap);
+    padding-inline: 0.95rem;
+  }
+}

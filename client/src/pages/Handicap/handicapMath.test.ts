@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseRoundInput, savedPlayerHandicap, scoreDifferential } from './handicapMath';
+import { parseRoundInput, savedPlayerHandicap, scoreDifferential, handicapSetupHint } from './handicapMath';
 
 describe('handicap math', () => {
   it('computes the WHS score differential from rating and slope', () => {
@@ -91,5 +91,17 @@ describe('handicap page selections', () => {
     expect(noCourseMatchMessage(' Fairway Finder ')).toBe(
       `We couldn't find "Fairway Finder" in the course database. That's fine: type the course rating and slope from your scorecard below.`
     );
+  });
+});
+
+describe('handicapSetupHint', () => {
+  it('sends a golfer with no rounds to start one', () => {
+    expect(handicapSetupHint(0, 0)).toMatch(/No rounds yet/);
+  });
+  it('asks for a player when the round has none', () => {
+    expect(handicapSetupHint(1, 0)).toMatch(/no players yet/i);
+  });
+  it('says nothing once a round and a player exist', () => {
+    expect(handicapSetupHint(2, 3)).toBeNull();
   });
 });

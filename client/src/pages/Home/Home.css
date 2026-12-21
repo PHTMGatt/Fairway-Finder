@@ -229,11 +229,14 @@
 }
 
 .home__text-link {
+  display: inline-flex;
+  min-height: var(--ff-tap);
+  align-items: center;
   border: 0;
   background: transparent;
   color: #62e79a;
   font-weight: 800;
-  padding: 0.35rem 0;
+  padding: 0 0.25rem;
 }
 
 .home__text-link:hover {

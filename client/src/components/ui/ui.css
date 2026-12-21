@@ -218,7 +218,9 @@ select.ff-input {
   color: var(--ff-muted-2);
 }
 
-.ff-input:focus {
+/* :focus-within too: a date input's focus sits on its inner day/month/year parts. */
+.ff-input:focus,
+.ff-input:focus-within {
   border-color: var(--ff-green);
   outline: 2px solid var(--ff-focus-ring);
   outline-offset: 0;
