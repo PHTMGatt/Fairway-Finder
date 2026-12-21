@@ -13,7 +13,7 @@ describe('pageTitle', () => {
 
   it('matches the nav label for every nav route', () => {
     for (const item of [...getHeaderNavigation(true), ...getHeaderNavigation(false)]) {
-      if (item.path === '/') continue;
+      if (item.path === '/' || item.path === '/me') continue; // '/me' has its own tab title (below)
       expect(pageTitle(item.path)).toBe(`${item.label} · ${APP_NAME}`);
     }
   });
@@ -29,5 +29,9 @@ describe('pageTitle', () => {
   it('names routes without a nav item and flags unknown paths', () => {
     expect(pageTitle('/forgot-password')).not.toContain('Page not found');
     expect(pageTitle('/nope')).toBe(`Page not found · ${APP_NAME}`);
+  });
+
+  it('names the signed-in home page Account', () => {
+    expect(pageTitle('/me')).toBe(`Account · ${APP_NAME}`);
   });
 });
