@@ -66,3 +66,13 @@ export const handicapLabel = (
 /** Placeholder for the "Add a player" box: a neutral "Player N", never a personal name. */
 export const nextPlayerPlaceholder = (playerCount: number): string =>
   `Player ${Math.max(0, Math.floor(playerCount)) + 1}`;
+
+/**
+ * The hole a horizontal swipe on the hole view goes to, or null when it isn't a swipe: too short,
+ * mostly vertical (the page scrolling), or past hole 1 / 18. Swipe left = next hole.
+ */
+export const holeAfterSwipe = (hole: number, dx: number, dy: number, minDistance = 60): number | null => {
+  if (Math.abs(dx) < minDistance || Math.abs(dx) < Math.abs(dy) * 1.5) return null;
+  const next = dx < 0 ? hole + 1 : hole - 1;
+  return next >= 1 && next <= 18 ? next : null;
+};

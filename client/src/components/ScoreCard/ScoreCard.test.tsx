@@ -93,3 +93,22 @@ describe('add-player and score inputs', () => {
     expect(markup).toMatch(/autocomplete="off"/i);
   });
 });
+
+import { holeAfterSwipe } from './scorecardUtils';
+
+describe('swiping between holes', () => {
+  it('goes to the next hole on a left swipe and back on a right swipe', () => {
+    expect(holeAfterSwipe(5, -90, 10)).toBe(6);
+    expect(holeAfterSwipe(5, 90, -10)).toBe(4);
+  });
+
+  it('ignores short or mostly vertical movement (scrolling the page)', () => {
+    expect(holeAfterSwipe(5, -30, 0)).toBeNull();
+    expect(holeAfterSwipe(5, -80, 120)).toBeNull();
+  });
+
+  it('stays within holes 1 to 18', () => {
+    expect(holeAfterSwipe(1, 90, 0)).toBeNull();
+    expect(holeAfterSwipe(18, -90, 0)).toBeNull();
+  });
+});

@@ -2,7 +2,7 @@
 // Phone-first view: one hole at a time with big − / + steppers.
 import React, { useEffect, useRef } from 'react';
 import { Button } from '../ui/primitives';
-import { HOLES, holesPlayed, stepScore } from './scorecardUtils';
+import { HOLES, holeAfterSwipe, holesPlayed, stepScore } from './scorecardUtils';
 import { PlayerSubdoc } from './useScorecard';
 
 interface HoleViewProps {
@@ -15,6 +15,25 @@ interface HoleViewProps {
 
 const HoleView: React.FC<HoleViewProps> = ({ players, hole, onHole, onScore, onFinish }) => {
   const dotsRef = useRef<HTMLDivElement>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+
+  // One-handed on the course: swipe the hole card left or right to change hole. Swipes that start
+  // on a button or the hole row are left to them.
+  const onTouchStart = (e: React.TouchEvent) => {
+    const target = e.target as HTMLElement;
+    touchStart.current =
+      e.touches.length === 1 && !target.closest('button, input, .scorecard__dots')
+        ? { x: e.touches[0].clientX, y: e.touches[0].clientY }
+        : null;
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const next = holeAfterSwipe(hole, t.clientX - start.x, t.clientY - start.y);
+    if (next !== null) onHole(next);
+  };
 
   // On phones the hole row scrolls sideways: keep the current hole in view. Only the row scrolls
   // (never the page), and nothing moves when the row already fits.
@@ -26,7 +45,7 @@ const HoleView: React.FC<HoleViewProps> = ({ players, hole, onHole, onScore, onF
   }, [hole]);
 
   return (
-    <div className="scorecard__hole">
+    <div className="scorecard__hole" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="scorecard__hole-head">
         <button
           type="button"
