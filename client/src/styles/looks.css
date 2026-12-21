@@ -961,31 +961,61 @@
   transition: transform 200ms ease, box-shadow 200ms ease;
 }
 
-[data-look='e'] .cf-tile__photo {
+/* Each tile: its own sky colour and a flat drawn horizon (coast, desert, pines, lakes). */
+[data-look='e'] .cf-tile {
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+}
+
+[data-look='e'] .cf-tile__scene {
   position: absolute;
   z-index: -1;
-  inset: 0;
-  background-size: cover;
-  background-repeat: no-repeat;
+  inset: auto 0 0;
+  width: 100%;
+  height: 72%;
   transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform-origin: 50% 100%;
 }
 
-[data-look='e'] .cf-tile__photo::after {
+[data-look='e'] .cf-scene__sun { fill: var(--sun); }
+[data-look='e'] .cf-scene__far { fill: var(--far); }
+[data-look='e'] .cf-scene__mid { fill: var(--mid); }
+[data-look='e'] .cf-scene__near { fill: var(--near); }
+[data-look='e'] .cf-scene__water { fill: var(--water, var(--mid)); }
+[data-look='e'] .cf-scene__flag { fill: #fff; stroke: #fff; stroke-width: 2.5; stroke-linejoin: round; }
+[data-look='e'] .cf-tile--desert .cf-scene__near { fill: none; stroke: var(--near); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+
+[data-look='e'] .cf-tile--coast {
+  --sky-top: #f3c98f; --sky-bottom: #e7926a; --sun: #fff1d6;
+  --far: #2f7f99; --mid: #1f5f78; --near: #e9d3a6;
+}
+
+[data-look='e'] .cf-tile--desert {
+  --sky-top: #f0a46b; --sky-bottom: #c8553d; --sun: #ffe0a8;
+  --far: #8a3424; --mid: #5e2418; --near: #2f5a38;
+}
+
+[data-look='e'] .cf-tile--pines {
+  --sky-top: #c9dcc2; --sky-bottom: #7fa58a; --sun: #f6f1dc;
+  --far: #1d4a33; --mid: #12321f; --near: #12321f;
+}
+
+[data-look='e'] .cf-tile--lakes {
+  --sky-top: #a9cfe8; --sky-bottom: #5d93bf; --sun: #f4f8fb;
+  --far: #2c5a46; --mid: #2c5a46; --water: #1d4f78; --near: #1f4a36;
+}
+
+/* Text sits in the sky, top left; a soft shade keeps it readable on every colour. */
+[data-look='e'] .cf-tile {
+  align-items: flex-start;
+}
+
+[data-look='e'] .cf-tile::before {
   content: '';
   position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, var(--tile-tint) 100%);
+  z-index: -1;
+  inset: 0 0 45%;
+  background: linear-gradient(180deg, rgba(20, 14, 8, 0.45) 0%, rgba(20, 14, 8, 0) 100%);
 }
-
-[data-look='e'] .cf-tile--amber { --tile-tint: rgba(74, 36, 6, 0.92); }
-[data-look='e'] .cf-tile--rose { --tile-tint: rgba(70, 22, 30, 0.92); }
-[data-look='e'] .cf-tile--sage { --tile-tint: rgba(16, 42, 28, 0.92); }
-[data-look='e'] .cf-tile--sky { --tile-tint: rgba(10, 36, 60, 0.92); }
-
-[data-look='e'] .cf-tile--amber .cf-tile__photo { background-image: url('../assets/images/hero/fairway-course-1280.webp'); background-position: 72% 60%; }
-[data-look='e'] .cf-tile--rose .cf-tile__photo { background-image: url('../assets/images/hero/fairway-course-panel-960.webp'); background-position: 50% 20%; }
-[data-look='e'] .cf-tile--sage .cf-tile__photo { background-image: url('../assets/images/hero/fairway-lake-1280.webp'); background-position: 15% 40%; }
-[data-look='e'] .cf-tile--sky .cf-tile__photo { background-image: url('../assets/images/hero/fairway-lake-1280.webp'); background-position: 62% 50%; }
 
 [data-look='e'] .cf-tile__text {
   display: grid;
@@ -1022,8 +1052,8 @@
   box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
 }
 
-[data-look='e'] .cf-tile:hover:not(:disabled) .cf-tile__photo {
-  transform: scale(1.06);
+[data-look='e'] .cf-tile:hover:not(:disabled) .cf-tile__scene {
+  transform: scale(1.05);
 }
 
 [data-look='e'] .cf-tile:focus-visible {
@@ -1060,11 +1090,13 @@
 }
 
 [data-look='e'] .cf-steps__list strong {
-  font-size: 1.05rem;
+  font-size: 1.2rem;
 }
 
 [data-look='e'] .cf-steps__list li > span:last-child {
   color: #5b5245; /* on cream: 7.1:1 */
+  font-size: 1.02rem;
+  line-height: 1.45;
 }
 
 [data-look='e'] .cf-steps__icon {
@@ -1087,7 +1119,7 @@
   }
 
   [data-look='e'] .cf-tile,
-  [data-look='e'] .cf-tile__photo {
+  [data-look='e'] .cf-tile__scene {
     transition: none;
   }
 }
