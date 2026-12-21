@@ -2159,3 +2159,130 @@
   color: #0f2a40; /* 8.0:1 at the top, 6.3:1 at the bottom */
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 30px rgba(31, 59, 82, 0.18);
 }
+
+/* =====================================================================
+   Home pass 3 (Bryen 2026-12-21: "getting a lot better").
+   1. "See a sample round" is a small glossy light-blue card that stands off the photo.
+   2. The footer sits like the cards: same column width, radius and gutters, same gap, a little gloss.
+   3. Home fits in about one screen at 1440x900: shorter hero, tighter headline, tools folded up,
+      a compact "simple path".
+   ===================================================================== */
+
+/* 1 */
+[data-look='e'] .home__hero .home__guest .home__btn.home__btn--guest {
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #e3f0fa 0%, #b7d5ef 48%, #9cc3e6 100%);
+  color: #0f2a40; /* 8.0:1 on the darkest stop */
+  font-weight: 750;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(15, 42, 64, 0.12),
+    0 8px 22px rgba(0, 0, 0, 0.3);
+}
+
+[data-look='e'] .home__hero .home__guest .home__btn.home__btn--guest:hover:not(:disabled) {
+  background: linear-gradient(180deg, #eef6fc 0%, #c4ddf2 48%, #a9cbea 100%);
+}
+
+/* 2 */
+[data-look='e'] .home {
+  padding-bottom: 0;
+}
+
+[data-look='e'] .app-layout .footer {
+  width: min(1380px, calc(100% - 2.5rem));
+  margin: 1.5rem auto 1.5rem;
+  padding: 1.1rem 1.5rem;
+  border-radius: var(--sys-radius);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #9cc3e6 0%, #7fafd9 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), var(--sys-lift);
+}
+
+/* 3: hero */
+[data-look='e'] .home__hero {
+  min-height: clamp(440px, 58vh, 540px);
+  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 4vw, 3.25rem) clamp(1rem, 2vw, 1.5rem);
+}
+
+[data-look='e'] .home__title {
+  font-size: clamp(2.5rem, 4.4vw, 4.2rem);
+}
+
+[data-look='e'] .home__subtitle {
+  margin-top: 0.6rem;
+  font-size: 1rem;
+}
+
+[data-look='e'] .home__buttons {
+  margin-top: 1.1rem;
+}
+
+[data-look='e'] .home__guest {
+  margin-top: 0.75rem;
+}
+
+[data-look='e'] .home__hero > .home__hero-tools {
+  padding-top: 1.25rem;
+}
+
+[data-look='e'] .home__hero-tools .home__tool {
+  padding: 0.7rem 0.9rem;
+}
+
+/* 3: the simple path, compact */
+[data-look='e'] .app-layout .home__workflow {
+  padding: 1.25rem 1.5rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__section-heading {
+  margin-bottom: 0.8rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__section-heading h2 {
+  font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step {
+  min-height: 0;
+  padding: 0.85rem 1rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step > span:first-child {
+  margin-bottom: 0.5rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step h3 {
+  font-size: 1rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step p {
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 760px) {
+  [data-look='e'] .home__hero {
+    min-height: 540px;
+    padding: 1.4rem 1rem 1rem;
+  }
+
+  [data-look='e'] .home__title {
+    font-size: clamp(2.3rem, 10.5vw, 3rem);
+  }
+
+  [data-look='e'] .app-layout .home__workflow {
+    padding: 1.1rem;
+  }
+
+  [data-look='e'] .app-layout .home__workflow .home__steps {
+    gap: 0.5rem;
+  }
+
+  [data-look='e'] .app-layout .footer {
+    width: calc(100% - 1rem); /* the phone content column */
+    margin: 1rem auto;
+  }
+}
