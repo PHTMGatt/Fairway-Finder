@@ -2894,3 +2894,27 @@
     transform: translate(8px, 8px);
   }
 }
+
+/* Weather: the Check Weather button is a normal button beside the city field (it stretched to the
+   height of the field plus its suggestion list). Status notices take the full row. */
+[data-look='e'] .weather-page__search {
+  align-items: start;
+}
+
+[data-look='e'] .weather-page__search > .ff-btn {
+  align-self: start;
+  min-height: var(--ff-tap);
+  height: auto;
+}
+
+[data-look='e'] .weather-page__search > .ff-notice {
+  grid-column: 1 / -1;
+}
+
+/* 404: sized to its content, centred. */
+[data-look='e'] .error-page {
+  width: min(520px, calc(100% - 2rem));
+  min-height: 0;
+  margin: clamp(2rem, 10vh, 5rem) auto;
+  padding: 2.5rem 1.75rem;
+}
