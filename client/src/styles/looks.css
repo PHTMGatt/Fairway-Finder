@@ -1037,6 +1037,10 @@
 }
 
 [data-look='e'] .cf-tile__go {
+  justify-self: start;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--ff-radius-pill);
+  background: rgba(20, 14, 8, 0.55);
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
