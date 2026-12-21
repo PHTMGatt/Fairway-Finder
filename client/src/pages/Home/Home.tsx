@@ -9,7 +9,6 @@ import TripList from '../../components/TripList/TripList';
 import GuestDemoButton from '../../components/GuestDemoButton';
 import Auth from '../../utils/auth';
 import { getHomePrimaryActions, getHomeTools } from './homeModel';
-import { currentLook } from '../../utils/look';
 import './Home.css';
 
 const toolIcons: Record<string, ReactNode> = {
@@ -23,9 +22,6 @@ const Home: React.FC = () => {
   const isLoggedIn = Auth.loggedIn();
   const primaryActions = getHomePrimaryActions(isLoggedIn);
   const tools = getHomeTools();
-  const look = currentLook();
-  // Look E: the quick tools sit on the bottom edge of the hero photo instead of a section of their own.
-  const toolsInHero = look === 'e';
   const toolGrid = (
     <nav className="home__tool-grid" aria-label="Fairway Finder tools">
       {tools.map((tool) => (
@@ -48,13 +44,7 @@ const Home: React.FC = () => {
       <section className="home__hero" aria-labelledby="home-title">
         <p className="home__eyebrow">Golf, made simple.</p>
         <h1 id="home-title" className="home__title">
-          {look ? (
-            <>
-              Find your next <span className="home__title-accent">golf round.</span>
-            </>
-          ) : (
-            <>Pick a course. Keep score. That&apos;s it.</>
-          )}
+          Find your next <span className="home__title-accent">golf round.</span>
         </h1>
         <p className="home__subtitle">
           Tap a course near you and your scorecard is ready, with weather, directions and handicaps
@@ -80,7 +70,8 @@ const Home: React.FC = () => {
           </div>
         )}
 
-        {toolsInHero && <div className="home__hero-tools">{toolGrid}</div>}
+        {/* The quick tools sit on the bottom edge of the hero photo. */}
+        <div className="home__hero-tools">{toolGrid}</div>
       </section>
 
       <section className="home__workflow" aria-labelledby="workflow-title">
@@ -134,17 +125,6 @@ const Home: React.FC = () => {
               </button>
             </div>
           )}
-        </section>
-      )}
-
-      {!toolsInHero && (
-        <section className="home__tools" aria-labelledby="tools-title">
-          <div className="home__section-heading">
-            <p className="home__eyebrow">Quick tools</p>
-            <h2 id="tools-title">Need one thing right now?</h2>
-            <p>Find a course, get directions or check the forecast.</p>
-          </div>
-          {toolGrid}
         </section>
       )}
     </div>
