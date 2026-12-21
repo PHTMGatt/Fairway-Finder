@@ -2207,23 +2207,6 @@
   padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 4vw, 3.25rem) clamp(1rem, 2vw, 1.5rem);
 }
 
-[data-look='e'] .home__title {
-  font-size: clamp(2.5rem, 4.4vw, 4.2rem);
-}
-
-[data-look='e'] .home__subtitle {
-  margin-top: 0.6rem;
-  font-size: 1rem;
-}
-
-[data-look='e'] .home__buttons {
-  margin-top: 1.1rem;
-}
-
-[data-look='e'] .home__guest {
-  margin-top: 0.75rem;
-}
-
 [data-look='e'] .home__hero > .home__hero-tools {
   padding-top: 1.25rem;
 }
@@ -2267,10 +2250,6 @@
   [data-look='e'] .home__hero {
     min-height: 540px;
     padding: 1.4rem 1rem 1rem;
-  }
-
-  [data-look='e'] .home__title {
-    font-size: clamp(2.3rem, 10.5vw, 3rem);
   }
 
   [data-look='e'] .app-layout .home__workflow {
@@ -2350,14 +2329,6 @@
     flex: 1 1 auto;
     min-height: 0;
     padding: clamp(1.25rem, 2.4vw, 2.25rem) clamp(1.5rem, 3.5vw, 3rem) clamp(0.9rem, 1.6vw, 1.25rem);
-  }
-
-  [data-look='e'] .home__title {
-    font-size: clamp(2.2rem, 3.6vw, 3.6rem);
-  }
-
-  [data-look='e'] .home__subtitle {
-    font-size: 0.95rem;
   }
 
   [data-look='e'] .home__hero > .home__hero-tools {
@@ -2440,28 +2411,6 @@
     padding: 1rem 2.25rem 0.85rem;
   }
 
-  [data-look='e'] .home__eyebrow {
-    margin-bottom: 0.35rem;
-  }
-
-  [data-look='e'] .home__title {
-    font-size: clamp(2rem, 3.2vw, 3rem);
-  }
-
-  [data-look='e'] .home__subtitle {
-    margin-top: 0.4rem;
-    font-size: 0.9rem;
-    line-height: 1.4;
-  }
-
-  [data-look='e'] .home__buttons {
-    margin-top: 0.8rem;
-  }
-
-  [data-look='e'] .home__guest {
-    margin-top: 0.5rem;
-  }
-
   [data-look='e'] .home__hero > .home__hero-tools {
     padding-top: 0.75rem;
   }
@@ -2472,5 +2421,124 @@
 
   [data-look='e'] .app-layout .home__workflow .home__step p {
     font-size: 0.82rem;
+  }
+}
+
+/* =====================================================================
+   Home pass 5 (Bryen 2026-12-21): the hero text is back to pass-2 size and spacing (the rules that
+   shrank it are removed above); the fit comes from the photo area, the tool-tile gap, a smaller
+   "simple path" and a slim footer. The footer is reworked to be part of the frame: the same dark
+   striped green material as the nav, joined to it as one L, with a thin divider, the wordmark on
+   the left and the copyright on the right.
+   ===================================================================== */
+[data-look='e'] {
+  /* Frame material shared by the nav and footer. Fixed to the viewport, so the stripes line up
+     across both pieces and the glow sits in the corner where they meet. */
+  --lk-frame:
+    radial-gradient(ellipse 520px 360px at 6% 100%, rgba(53, 215, 125, 0.2), transparent 70%),
+    radial-gradient(ellipse 380px 300px at 4% 0%, rgba(22, 150, 83, 0.22), transparent 70%),
+    repeating-linear-gradient(115deg, rgba(164, 210, 179, 0.04) 0 2px, transparent 2px 46px),
+    linear-gradient(180deg, #0c1d15 0%, #07110d 100%);
+}
+
+@media (min-width: 900px) {
+  [data-look='e'] .app-layout > .nav-side {
+    background: var(--lk-frame);
+    background-attachment: fixed;
+  }
+
+  /* Home: the nav runs down into the footer as one L-shaped frame. */
+  [data-look='e'] .app-layout:has(.home) > .nav-side {
+    margin-bottom: 0;
+    border-radius: var(--sys-radius) var(--sys-radius) 0 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  [data-look='e'] .app-layout:has(.home) > .app-content {
+    padding-bottom: 0.75rem;
+  }
+
+  [data-look='e'] .app-layout > .footer {
+    position: relative;
+    margin: 0 0.75rem 0.75rem;
+  }
+
+  [data-look='e'] .app-layout:has(.home) > .footer {
+    border-top-left-radius: 0;
+  }
+
+  /* Thin divider along the footer's top edge, starting where the nav meets it. */
+  [data-look='e'] .app-layout:has(.home) > .footer::before {
+    position: absolute;
+    top: 0;
+    right: 1.5rem;
+    left: calc(var(--ff-side-w) - 0.75rem);
+    height: 1px;
+    background: linear-gradient(90deg, rgba(164, 210, 179, 0.3), rgba(164, 210, 179, 0.08));
+    content: '';
+  }
+}
+
+[data-look='e'] .app-layout .footer {
+  background: var(--lk-frame);
+  background-attachment: fixed;
+  color: #e7efe9; /* on the frame 15:1 */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 40px rgba(60, 40, 15, 0.18);
+}
+
+[data-look='e'] .app-layout .footer .footer__brand {
+  color: #ffffff;
+}
+
+[data-look='e'] .app-layout .footer .footer__copy {
+  color: #b9cbbf; /* on the frame 9.5:1 */
+}
+
+/* Fit: the photo area under the text and the gap above the tiles give way first. */
+@media (min-width: 900px) {
+  [data-look='e'] .home__hero {
+    padding: clamp(1.5rem, 2.6vw, 2.25rem) clamp(1.75rem, 4vw, 3.5rem) clamp(0.9rem, 1.6vw, 1.25rem);
+  }
+
+  [data-look='e'] .home__hero > .home__hero-tools {
+    padding-top: 0.75rem;
+  }
+}
+
+/* Short laptop screens: "The simple path" becomes one slim row (heading, then the three steps by
+   number and title); the step descriptions stay for screen readers. The hero text never shrinks. */
+@media (min-width: 900px) and (max-height: 820px) {
+  [data-look='e'] .app-layout .home__workflow {
+    display: grid;
+    grid-template-columns: minmax(12rem, auto) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0.7rem 1.1rem;
+  }
+
+  [data-look='e'] .app-layout .home__workflow .home__section-heading {
+    margin: 0;
+  }
+
+  [data-look='e'] .app-layout .home__workflow .home__step {
+    align-items: center;
+    padding: 0.45rem 0.7rem;
+  }
+
+  [data-look='e'] .app-layout .home__workflow .home__step > span:first-child {
+    grid-row: auto;
+  }
+
+  [data-look='e'] .app-layout .home__workflow .home__step h3 {
+    margin: 0;
+  }
+
+  [data-look='e'] .app-layout .home__workflow .home__step p {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }
