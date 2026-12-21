@@ -150,11 +150,12 @@
     top: 0;
     z-index: 100;
     display: flex;
-    min-height: 60px;
+    min-height: calc(60px + env(safe-area-inset-top, 0px));
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0 max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
+    /* viewport-fit=cover: clear the notch at the top as well as the sides. */
+    padding: env(safe-area-inset-top, 0px) max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
     border-bottom: 1px solid var(--ff-line);
     background: rgba(7, 17, 13, 0.94);
     backdrop-filter: blur(16px);

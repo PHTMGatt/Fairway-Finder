@@ -2617,3 +2617,20 @@
 [data-look='e'] .weather-page__card .forecast-strip__title {
   color: #f4f1ea;
 }
+
+/* Phone is the product (Bryen 2026-12-21): thumb-size targets on the course. */
+@media (max-width: 599px) {
+  [data-look='e'] .scorecard__dot,
+  [data-look='e'] .scorecard__dot.is-done,
+  [data-look='e'] .scorecard__dot.is-current {
+    width: 44px;
+    height: 44px;
+    font-size: 1rem;
+  }
+
+  [data-look='e'] .location-autocomplete__option {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+}
