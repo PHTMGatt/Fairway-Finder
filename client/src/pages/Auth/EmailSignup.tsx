@@ -5,6 +5,8 @@ import { useMutation } from '@apollo/client';
 import { useNavigate } from 'react-router-dom';
 import Auth from '../../utils/auth';
 import { REQUEST_SIGNUP_CODE, VERIFY_EMAIL } from '../../utils/mutations';
+import Notice from '../../components/ui/Notice';
+import { Button, Field } from '../../components/ui/primitives';
 import { useAuth } from './AuthContext';
 import { cleanCode, errorText } from './authCodeUtils';
 
@@ -65,39 +67,40 @@ const EmailSignup: React.FC = () => {
     return (
       <>
         {notice && (
-          <div className="auth-info" role="status">
+          <Notice>
             {notice}
-          </div>
+          </Notice>
         )}
         <form className="auth-form" onSubmit={submitCode}>
-          <input
-            className="auth-input auth-input--code"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            placeholder="6-digit code"
-            aria-label="6-digit code"
-            value={code}
-            onChange={(e) => setCode(cleanCode(e.target.value))}
-            autoFocus
-          />
-          <button type="submit" className="auth-btn" disabled={verifying || code.length !== 6}>
+          <Field label="6-digit code" hideLabel>
+            <input
+              className="auth-input--code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              placeholder="6-digit code"
+              value={code}
+              onChange={(e) => setCode(cleanCode(e.target.value))}
+              autoFocus
+            />
+          </Field>
+          <Button type="submit" block disabled={verifying || code.length !== 6}>
             {verifying ? 'Checking…' : 'Finish sign-up'}
-          </button>
+          </Button>
         </form>
         {error && (
-          <div className="auth-error" role="alert">
+          <Notice tone="danger">
             {error}
-          </div>
+          </Notice>
         )}
         <p className="auth-note">
           No email?{' '}
-          <button type="button" className="auth-link" onClick={() => void sendCode()} disabled={sending}>
+          <Button variant="text" onClick={() => void sendCode()} disabled={sending}>
             Send a new code
-          </button>{' '}
+          </Button>{' '}
           ·{' '}
-          <button type="button" className="auth-link" onClick={() => setStep('details')}>
+          <Button variant="text" onClick={() => setStep('details')}>
             Change email
-          </button>
+          </Button>
         </p>
       </>
     );
@@ -106,44 +109,44 @@ const EmailSignup: React.FC = () => {
   return (
     <>
       <form className="auth-form" onSubmit={sendCode}>
-        <input
-          name="name"
-          className="auth-input"
-          placeholder="Your name"
-          aria-label="Your name"
-          autoComplete="username"
-          value={form.name}
-          maxLength={40}
-          onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-        />
-        <input
-          name="email"
-          type="email"
-          className="auth-input"
-          placeholder="Email"
-          aria-label="Email"
-          autoComplete="email"
-          value={form.email}
-          onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-        />
-        <input
-          name="password"
-          type="password"
-          className="auth-input"
-          placeholder={`Password (${PASSWORD_MIN_LENGTH}+ characters)`}
-          aria-label="Password"
-          autoComplete="new-password"
-          value={form.password}
-          onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-        />
-        <button type="submit" className="auth-btn" disabled={sending}>
+        <Field label="Your name" hideLabel>
+          <input
+            name="name"
+            placeholder="Your name"
+            autoComplete="username"
+            value={form.name}
+            maxLength={40}
+            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+          />
+        </Field>
+        <Field label="Email" hideLabel>
+          <input
+            name="email"
+            type="email"
+            placeholder="Email"
+            autoComplete="email"
+            value={form.email}
+            onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+          />
+        </Field>
+        <Field label="Password" hideLabel>
+          <input
+            name="password"
+            type="password"
+            placeholder={`Password (${PASSWORD_MIN_LENGTH}+ characters)`}
+            autoComplete="new-password"
+            value={form.password}
+            onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+          />
+        </Field>
+        <Button type="submit" block disabled={sending}>
           {sending ? 'Sending code…' : 'Email me a code'}
-        </button>
+        </Button>
       </form>
       {error && (
-        <div className="auth-error" role="alert">
+        <Notice tone="danger">
           {error}
-        </div>
+        </Notice>
       )}
     </>
   );

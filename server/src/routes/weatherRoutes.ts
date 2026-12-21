@@ -3,6 +3,7 @@
 import { Router, Request, Response } from 'express';
 import { fetchWithTimeout as fetch } from '../services/http.js';
 import {
+  currentReadings,
   normalizedForecastDate,
   tripForecastForDate,
 } from '../utils/weatherForecast.js';
@@ -116,11 +117,13 @@ router.get(
         throw new Error('Weather provider returned no current conditions');
       }
 
+      const readings = currentReadings(current);
+      // NaN matches no code, so a missing one reads as "variable conditions", not clear sky.
       const condition = weatherCondition(
-        Number(current.weather_code),
+        readings.weatherCode ?? NaN,
         Number(current.is_day) === 1
       );
-      const precipitation = Number(current.precipitation ?? 0);
+      const { precipitation } = readings;
       const tripForecast = requestedDate
         ? tripForecastForDate(requestedDate, payload.daily)
         : null;
@@ -128,12 +131,12 @@ router.get(
       return res.json({
         name: location.name,
         main: {
-          temp: Number(current.temperature_2m),
-          humidity: Number(current.relative_humidity_2m),
+          temp: readings.temp,
+          humidity: readings.humidity,
         },
         weather: [condition],
         wind: {
-          speed: Number(current.wind_speed_10m),
+          speed: readings.windSpeed,
         },
         ...(condition.main === 'Snow'
           ? { snow: { '1h': precipitation } }

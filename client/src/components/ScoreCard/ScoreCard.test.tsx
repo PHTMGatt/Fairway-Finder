@@ -56,3 +56,23 @@ describe('hole-by-hole helpers', () => {
     expect(roundDifferential(full(5), null, 128)).toBeNull();
   });
 });
+
+import { handicapLabel } from './scorecardUtils';
+
+describe('handicap label under each total', () => {
+  const full = (n: number) => Object.fromEntries(Array.from({ length: 18 }, (_, i) => [`H${i + 1}`, n]));
+
+  it('a finished round with rating + slope shows its own differential', () => {
+    expect(handicapLabel({ score: full(5), handicap: 12 }, 72.1, 128)).toBe('Handicap 15.8');
+  });
+
+  it('otherwise shows the handicap saved on the Handicap page (issue #64)', () => {
+    expect(handicapLabel({ score: { H1: 4 }, handicap: 12 }, null, null)).toBe('Handicap 12.0');
+    expect(handicapLabel({ score: { H1: 4 }, handicap: 0 }, 72.1, 128)).toBe('Handicap 0.0');
+  });
+
+  it('with nothing saved, says what is missing', () => {
+    expect(handicapLabel({ score: { H1: 4 }, handicap: null }, null, null)).toBe('Handicap needs course rating');
+    expect(handicapLabel({ score: { H1: 4 } }, 72.1, 128)).toBe('Handicap after 18 (1/18)');
+  });
+});

@@ -1,12 +1,14 @@
 import React, { useState, ChangeEvent, FormEvent } from 'react';
-import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@apollo/client';
 import Auth from '../../utils/auth';
 import { ADD_PROFILE } from '../../utils/mutations';
 import { QUERY_AUTH_OPTIONS } from '../../utils/queries';
+import Notice from '../../components/ui/Notice';
+import { Button, Field, PageHeader, Panel } from '../../components/ui/primitives';
 import EmailSignup from './EmailSignup';
 import { useAuth } from './AuthContext';
-import './Signup.css';
+import './Auth.css';
 
 // Note; Mirrors the server rule for new passwords
 const PASSWORD_MIN_LENGTH = 8;
@@ -79,31 +81,29 @@ const Signup: React.FC = () => {
   }
 
   return (
-    <main className="auth-page">
-      <div className="auth-card">
-        <h1 className="auth-header">Create account</h1>
-        <div className="auth-body">
-          {emailCodes && !useInvite ? (
-            <>
-              <p className="auth-note">Keep your rounds forever. We&apos;ll email you a code to confirm it&apos;s you.</p>
-              <EmailSignup />
-              <p className="auth-note">
-                <button type="button" className="auth-link" onClick={() => setUseInvite(true)}>
-                  Have an invite code?
-                </button>
-              </p>
-            </>
-          ) : (
+    <div className="auth-page">
+      <PageHeader title="Create account" />
+      <Panel as="div" className="auth-card">
+        {emailCodes && !useInvite ? (
           <>
-          <p className="auth-note">
-            {emailCodes ? 'Sign up with the code from your invite.' : 'Fairway Finder accounts are invite-only. Enter the code from your invite.'}
-          </p>
-          <form className="auth-form" onSubmit={handleSubmit}>
+            <p className="auth-note">Keep your rounds forever. We&apos;ll email you a code to confirm it&apos;s you.</p>
+            <EmailSignup />
+            <p className="auth-note">
+              <Button variant="text" onClick={() => setUseInvite(true)}>
+                Have an invite code?
+              </Button>
+            </p>
+          </>
+        ) : (
+        <>
+        <p className="auth-note">
+          {emailCodes ? 'Sign up with the code from your invite.' : 'Fairway Finder accounts are invite-only. Enter the code from your invite.'}
+        </p>
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <Field label="Invite code" hideLabel>
             <input
               name="inviteCode"
-              className="auth-input"
               placeholder="Invite code"
-              aria-label="Invite code"
               autoComplete="off"
               autoCapitalize="none"
               autoCorrect="off"
@@ -111,55 +111,51 @@ const Signup: React.FC = () => {
               value={formValues.inviteCode}
               onChange={handleChange}
             />
+          </Field>
+          <Field label="Username" hideLabel>
             <input
               name="name"
-              className="auth-input"
               placeholder="Username"
-              aria-label="Username"
               autoComplete="username"
               autoCapitalize="none"
               value={formValues.name}
               onChange={handleChange}
             />
+          </Field>
+          <Field label="Email" hideLabel>
             <input
               name="email"
               type="email"
-              className="auth-input"
               placeholder="Email"
-              aria-label="Email"
               autoComplete="email"
               value={formValues.email}
               onChange={handleChange}
             />
+          </Field>
+          <Field label="Password" hideLabel>
             <input
               name="password"
               type="password"
-              className="auth-input"
               placeholder={`Password (${PASSWORD_MIN_LENGTH}+ characters)`}
-              aria-label="Password"
               autoComplete="new-password"
               value={formValues.password}
               onChange={handleChange}
             />
-            <button
-              type="submit"
-              className="auth-btn"
-              disabled={loading}
-            >
-              {loading ? 'Creating…' : 'Create account'}
-            </button>
-          </form>
-          {errorMessage && (
-            <div className="auth-error" role="alert">{errorMessage}</div>
-          )}
-          </>
-          )}
-          <p className="auth-note">
-            Already have an account? <Link to="/login">Log in</Link>
-          </p>
-        </div>
-      </div>
-    </main>
+          </Field>
+          <Button type="submit" block disabled={loading}>
+            {loading ? 'Creating…' : 'Create account'}
+          </Button>
+        </form>
+        {errorMessage && (
+          <Notice tone="danger">{errorMessage}</Notice>
+        )}
+        </>
+        )}
+        <p className="auth-note">
+          Already have an account? <Button to="/login" variant="text">Log in</Button>
+        </p>
+      </Panel>
+    </div>
   );
 };
 

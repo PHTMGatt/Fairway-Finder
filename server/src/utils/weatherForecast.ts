@@ -18,11 +18,21 @@ interface DailyForecastPayload {
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-const numericAt = (value: unknown, index: number): number | null => {
-  if (!Array.isArray(value)) return null;
-  const number = Number(value[index]);
-  return Number.isFinite(number) ? number : null;
-};
+// Number() would turn null and '' into 0, which reads as a real measurement.
+const providerNumber = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) ? value : null;
+
+const numericAt = (value: unknown, index: number): number | null =>
+  Array.isArray(value) ? providerNumber(value[index]) : null;
+
+/** The provider's current conditions; a missing reading stays null. */
+export const currentReadings = (current: Record<string, unknown>) => ({
+  temp: providerNumber(current.temperature_2m),
+  humidity: providerNumber(current.relative_humidity_2m),
+  windSpeed: providerNumber(current.wind_speed_10m),
+  precipitation: providerNumber(current.precipitation),
+  weatherCode: providerNumber(current.weather_code),
+});
 
 export const normalizedForecastDate = (value?: string | null): string | null => {
   const date = value?.trim() || '';
