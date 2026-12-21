@@ -20,7 +20,7 @@ interface ScoreCardProps {
 }
 
 const ScoreCard: React.FC<ScoreCardProps> = ({ tripId, courseRating, slope }) => {
-  const { trip, loading, error, players, addingPlayer, saveError, add, remove, setScore } =
+  const { trip, loading, error, players, addingPlayer, saveError, unsyncedScores, add, remove, setScore } =
     useScorecard(tripId, courseRating, slope);
 
   const [newPlayerName, setNewPlayerName] = useState('');
@@ -55,6 +55,13 @@ const ScoreCard: React.FC<ScoreCardProps> = ({ tripId, courseRating, slope }) =>
       {saveError && (
         <Notice tone="danger" className="scorecard__alert">
           {saveError}
+        </Notice>
+      )}
+
+      {unsyncedScores > 0 && (
+        <Notice className="scorecard__offline" live="polite">
+          {unsyncedScores === 1 ? '1 score is' : `${unsyncedScores} scores are`} saved on this phone and will sync when
+          you have signal.
         </Notice>
       )}
 
