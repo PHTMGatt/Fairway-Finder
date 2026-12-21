@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
-import { Button, Chip, Field, ListRow, PageHeader, Panel, Sheet } from './primitives';
+import { Button, Chip, Field, ListRow, PageHeader, Panel, Sheet, Skeleton } from './primitives';
 
 const inRouter = (node: React.ReactNode) => renderToStaticMarkup(<MemoryRouter>{node}</MemoryRouter>);
 
@@ -111,5 +111,15 @@ describe('Sheet', () => {
     expect(html).toContain(`aria-labelledby="${id}"`);
     expect(html).toContain('aria-label="Close"');
     expect(html).toContain('ff-sheet__foot');
+  });
+});
+
+describe('Skeleton', () => {
+  it('announces what is loading and hides the grey blocks from screen readers', () => {
+    const html = renderToStaticMarkup(<Skeleton label="Loading scorecard" shape={['row', 'card']} />);
+    expect(html).toContain('role="status"');
+    expect(html).toContain('Loading scorecard');
+    expect(html.match(/ff-skeleton__block--/g)).toHaveLength(2);
+    expect(html).toContain('aria-hidden="true"');
   });
 });

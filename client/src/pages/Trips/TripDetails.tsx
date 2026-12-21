@@ -7,7 +7,7 @@ import { FaTrashAlt } from 'react-icons/fa';
 import { QUERY_MY_TRIPS, QUERY_TRIP } from '../../utils/queries';
 import { DELETE_TRIP } from '../../utils/mutations';
 import Notice from '../../components/ui/Notice';
-import { Button, PageHeader, Panel } from '../../components/ui/primitives';
+import { Button, PageHeader, Panel, Skeleton } from '../../components/ui/primitives';
 import { TripDeleteError } from '../../components/TripList/TripList';
 import { deleteTripFromDetails } from './deleteTripFromDetails';
 import ScoreCard from '../../components/ScoreCard/ScoreCard';
@@ -63,7 +63,7 @@ const TripDetails: React.FC = () => {
   };
 
   if (!tripId) return <Status tone="danger">No trip ID provided.</Status>;
-  if (loading) return <Status>Loading trip details…</Status>;
+  if (loading) return <Skeleton label="Loading your round" shape={['title', 'line', 'card', 'row', 'row']} />;
   if (error || !trip) {
     return <Status tone="danger">Error loading trip: {error?.message || 'Trip not found'}</Status>;
   }

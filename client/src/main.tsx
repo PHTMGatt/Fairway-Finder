@@ -16,6 +16,7 @@ import Signup from './pages/Auth/Signup';
 import Login from './pages/Auth/Login';
 import ErrorPage from './pages/Error/Error';
 import ForgotPassword from './pages/Auth/ForgotPassword';
+import { Skeleton } from './components/ui/primitives';
 
 const Dashboard = lazy(() => import('./pages/DashBoard/DashBoard'));
 const CourseFinder = lazy(() => import('./pages/Courses/CourseFinder'));
@@ -27,7 +28,7 @@ const Weather = lazy(() => import('./pages/Weather/Weather'));
 const Handicap = lazy(() => import('./pages/Handicap/HandicapTracker'));
 
 const deferred = (element: React.ReactNode) => (
-  <Suspense fallback={<p className="app-route-loading">Loading…</p>}>
+  <Suspense fallback={<Skeleton label="Loading page" />}>
     {element}
   </Suspense>
 );

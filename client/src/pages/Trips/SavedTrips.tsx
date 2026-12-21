@@ -5,7 +5,7 @@ import { Navigate } from 'react-router-dom';
 import { useQuery } from '@apollo/client';
 import { FaFlagCheckered, FaSearch } from 'react-icons/fa';
 import Notice from '../../components/ui/Notice';
-import { Button, PageHeader } from '../../components/ui/primitives';
+import { Button, PageHeader, Skeleton } from '../../components/ui/primitives';
 import TripList from '../../components/TripList/TripList';
 import Auth from '../../utils/auth';
 import { QUERY_TRIPS } from '../../utils/queries';
@@ -38,10 +38,7 @@ const SavedTrips: React.FC = () => {
       </div>
 
       {loading ? (
-        <Notice className="saved-trips__status">
-          <strong>Loading your trip board…</strong>
-          <span>Pulling together saved golf plans and course details.</span>
-        </Notice>
+        <Skeleton label="Loading your rounds" shape={['row', 'row', 'row']} className="saved-trips__status" />
       ) : error ? (
         <Notice tone="danger" className="saved-trips__status">
           <strong>Could not load your trips.</strong>

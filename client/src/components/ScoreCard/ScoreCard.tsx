@@ -3,7 +3,7 @@
 // automatically once a player has all 18 holes and the course rating/slope are known.
 import React, { FormEvent, useEffect, useState } from 'react';
 import Notice from '../ui/Notice';
-import { Button, Field } from '../ui/primitives';
+import { Button, Field, Skeleton } from '../ui/primitives';
 import CardView from './CardView';
 import HoleView from './HoleView';
 import { handicapLabel, nextOpenHole, nextPlayerPlaceholder } from './scorecardUtils';
@@ -38,7 +38,7 @@ const ScoreCard: React.FC<ScoreCardProps> = ({ tripId, courseRating, slope }) =>
     if (name && (await add(name))) setNewPlayerName('');
   };
 
-  if (loading && !trip) return <Notice>Loading scorecard…</Notice>;
+  if (loading && !trip) return <Skeleton label="Loading scorecard" shape={['row', 'card', 'row', 'row']} />;
   if (error || !trip) return <Notice tone="danger">Error loading scorecard.</Notice>;
 
   return (
