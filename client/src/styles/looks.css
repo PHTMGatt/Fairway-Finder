@@ -664,36 +664,38 @@
   grid-row: 1 / span 2;
 }
 
-/* ---------- Log in / sign up: two panels side by side. Left: the photo, composed for its own
-   panel (sun and tree in frame). Right: title and form. Both rows stretch to the form, so no dead space. */
+/* ---------- Log in / sign up / reset: ONE composition (Bryen: no "two pieces thrown together").
+   The sunset photo fills a rounded stage; the cream form card floats over its dark left side, like
+   Play's floating search bar. The sun and tree stay visible on the right. ---------- */
 [data-look='e'] .auth-page {
-  width: min(1100px, calc(100% - 2.5rem));
-  margin: var(--ff-space-6) auto var(--ff-space-8);
-  padding: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  column-gap: clamp(1rem, 2vw, 1.5rem);
+  position: relative;
+  isolation: isolate;
+  width: min(1180px, calc(100% - 2.5rem));
+  min-height: clamp(620px, 82vh, 780px);
+  margin: var(--ff-space-4) auto var(--ff-space-8);
+  padding: clamp(2rem, 6vh, 4rem) clamp(1.25rem, 5vw, 4.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 [data-look='e'] .auth-page::before {
   content: '';
-  grid-column: 1;
-  grid-row: 1 / span 2;
-  min-height: 420px;
-  border: 1px solid rgba(236, 224, 200, 0.14);
-  border-radius: var(--ff-radius-lg);
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 22px;
   background:
-    linear-gradient(0deg, rgba(10, 8, 4, 0.6) 0%, rgba(10, 8, 4, 0) 42%),
-    url('../assets/images/hero/fairway-course-panel-960.webp') 70% 62% / cover no-repeat;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+    linear-gradient(90deg, rgba(10, 8, 4, 0.55) 0%, rgba(10, 8, 4, 0.2) 45%, rgba(10, 8, 4, 0) 70%),
+    url('../assets/images/hero/fairway-course-1920.webp') 70% 40% / cover no-repeat;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
 }
 
-/* Right column: a cream card (same language as Play's search bar), so the form is the bright,
-   finished object on the page. Tokens are re-pointed inside it so every field, note and link follows. */
+/* The card: header and form read as one cream object. */
 [data-look='e'] .auth-page > .ff-page-header,
 [data-look='e'] .auth-page > .auth-card {
-  grid-column: 2;
+  width: min(460px, 100%);
   --ff-text: #201b13;
   --ff-muted: #5b5245; /* on cream: 7.1:1 */
   --ff-muted-2: #857a68;
@@ -712,28 +714,30 @@
   color: var(--ff-text);
   border: 0;
   background: #f7f0e3;
+  animation: cf-rise 600ms 150ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 [data-look='e'] .auth-page > .ff-page-header {
-  grid-row: 1;
   margin: 0;
-  padding: clamp(1.75rem, 3.5vw, 2.5rem) clamp(1.5rem, 3vw, 2.5rem) var(--ff-space-3);
+  padding: 2rem 2rem 0.75rem;
   border-radius: 20px 20px 0 0;
+  box-shadow: none;
 }
 
 [data-look='e'] .auth-page > .ff-page-header .ff-page-header__title {
   color: #201b13;
-  font-size: clamp(2rem, 3.2vw, 2.6rem);
+  font-size: clamp(2rem, 3.2vw, 2.5rem);
+  text-shadow: none;
 }
 
 [data-look='e'] .app-layout .auth-page > .auth-card.ff-panel {
-  grid-row: 2;
-  align-content: start;
-  padding: var(--ff-space-3) clamp(1.5rem, 3vw, 2.5rem) clamp(1.75rem, 3.5vw, 2.5rem);
+  padding: 0.75rem 2rem 2rem;
   border: 0;
   border-radius: 0 0 20px 20px;
   background: #f7f0e3;
-  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 26px 50px rgba(0, 0, 0, 0.45);
+  /* Keep the shadow off the title above (it read as a grey band). */
+  clip-path: inset(0 -80px -80px -80px);
 }
 
 [data-look='e'] .auth-page .ff-btn--primary {
@@ -752,25 +756,11 @@
   background: #efe5d2;
 }
 
-/* Photo panel: height follows the form, with a short caption on its dark lower edge. */
-[data-look='e'] .auth-page::before {
-  min-height: 0;
-  border: 0;
-  border-radius: 20px;
-}
-
-[data-look='e'] .auth-page::after {
-  content: 'Your round, scorecard and handicap in one place.';
-  grid-column: 1;
-  grid-row: 2;
-  align-self: end;
-  margin: 0 clamp(1.25rem, 3vw, 2rem) clamp(1.25rem, 3vw, 2rem);
-  max-width: 22rem;
-  color: #fff;
-  font-size: clamp(1.2rem, 2vw, 1.5rem);
-  font-weight: 800;
-  line-height: 1.25;
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
+@media (prefers-reduced-motion: reduce) {
+  [data-look='e'] .auth-page > .ff-page-header,
+  [data-look='e'] .auth-page > .auth-card {
+    animation: none;
+  }
 }
 
 /* ---------- Every page except Home: less green, more warmth and depth ---------- */
@@ -1649,33 +1639,25 @@
   }
 
   [data-look='e'] .auth-page {
-    width: calc(100% - 1.5rem);
-    margin-top: var(--ff-space-3);
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 200px auto auto;
+    width: calc(100% - 1rem);
+    min-height: 0;
+    margin-top: var(--ff-space-2);
+    padding: 11rem 0.75rem 0.75rem;
+    justify-content: flex-start;
   }
 
   [data-look='e'] .auth-page::before {
-    grid-column: 1;
-    grid-row: 1;
-    min-height: 0;
-    margin-bottom: var(--ff-space-3);
-    background-position: 70% 60%;
-  }
-
-  [data-look='e'] .auth-page::after {
-    display: none;
+    border-radius: 18px;
+    background:
+      linear-gradient(180deg, rgba(10, 8, 4, 0) 30%, rgba(10, 8, 4, 0.55) 100%),
+      url('../assets/images/hero/fairway-course-phone-800.webp') center 30% / cover no-repeat;
   }
 
   [data-look='e'] .auth-page > .ff-page-header {
-    grid-column: 1;
-    grid-row: 2;
-    padding: var(--ff-space-6) var(--ff-space-4) var(--ff-space-3);
+    padding: 1.5rem 1.25rem 0.5rem;
   }
 
   [data-look='e'] .app-layout .auth-page > .auth-card.ff-panel {
-    grid-column: 1;
-    grid-row: 3;
-    padding: var(--ff-space-2) var(--ff-space-4) var(--ff-space-6);
+    padding: 0.5rem 1.25rem 1.5rem;
   }
 }
