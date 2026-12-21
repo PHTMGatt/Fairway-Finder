@@ -4,11 +4,11 @@ import { getHomePrimaryActions, getHomeTools } from './homeModel';
 describe('Home information hierarchy', () => {
   it('makes "Start a Round" (pick a course) the first action for everyone', () => {
     expect(getHomePrimaryActions(true)).toEqual([
-      { label: 'Start a Round', path: '/courses' },
+      { label: 'Start a Round', path: '/courses?near=1' },
       { label: 'My Rounds', path: '/saved-trips' },
     ]);
     expect(getHomePrimaryActions(false)).toEqual([
-      { label: 'Start a Round', path: '/courses' },
+      { label: 'Start a Round', path: '/courses?near=1' },
       { label: 'Log In', path: '/login' },
     ]);
   });

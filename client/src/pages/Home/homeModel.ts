@@ -3,14 +3,16 @@ export interface HomeAction {
   path: string;
 }
 
-// One obvious first step: pick a course and play. No account needed.
+// One obvious first step: pick a course and play. No account needed. "Start a Round" opens the
+// course list already searched around the phone, so a round is two taps from Home.
+export const START_ROUND_PATH = '/courses?near=1';
 const SIGNED_IN_PRIMARY_ACTIONS: HomeAction[] = [
-  { label: 'Start a Round', path: '/courses' },
+  { label: 'Start a Round', path: START_ROUND_PATH },
   { label: 'My Rounds', path: '/saved-trips' },
 ];
 
 const SIGNED_OUT_PRIMARY_ACTIONS: HomeAction[] = [
-  { label: 'Start a Round', path: '/courses' },
+  { label: 'Start a Round', path: START_ROUND_PATH },
   { label: 'Log In', path: '/login' },
 ];
 

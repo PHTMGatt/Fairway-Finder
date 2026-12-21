@@ -1,7 +1,7 @@
 // client/src/pages/Courses/CourseFinder.tsx
 
-import React, { FormEvent, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { FormEvent, useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   FaExternalLinkAlt,
   FaFlagCheckered,
@@ -13,7 +13,7 @@ import Notice from '../../components/ui/Notice';
 import { Button, Field, PageHeader, Panel } from '../../components/ui/primitives';
 import { useAuth } from '../Auth/AuthContext';
 import { CourseSearchResult } from '../Trips/planTripCourse';
-import { useCourseSearch } from './useCourseSearch';
+import { NEAR_ME_LABEL, useCourseSearch } from './useCourseSearch';
 import { useStartRound } from './useStartRound';
 import CourseFinderStart from './CourseFinderStart';
 import {
@@ -33,7 +33,16 @@ const CourseFinder: React.FC = () => {
   const navigate = useNavigate();
   const { isLoggedIn } = useAuth();
   const [city, setCity] = useState<string>('');
-  const { courses, loading, error, searchedCity, search } = useCourseSearch();
+  const { courses, loading, error, searchedCity, search, searchNear } = useCourseSearch();
+  const [searchParams] = useSearchParams();
+  const nearMe = searchParams.get('near') === '1';
+
+  // Home's "Start a Round" opens /courses?near=1: list the closest courses straight away, so a
+  // round is one more tap ("Play here today").
+  useEffect(() => {
+    if (nearMe) void searchNear();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nearMe]);
   const hasSearched = searchedCity !== '';
   const [ratingFilter, setRatingFilter] = useState<CourseRatingFilter>('all');
   const [sortMode, setSortMode] = useState<CourseSortMode>('recommended');
@@ -119,6 +128,7 @@ const CourseFinder: React.FC = () => {
           <div className="course-finder__toolbar">
             <h2 id="course-results-title">
               {visibleCourses.length} {visibleCourses.length === 1 ? 'course' : 'courses'}
+              {searchedCity === NEAR_ME_LABEL ? ' near you' : ''}
             </h2>
 
             <div className="course-finder__controls" aria-label="Course result controls">

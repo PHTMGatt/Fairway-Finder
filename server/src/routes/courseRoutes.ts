@@ -12,6 +12,9 @@ const GOLF_API_BASE = 'https://api.golfcourseapi.com/v1';
 
 interface CourseQuery {
   city?: string;
+  /** "Courses near me": the phone's position, used instead of geocoding a city. */
+  lat?: string;
+  lng?: string;
   limit?: string;
   maxDistance?: string;
 }
@@ -80,7 +83,8 @@ const geocodeCity = async (city: string): Promise<Coordinates | null> =>
 const searchPlacesNew = async (
   city: string,
   limit: number,
-  maxDistanceMiles?: number
+  maxDistanceMiles?: number,
+  near?: Coordinates
 ): Promise<Course[] | null> => {
   if (!GOOGLE_API_KEY) return null;
 
@@ -92,14 +96,14 @@ const searchPlacesNew = async (
   };
 
   let body: Record<string, unknown> = {
-    textQuery: `golf courses in ${city}, USA`,
+    textQuery: near ? 'golf courses' : `golf courses in ${city}, USA`,
     includedType: 'golf_course',
     strictTypeFiltering: true,
     regionCode: 'US',
     pageSize: Math.min(20, limit),
   };
 
-  const location = await geocodeCity(city);
+  const location = near ?? (await geocodeCity(city));
   if (location) {
     const radius = maxDistanceMiles && maxDistanceMiles > 0
       ? Math.min(50000, Math.max(2000, maxDistanceMiles * 1609.34))
@@ -158,11 +162,12 @@ const searchPlacesNew = async (
 const searchPlacesLegacy = async (
   city: string,
   limit: number,
-  maxDistanceMiles?: number
+  maxDistanceMiles?: number,
+  near?: Coordinates
 ): Promise<Course[]> => {
   if (!GOOGLE_API_KEY) return [];
 
-  const location = await geocodeCity(city);
+  const location = near ?? (await geocodeCity(city));
   if (!location) return [];
 
   const radius = maxDistanceMiles && maxDistanceMiles > 0
@@ -212,9 +217,10 @@ const buildOsmAddress = (tags: Record<string, string> = {}) => {
 const searchOpenStreetMap = async (
   city: string,
   limit: number,
-  maxDistanceMiles?: number
+  maxDistanceMiles?: number,
+  near?: Coordinates
 ): Promise<Course[]> => {
-  const center = await geocodeOpenStreetMap(`${city}, USA`);
+  const center = near ?? (await geocodeOpenStreetMap(`${city}, USA`));
   if (!center) return [];
 
   const radius = Math.round(
@@ -332,21 +338,34 @@ const searchGolfCourseApi = async (
 // Google Places is billed per request: identical searches within 6 hours are free.
 const courseCache = createTtlCache<Course[]>({ ttlMs: 6 * 60 * 60 * 1000, maxEntries: 500 });
 
+/** A valid phone position from ?lat=&lng=, or null. */
+export const parseNear = (lat: unknown, lng: unknown): Coordinates | null => {
+  if (typeof lat !== 'string' || typeof lng !== 'string' || !lat.trim() || !lng.trim()) return null;
+  const la = Number(lat);
+  const ln = Number(lng);
+  return Number.isFinite(la) && Number.isFinite(ln) && Math.abs(la) <= 90 && Math.abs(ln) <= 180
+    ? { lat: la, lng: ln }
+    : null;
+};
+
 router.get<object, Course[], object, CourseQuery>(
   '/courses',
   async (req: Request<object, Course[], object, CourseQuery>, res: Response) => {
     const city = typeof req.query.city === 'string' ? req.query.city.trim() : '';
-    if (!city || city.length > 100) {
+    const near = parseNear(req.query.lat, req.query.lng) ?? undefined;
+    if ((!city && !near) || city.length > 100) {
       return res
         .status(400)
-        .json({ error: 'The "city" query parameter is required.' } as any);
+        .json({ error: 'The "city" query parameter (or lat and lng) is required.' } as any);
     }
 
     const limit = Math.max(1, Math.min(20, Number(req.query.limit) || 10));
     const miles = Number(req.query.maxDistance);
     const maxDistanceMiles = Number.isFinite(miles) && miles > 0 ? miles : undefined;
 
-    const key = cacheKey(`${city}|${limit}|${maxDistanceMiles ?? ''}`);
+    // Positions are rounded to about 1 km for the cache, so nearby players share results.
+    const place = near ? `@${near.lat.toFixed(2)},${near.lng.toFixed(2)}` : city;
+    const key = cacheKey(`${place}|${limit}|${maxDistanceMiles ?? ''}`);
     const cached = courseCache.get(key);
     if (cached) return res.json(cached);
     const send = (results: Course[]) => {
@@ -355,19 +374,20 @@ router.get<object, Course[], object, CourseQuery>(
     };
 
     try {
-      const modernResults = await searchPlacesNew(city, limit, maxDistanceMiles);
+      const modernResults = await searchPlacesNew(city, limit, maxDistanceMiles, near);
       if (modernResults?.length) return send(modernResults);
 
       console.warn('Places API (New) unavailable or empty; trying legacy Places.');
-      const legacyResults = await searchPlacesLegacy(city, limit, maxDistanceMiles);
+      const legacyResults = await searchPlacesLegacy(city, limit, maxDistanceMiles, near);
       if (legacyResults.length) return send(legacyResults);
 
       console.warn('Google Places unavailable or empty; trying OpenStreetMap.');
-      const osmResults = await searchOpenStreetMap(city, limit, maxDistanceMiles);
+      const osmResults = await searchOpenStreetMap(city, limit, maxDistanceMiles, near);
       if (osmResults.length) return send(osmResults);
 
       console.warn('OpenStreetMap course search empty; trying GolfCourseAPI.');
-      const golfResults = await searchGolfCourseApi(city, limit);
+      // The course directory only searches by name, so it can't answer "near me".
+      const golfResults = city ? await searchGolfCourseApi(city, limit) : [];
       return send(golfResults);
     } catch (error) {
       console.error(
