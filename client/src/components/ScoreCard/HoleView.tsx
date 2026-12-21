@@ -2,18 +2,21 @@
 // Phone-first view: one hole at a time with big − / + steppers.
 import React, { useEffect, useRef } from 'react';
 import { Button } from '../ui/primitives';
+import { CourseLayout, holeLine } from './courseLayout';
 import { HOLES, holeAfterSwipe, holesPlayed, stepScore } from './scorecardUtils';
 import { PlayerSubdoc } from './useScorecard';
 
 interface HoleViewProps {
   players: PlayerSubdoc[];
+  layout?: CourseLayout | null;
   hole: number;
   onHole: (hole: number) => void;
   onScore: (player: string, hole: number, score: number) => void;
   onFinish: () => void;
 }
 
-const HoleView: React.FC<HoleViewProps> = ({ players, hole, onHole, onScore, onFinish }) => {
+const HoleView: React.FC<HoleViewProps> = ({ players, layout = null, hole, onHole, onScore, onFinish }) => {
+  const holeInfo = holeLine(layout?.holes[hole - 1]);
   const dotsRef = useRef<HTMLDivElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
@@ -71,6 +74,8 @@ const HoleView: React.FC<HoleViewProps> = ({ players, hole, onHole, onScore, onF
           ›
         </button>
       </div>
+
+      {holeInfo && <p className="scorecard__hole-info">{holeInfo}</p>}
 
       <div className="scorecard__dots" aria-label="Jump to hole" ref={dotsRef}>
         {HOLES.map((h) => {
@@ -130,7 +135,7 @@ const HoleView: React.FC<HoleViewProps> = ({ players, hole, onHole, onScore, onF
       </ul>
 
       <Button variant="secondary" block onClick={() => (hole < 18 ? onHole(hole + 1) : onFinish())}>
-        {hole < 18 ? `Next hole → ${hole + 1}` : 'See the full card'}
+        {hole < 18 ? `Next hole → ${hole + 1}` : 'Finish round'}
       </Button>
       <p className="scorecard__hint">First tap of + sets 4. Scores save instantly.</p>
     </div>

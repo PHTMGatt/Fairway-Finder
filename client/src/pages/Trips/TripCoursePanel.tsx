@@ -3,6 +3,7 @@ import React from 'react';
 import { FaMapMarkerAlt, FaRoute, FaStar } from 'react-icons/fa';
 import Notice from '../../components/ui/Notice';
 import { Button, Chip, Panel } from '../../components/ui/primitives';
+import { CourseLayout, courseLine } from '../../components/ScoreCard/courseLayout';
 import { PersistedTripCourse, TeeRating } from './tripDetailsCourse';
 
 export interface TripCourse extends PersistedTripCourse {
@@ -20,10 +21,12 @@ const mapsLink = (course: TripCourse, query: string) => {
 interface TripCoursePanelProps {
   course?: TripCourse;
   teeRating: TeeRating | null;
+  /** Par and yardage, when the course directory knows the course. */
+  layout?: CourseLayout | null;
   teeError: string;
 }
 
-const TripCoursePanel: React.FC<TripCoursePanelProps> = ({ course, teeRating, teeError }) => {
+const TripCoursePanel: React.FC<TripCoursePanelProps> = ({ course, teeRating, layout = null, teeError }) => {
   const destination = [course?.name, course?.address].filter(Boolean).join(' ');
 
   return (
@@ -31,11 +34,12 @@ const TripCoursePanel: React.FC<TripCoursePanelProps> = ({ course, teeRating, te
       <h3 className="trip-details__course-name">{course?.name ?? 'No course selected'}</h3>
       <p className="trip-details__muted">{course?.address ?? 'No address available'}</p>
 
-      {(typeof course?.rating === 'number' || teeRating) && (
+      {(typeof course?.rating === 'number' || teeRating || layout) && (
         <div className="trip-details__chips">
           {typeof course?.rating === 'number' && (
             <Chip icon={<FaStar />}>{course.rating} Google rating</Chip>
           )}
+          {layout && <Chip>{courseLine(layout)}</Chip>}
           {teeRating && (
             <Chip>
               Rating {teeRating.courseRating} · Slope {teeRating.slopeRating}

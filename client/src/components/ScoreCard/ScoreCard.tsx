@@ -5,7 +5,9 @@ import React, { FormEvent, useEffect, useState } from 'react';
 import Notice from '../ui/Notice';
 import { Button, Field, Skeleton } from '../ui/primitives';
 import CardView from './CardView';
+import { CourseLayout } from './courseLayout';
 import HoleView from './HoleView';
+import RoundSummary from './RoundSummary';
 import { handicapLabel, nextOpenHole, nextPlayerPlaceholder } from './scorecardUtils';
 import { useScorecard } from './useScorecard';
 import './ScoreCard.css';
@@ -17,14 +19,16 @@ interface ScoreCardProps {
   /** Tee rating + slope for the trip course, when known: enables the automatic handicap. */
   courseRating?: number | null;
   slope?: number | null;
+  /** Par and yardage per hole, when the course directory knows the course. */
+  layout?: CourseLayout | null;
 }
 
-const ScoreCard: React.FC<ScoreCardProps> = ({ tripId, courseRating, slope }) => {
+const ScoreCard: React.FC<ScoreCardProps> = ({ tripId, courseRating, slope, layout = null }) => {
   const { trip, loading, error, players, addingPlayer, saveError, unsyncedScores, add, remove, setScore } =
     useScorecard(tripId, courseRating, slope);
 
   const [newPlayerName, setNewPlayerName] = useState('');
-  const [mode, setMode] = useState<'hole' | 'card'>('hole');
+  const [mode, setMode] = useState<'hole' | 'card' | 'summary'>('hole');
   const [hole, setHole] = useState<number | null>(null);
 
   // Open on the first hole nobody has scored yet, so reopening mid-round lands in the right place.
@@ -52,6 +56,12 @@ const ScoreCard: React.FC<ScoreCardProps> = ({ tripId, courseRating, slope }) =>
         </button>
       </div>
 
+      {players.length > 0 && mode !== 'summary' && (
+        <Button variant="secondary" block className="scorecard__finish-open" onClick={() => setMode('summary')}>
+          Finish round
+        </Button>
+      )}
+
       {saveError && (
         <Notice tone="danger" className="scorecard__alert">
           {saveError}
@@ -72,10 +82,22 @@ const ScoreCard: React.FC<ScoreCardProps> = ({ tripId, courseRating, slope }) =>
       {players.length > 0 && mode === 'hole' && (
         <HoleView
           players={players}
+          layout={layout}
           hole={hole ?? 1}
           onHole={setHole}
           onScore={(name, h, score) => void setScore(name, h, score)}
-          onFinish={() => setMode('card')}
+          onFinish={() => setMode('summary')}
+        />
+      )}
+
+      {players.length > 0 && mode === 'summary' && (
+        <RoundSummary
+          players={players}
+          layout={layout}
+          courseRating={courseRating}
+          slope={slope}
+          onBack={() => setMode('hole')}
+          onCard={() => setMode('card')}
         />
       )}
 
@@ -83,7 +105,7 @@ const ScoreCard: React.FC<ScoreCardProps> = ({ tripId, courseRating, slope }) =>
         <CardView players={players} onScore={setScore} onRemove={(name) => void remove(name)} />
       )}
 
-      {players.length > 0 && (
+      {players.length > 0 && mode !== 'summary' && (
         <ul className="scorecard__summary" aria-label="Totals">
           {players.map((player) => (
             <li key={player.name}>

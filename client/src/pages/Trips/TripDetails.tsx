@@ -93,10 +93,11 @@ const TripDetails: React.FC = () => {
           tripId={tripId}
           courseRating={tee.teeRating?.courseRating ?? null}
           slope={tee.teeRating?.slopeRating ?? null}
+          layout={tee.layout}
         />
       </Panel>
 
-      <TripCoursePanel course={course} teeRating={tee.teeRating} teeError={tee.error} />
+      <TripCoursePanel course={course} teeRating={tee.teeRating} layout={tee.layout} teeError={tee.error} />
       <TripWeatherPanel course={course} tripDate={trip.date} />
     </div>
   );

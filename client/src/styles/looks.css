@@ -2646,3 +2646,33 @@
     min-height: 44px;
   }
 }
+
+/* Round page: hole layout line, Finish round, and the summary (same dark card language as the totals). */
+[data-look='e'] .scorecard__hole-info {
+  color: var(--lk-touch); /* gold on the dark card */
+}
+
+[data-look='e'] .scorecard__finish-title,
+[data-look='e'] .scorecard__finish-who strong,
+[data-look='e'] .scorecard__finish-score strong {
+  color: #ffffff;
+}
+
+[data-look='e'] .scorecard__finish-note,
+[data-look='e'] .scorecard__finish-who span {
+  color: #bcb6a9;
+}
+
+[data-look='e'] .scorecard__finish-row {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+[data-look='e'] .scorecard__finish-row.is-leader {
+  border-color: rgba(53, 215, 125, 0.55);
+}
+
+[data-look='e'] .scorecard__finish-rank,
+[data-look='e'] .scorecard__finish-score span {
+  color: var(--lk-touch);
+}
