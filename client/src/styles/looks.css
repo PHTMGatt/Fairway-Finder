@@ -1923,3 +1923,111 @@
 [data-look='e'] .app-layout .footer a {
   color: #1d5f8f;
 }
+
+/* =====================================================================
+   Look E, polish pass (2026-12-21, Bryen: the earlier hero design "wasn't too bad"; move it
+   forward). Fixes from the Command Center's Home read: the nav no longer leaves an empty left
+   column, the footer is a real footer, the gap above it closes, the hero guest line reads, and
+   not every card is black.
+   ===================================================================== */
+
+/* Sidebar: full height, and light (white into baby blue, like the footer) instead of a black slab. */
+[data-look='e'] .app-layout .nav-side {
+  --ff-text: #1c2a36;
+  --ff-muted: #44525e; /* on the light card 7.6:1 */
+  --ff-line: rgba(31, 59, 82, 0.14);
+  --ff-green: #127a43;
+  inset: 0.75rem auto 0.75rem 0.75rem;
+  max-height: none;
+  background: linear-gradient(180deg, #ffffff 0%, #dcecf8 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 14px 34px rgba(31, 59, 82, 0.14);
+  color: var(--ff-text);
+}
+
+[data-look='e'] .app-layout .nav-side__list {
+  flex: 1;
+}
+
+[data-look='e'] .app-layout .nav-side__item:hover {
+  background: rgba(31, 59, 82, 0.06);
+}
+
+[data-look='e'] .app-layout .nav-side__item.is-active {
+  border-color: transparent;
+  background: #14201a;
+  color: #ffffff;
+}
+
+[data-look='e'] .app-layout .nav-side__item.is-active svg {
+  color: var(--lk-touch);
+}
+
+[data-look='e'] .app-layout .nav-side .nav__logout:hover {
+  border-color: rgba(161, 42, 34, 0.35);
+  background: rgba(161, 42, 34, 0.06);
+  color: #a12a22;
+}
+
+/* The hero's guest line and sample-round button read clearly on the photo. */
+[data-look='e'] .home__guest {
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+
+[data-look='e'] .home__btn--guest {
+  border-color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.94);
+  color: #14201a;
+  text-shadow: none;
+}
+
+[data-look='e'] .home__btn--guest:hover {
+  background: #ffffff;
+}
+
+/* "The simple path" card: light (warm white on the cream), so Home isn't all black. */
+[data-look='e'] .app-layout .home__workflow {
+  --ff-text: #1e1c17;
+  --ff-muted: #595244;
+  background: linear-gradient(180deg, #fffdf8 0%, #f8f1e4 100%);
+  box-shadow: 0 1px 0 #ffffff inset, 0 18px 40px rgba(60, 44, 18, 0.12);
+}
+
+[data-look='e'] .app-layout .home__workflow .home__section-heading h2,
+[data-look='e'] .app-layout .home__workflow .home__step h3 {
+  color: #1e1c17;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__section-heading p:last-child:not(.home__eyebrow),
+[data-look='e'] .app-layout .home__workflow .home__step p {
+  color: #595244; /* on the card 7.1:1 */
+}
+
+[data-look='e'] .app-layout .home__workflow .home__eyebrow {
+  color: #8a4f0c; /* amber on the light card 6.0:1 */
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step {
+  border-color: rgba(30, 28, 23, 0.1);
+  background: #ffffff;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step > span:first-child {
+  border-color: rgba(138, 79, 12, 0.25);
+  background: #fbefdc;
+  color: #8a4f0c;
+}
+
+/* Close the empty cream gap between the last Home card and the footer. */
+[data-look='e'] .home {
+  padding-bottom: var(--ff-space-4);
+}
+
+[data-look='e'] .app-layout .footer {
+  margin-top: var(--ff-space-6);
+  padding: 1.75rem clamp(1.25rem, 3vw, 2.25rem) 1.25rem;
+}
+
+[data-look='e'] .app-layout .footer a {
+  color: #1d4f78;
+}
