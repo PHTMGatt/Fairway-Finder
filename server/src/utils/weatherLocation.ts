@@ -4,6 +4,7 @@ export interface WeatherRequestQuery {
   lng?: string;
   name?: string;
   date?: string;
+  days?: string;
 }
 
 export type ParsedWeatherRequest =

@@ -19,7 +19,7 @@ A full-stack golf trip planner for small groups. Find courses, plan driving rout
 - **Course finder** — search for courses, see tee boxes with course rating and slope, and save a course to a trip.
 - **Trips and rounds** — plan a trip, add players, keep a scorecard per round, and review saved trips.
 - **Directions** — driving routes with nearby stops along the way (Google Maps).
-- **Weather** — forecast for the saved trip date, with °F / °C toggle (Open-Meteo, no API key needed).
+- **Weather** — current conditions plus a 10-day forecast (high / low, rain chance, wind, humidity per day), and the forecast for each saved trip date, with a °F / °C toggle (Open-Meteo, no API key needed).
 - **Handicap tracker** — calculates a handicap index from live course rating and slope data and saves it to your profile.
 - **Auth** — JWT sessions; email-code sign-up verification and password reset; invite-only registration; time-limited guest demo (24 h, capped trips, rate-limited, cleaned up automatically).
 - **Phone-first UI** — responsive layout with a bottom navigation bar on small screens.
@@ -69,6 +69,16 @@ The client runs on <http://localhost:3000> and the server on port 3001.
 ## Security
 
 Automated checks run on every push: lint, build, tests, and a layered security pipeline (low / medium / high) defined in [`.github/workflows`](.github/workflows). Findings and fixes are tracked in [SECURITY_REPORT.md](SECURITY_REPORT.md).
+
+## Weather: reused from my Weather App
+
+The Weather page's forecast is built from my [Weather App](https://github.com/PHTMGatt/09-Weather-App) rather than written twice:
+
+- **Forecast logic** — the Weather App's day-by-day rule (one reading per *local* calendar day, starting tomorrow, labelled in the place's own timezone, e.g. "Tue, Dec 23") lives in [`server/src/utils/dailyForecast.ts`](server/src/utils/dailyForecast.ts), adapted from its `weatherService.ts`.
+- **Forecast cards** — its per-day cards (date, conditions icon, temperature, wind, humidity) became the shared [`client/src/components/WeatherForecast`](client/src/components/WeatherForecast) module, which adds the day's high / low and chance of rain.
+- **Provider** — the Weather App uses OpenWeather (keyed, 5 days); Fairway keeps Open-Meteo (free, no key), which reports whole local days, so the Weather App's "slot closest to local noon" pick becomes a direct read and the forecast reaches 10 days.
+
+Both are covered by tests (`server/test/daily-forecast.test.mjs`, `client/src/components/WeatherForecast/forecastModel.test.ts`).
 
 ## Roadmap
 

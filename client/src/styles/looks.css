@@ -3105,3 +3105,65 @@
   align-self: center;
   height: auto;
 }
+
+/* Weather search row, explicit (the Command Center measured a 200px city box): one flex row,
+   City | °F | Check Weather. The shared city box caps itself at 360px and aligns left; here it fills. */
+[data-look='e'] .weather-page__card form.weather-page__search {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--ff-space-3);
+}
+
+[data-look='e'] .weather-page__card form.weather-page__search > .ff-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+[data-look='e'] .weather-page__card form.weather-page__search .location-autocomplete {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  align-self: stretch;
+}
+
+[data-look='e'] .weather-page__card form.weather-page__search > .toggle-switch,
+[data-look='e'] .weather-page__card form.weather-page__search > .ff-btn {
+  flex: 0 0 auto;
+  align-self: center;
+  margin: 0;
+}
+
+[data-look='e'] .app-layout .weather-page > .ff-panel.weather-page__card {
+  min-height: 0;
+  height: auto;
+  align-self: start;
+}
+
+@media (max-width: 599px) {
+  [data-look='e'] .weather-page__card form.weather-page__search {
+    flex-wrap: wrap;
+  }
+
+  [data-look='e'] .weather-page__card form.weather-page__search > .ff-field {
+    flex: 1 1 100%;
+  }
+
+  [data-look='e'] .weather-page__card form.weather-page__search > .ff-btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* Weather forecast day cards on the black card: quiet insets like the reading tiles, green icons. */
+[data-look='e'] .weather-page__card .forecast-day {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+[data-look='e'] .weather-page__card .forecast-day__icon {
+  color: #35d77d;
+}
+
+[data-look='e'] .weather-page__card .forecast-strip__title {
+  color: #f4f1ea;
+}

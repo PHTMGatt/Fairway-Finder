@@ -1,42 +1,17 @@
 // client/src/pages/Weather/Weather.tsx
 
 import React, { useState, FormEvent } from 'react';
-import {
-  WiDaySunny,
-  WiCloudy,
-  WiRain,
-  WiThunderstorm,
-  WiSnow,
-  WiFog,
-  WiStars,
-  WiRaindrops,
-  WiStrongWind,
-} from 'react-icons/wi';
+import { WiRain, WiRaindrops, WiStrongWind } from 'react-icons/wi';
 import Notice from '../../components/ui/Notice';
 import { Button, Field, PageHeader, Panel } from '../../components/ui/primitives';
 import ToggleSwitch from '../../components/ToggleSwitch/ToggleSwitch';
 import LocationAutocomplete from '../../components/LocationAutocomplete/LocationAutocomplete';
 import { useWeather } from '../../utils/useWeather';
+import ForecastStrip from '../../components/WeatherForecast/ForecastStrip';
+import { FORECAST_DAYS } from '../../components/WeatherForecast/forecastModel';
+import { WeatherIcon } from '../../components/WeatherForecast/weatherIcons';
 import { formatPrecipitation, formatReading, formatWind, toConditions } from './weatherConditions';
 import './Weather.css';
-
-const iconMap: Record<string, JSX.Element> = {
-  Clear: <WiDaySunny className="weather-icon" />,
-  Clouds: <WiCloudy className="weather-icon" />,
-  Rain: <WiRain className="weather-icon" />,
-  Drizzle: <WiRain className="weather-icon" />,
-  Thunderstorm: <WiThunderstorm className="weather-icon" />,
-  Snow: <WiSnow className="weather-icon" />,
-  Mist: <WiFog className="weather-icon" />,
-  Smoke: <WiFog className="weather-icon" />,
-  Haze: <WiFog className="weather-icon" />,
-  Dust: <WiFog className="weather-icon" />,
-  Fog: <WiFog className="weather-icon" />,
-  Sand: <WiFog className="weather-icon" />,
-  Ash: <WiFog className="weather-icon" />,
-  Squall: <WiCloudy className="weather-icon" />,
-  Tornado: <WiThunderstorm className="weather-icon" />,
-};
 
 const fahrenheitToCelsius = (f: number) => Math.round(((f - 32) * 5) / 9);
 
@@ -55,7 +30,7 @@ const Weather: React.FC = () => {
       return;
     }
     reset();
-    void load({ city: name });
+    void load({ city: name, days: String(FORECAST_DAYS) });
   };
 
   const handleSearch = (e: FormEvent<HTMLFormElement>) => {
@@ -63,12 +38,8 @@ const Weather: React.FC = () => {
     searchCity(city);
   };
 
-  const renderIcon = () => {
-    if (!weather) return null;
-    return weather.iconCode.endsWith('n')
-      ? <WiStars className="weather-icon" />
-      : iconMap[weather.main] || <WiCloudy className="weather-icon" />;
-  };
+  const renderIcon = () =>
+    weather ? <WeatherIcon main={weather.main} night={weather.iconCode.endsWith('n')} /> : null;
 
   const displayTemp = weather == null
     ? null
@@ -159,6 +130,7 @@ const Weather: React.FC = () => {
               </div>
             </div>
           )}
+          {weather && <ForecastStrip days={data?.daily} imperial={isFahrenheit} />}
         </div>
       </Panel>
     </div>
