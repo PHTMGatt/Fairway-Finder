@@ -14,14 +14,16 @@ const demoDate = () => {
   return date.toISOString().slice(0, 10);
 };
 
-const requireActiveGuest = (profile: ProfileDoc) => {
+/** Returns when the guest's demo ends, or throws if this is not a running demo. */
+const requireActiveGuest = (profile: ProfileDoc): Date => {
   if (!profile.isGuest || !profile.expiresAt || isExpiredGuest(profile)) {
     throw new Error('Active guest profile required');
   }
+  return profile.expiresAt;
 };
 
 export const seedGuestDemoTrip = async (profile: ProfileDoc): Promise<TripDoc> => {
-  requireActiveGuest(profile);
+  const expiresAt = requireActiveGuest(profile);
 
   const trip = await Trip.create({
     name: 'Fairway Finder Demo Round',
@@ -43,7 +45,7 @@ export const seedGuestDemoTrip = async (profile: ProfileDoc): Promise<TripDoc> =
     ],
     handicap: 15,
     isGuest: true,
-    expiresAt: profile.expiresAt,
+    expiresAt,
   });
 
   const linkedProfile = await Profile.findOneAndUpdate(
@@ -54,7 +56,7 @@ export const seedGuestDemoTrip = async (profile: ProfileDoc): Promise<TripDoc> =
       [`trips.${GUEST_MAX_TRIPS - 1}`]: { $exists: false },
     },
     { $push: { trips: trip._id } },
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   );
 
   if (!linkedProfile) {
@@ -71,7 +73,7 @@ export const resetGuestDemoData = async (profile: ProfileDoc): Promise<TripDoc> 
   const previous = await Profile.findOneAndUpdate(
     { _id: profile._id, isGuest: true, expiresAt: { $gt: new Date() } },
     { $set: { trips: [] } },
-    { new: false, runValidators: true }
+    { returnDocument: 'before', runValidators: true }
   );
 
   if (!previous) {

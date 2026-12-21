@@ -1,0 +1,4 @@
+# Findings that gitleaks reports but that are not real secrets. One fingerprint per line.
+# cdr.json on branch gw/ff-cdr-1206 (commit 0fbc364): an unsigned ("alg":"none") placeholder
+# id_token for the local design-reviewer page at 127.0.0.1. The server rejects unsigned tokens.
+0fbc3649668495a37fd74a5b6af71834fc758b66:cdr.json:generic-api-key:18
