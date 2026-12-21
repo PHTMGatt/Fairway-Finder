@@ -787,21 +787,345 @@
   background: rgba(var(--lk-shade), 0.72);
 }
 
-/* ---------- Play (course finder): the search sits on the bottom edge of a taller photo header,
-   like the Home hero's tools (reference: Bryen's portfolio Fairway mockup, search over the photo). ---------- */
-[data-look='e'] .course-finder > .ff-page-header {
-  min-height: 230px;
-  align-items: flex-start;
-  padding-top: clamp(1.75rem, 3vw, 2.5rem);
-  padding-bottom: 5.5rem;
+/* ---------- Play, rebuilt (Bryen: "bring life to our app"): a full photo hero that drifts in,
+   a cream search bar on the photo, golf-town tiles in the photo's own colours, and a light
+   "how it works" band so the page isn't one long dark sheet. ---------- */
+/* Grid so the photo spans exactly the title and search rows, whatever their height. */
+[data-look='e'] .course-finder--e {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--ff-space-6);
 }
 
-[data-look='e'] .course-finder > .ff-page-header + .ff-panel {
+[data-look='e'] .cf-hero {
   position: relative;
-  z-index: 1;
-  margin: -5.25rem clamp(0.75rem, 2.5vw, 1.75rem) 0;
-  border-color: rgba(236, 224, 200, 0.16);
-  background: #1a201c;
+  z-index: -1;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  min-height: clamp(380px, 52vh, 460px);
+  margin-top: var(--ff-space-4);
+  overflow: hidden;
+  border-radius: 22px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+}
+
+[data-look='e'] .cf-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../assets/images/hero/fairway-lake-1920.webp') center 55% / cover no-repeat;
+  animation: cf-drift 14s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+[data-look='e'] .cf-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(6, 14, 20, 0.62) 0%, rgba(6, 14, 20, 0.12) 46%, rgba(6, 14, 20, 0.55) 100%),
+    linear-gradient(90deg, rgba(6, 14, 20, 0.5) 0%, rgba(6, 14, 20, 0) 55%);
+}
+
+@keyframes cf-drift {
+  from { transform: scale(1.08) translateY(-1.5%); }
+  to { transform: scale(1) translateY(0); }
+}
+
+[data-look='e'] .course-finder--e > .ff-page-header {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  min-height: 0;
+  margin: var(--ff-space-4) 0 0;
+  padding: clamp(2.5rem, 6vh, 4rem) clamp(1.5rem, 4vw, 3.25rem) 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+[data-look='e'] .course-finder--e .ff-page-header__title {
+  font-size: clamp(2.6rem, 5.4vw, 4.4rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+[data-look='e'] .course-finder--e .ff-page-header__title::after {
+  width: 3rem;
+  height: 4px;
+  margin-top: 0.9rem;
+}
+
+/* The search: a cream bar floating on the photo. */
+[data-look='e'] .course-finder--e > .ff-page-header + .ff-panel {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+  width: min(760px, calc(100% - 2 * clamp(1.5rem, 4vw, 3.25rem)));
+  margin: 0 clamp(1.5rem, 4vw, 3.25rem) clamp(1.75rem, 4vh, 2.75rem);
+  padding: 0.6rem;
+  border: 0;
+  border-radius: 18px;
+  background: #f7f0e3;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.4);
+  animation: cf-rise 600ms 150ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+[data-look='e'] .course-finder--e .course-finder__search .ff-input {
+  min-height: 52px;
+  border-color: transparent;
+  background: #fffaf1;
+  color: #1d1a14;
+  font-size: 1.05rem;
+}
+
+[data-look='e'] .course-finder--e .course-finder__search .ff-input::placeholder {
+  color: #7a705f;
+}
+
+[data-look='e'] .course-finder--e .course-finder__search .ff-btn {
+  min-height: 52px;
+  padding-inline: 1.5rem;
+}
+
+[data-look='e'] .course-finder--e .course-finder__note {
+  margin: 0.55rem 0.5rem 0.2rem;
+  color: #5b5245;
+}
+
+[data-look='e'] .course-finder--e .course-finder__note a {
+  color: #8a4f0c;
+}
+
+@keyframes cf-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Golf-town tiles: each its own colour from the photos (sunset, dusk, pine, lake). */
+[data-look='e'] .cf-start {
+  margin-top: var(--ff-space-2);
+}
+
+[data-look='e'] .cf-start__head {
+  margin-bottom: var(--ff-space-4);
+}
+
+[data-look='e'] .cf-start__eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--lk-touch);
+  font-size: 0.76rem;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+[data-look='e'] .cf-start h2,
+[data-look='e'] .cf-steps__title {
+  margin: 0;
+  color: #f6eedf;
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+}
+
+[data-look='e'] .cf-start__tiles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ff-space-4);
+}
+
+[data-look='e'] .cf-start__tiles li {
+  animation: cf-rise 520ms calc(260ms + var(--i) * 90ms) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+[data-look='e'] .cf-tile {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 230px;
+  padding: 0;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: #111;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.4);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+[data-look='e'] .cf-tile__photo {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+[data-look='e'] .cf-tile__photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, var(--tile-tint) 100%);
+}
+
+[data-look='e'] .cf-tile--amber { --tile-tint: rgba(74, 36, 6, 0.92); }
+[data-look='e'] .cf-tile--rose { --tile-tint: rgba(70, 22, 30, 0.92); }
+[data-look='e'] .cf-tile--sage { --tile-tint: rgba(16, 42, 28, 0.92); }
+[data-look='e'] .cf-tile--sky { --tile-tint: rgba(10, 36, 60, 0.92); }
+
+[data-look='e'] .cf-tile--amber .cf-tile__photo { background-image: url('../assets/images/hero/fairway-course-1280.webp'); background-position: 72% 60%; }
+[data-look='e'] .cf-tile--rose .cf-tile__photo { background-image: url('../assets/images/hero/fairway-course-panel-960.webp'); background-position: 50% 20%; }
+[data-look='e'] .cf-tile--sage .cf-tile__photo { background-image: url('../assets/images/hero/fairway-lake-1280.webp'); background-position: 15% 40%; }
+[data-look='e'] .cf-tile--sky .cf-tile__photo { background-image: url('../assets/images/hero/fairway-lake-1280.webp'); background-position: 62% 50%; }
+
+[data-look='e'] .cf-tile__text {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1.1rem 1.15rem;
+}
+
+[data-look='e'] .cf-tile__note {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[data-look='e'] .cf-tile__city {
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+[data-look='e'] .cf-tile__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+  color: #f3d3a3;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+[data-look='e'] .cf-tile:hover:not(:disabled),
+[data-look='e'] .cf-tile:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
+}
+
+[data-look='e'] .cf-tile:hover:not(:disabled) .cf-tile__photo {
+  transform: scale(1.06);
+}
+
+[data-look='e'] .cf-tile:focus-visible {
+  outline: 3px solid var(--lk-touch);
+  outline-offset: 3px;
+}
+
+/* "How it works": the one light band on the page. */
+[data-look='e'] .cf-steps {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-radius: 20px;
+  background: #f6efe3;
+  color: #201b13;
+}
+
+[data-look='e'] .cf-steps__title {
+  color: #201b13;
+}
+
+[data-look='e'] .cf-steps__list {
+  margin: var(--ff-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ff-space-4);
+  counter-reset: cf-step;
+}
+
+[data-look='e'] .cf-steps__list li {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+}
+
+[data-look='e'] .cf-steps__list strong {
+  font-size: 1.05rem;
+}
+
+[data-look='e'] .cf-steps__list li > span:last-child {
+  color: #5b5245; /* on cream: 7.1:1 */
+}
+
+[data-look='e'] .cf-steps__icon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 0.35rem;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #1c2a22;
+  color: var(--lk-touch);
+  font-size: 1.1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-look='e'] .cf-hero::before,
+  [data-look='e'] .course-finder--e > .ff-page-header + .ff-panel,
+  [data-look='e'] .cf-start__tiles li {
+    animation: none;
+  }
+
+  [data-look='e'] .cf-tile,
+  [data-look='e'] .cf-tile__photo {
+    transition: none;
+  }
+}
+
+@media (max-width: 960px) {
+  [data-look='e'] .cf-start__tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  [data-look='e'] .cf-hero {
+    min-height: 330px;
+    border-radius: 18px;
+  }
+
+  [data-look='e'] .course-finder--e > .ff-page-header {
+    padding: 2rem 1.1rem 0;
+  }
+
+  [data-look='e'] .course-finder--e > .ff-page-header + .ff-panel {
+    width: calc(100% - 1.5rem);
+    margin: 0 0.75rem 1rem;
+  }
+
+  [data-look='e'] .course-finder--e .course-finder__search {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+
+
+  [data-look='e'] .cf-tile {
+    min-height: 170px;
+  }
+
+  [data-look='e'] .cf-steps__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Results: dark cards with depth, a gold rating, cream course names. */

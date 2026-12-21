@@ -15,6 +15,8 @@ import { useAuth } from '../Auth/AuthContext';
 import { CourseSearchResult } from '../Trips/planTripCourse';
 import { useCourseSearch } from './useCourseSearch';
 import { useStartRound } from './useStartRound';
+import CourseFinderStart from './CourseFinderStart';
+import { currentLook } from '../../utils/look';
 import {
   CourseRatingFilter,
   CourseSortMode,
@@ -39,6 +41,12 @@ const CourseFinder: React.FC = () => {
 
   const visibleCourses = filterAndSortCourses(courses, ratingFilter, sortMode);
 
+  const lookE = currentLook() === 'e';
+  const searchCity = (next: string) => {
+    setCity(next);
+    void search(next);
+  };
+
   const handleSearch = (e: FormEvent) => {
     e.preventDefault();
     void search(city);
@@ -61,7 +69,8 @@ const CourseFinder: React.FC = () => {
   };
 
   return (
-    <div className="course-finder">
+    <div className={`course-finder${lookE ? ' course-finder--e' : ''}`}>
+      {lookE && <div className="cf-hero" aria-hidden="true" />}
       <PageHeader title="Find a course" />
 
       <Panel aria-label="Search courses by city">
@@ -90,6 +99,8 @@ const CourseFinder: React.FC = () => {
           </p>
         )}
       </Panel>
+
+      {lookE && !hasSearched && !loading && <CourseFinderStart onPick={searchCity} disabled={loading} />}
 
       {loading && <Notice>Searching nearby fairways…</Notice>}
 
