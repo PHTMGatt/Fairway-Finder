@@ -2719,3 +2719,133 @@
   border-top-color: rgba(255, 255, 255, 0.12);
   color: #bcb6a9;
 }
+
+/* =====================================================================
+   Rollout (Bryen 2026-12-21: GOOD on pass 7, "roll this exact system onto every remaining page").
+   Locked and NOT touched here: Home, Play, Log In / Sign Up / Reset, the sidebar and its footer,
+   the sample-round pill, the cream. Scope: every other page (My Rounds, round page, Plan Ahead,
+   Weather, Handicap, Directions, account, 404).
+   One system: the cream page; ink text on the cream; glossy black cards with light text; no white or
+   cream panels; no blue.
+   ===================================================================== */
+
+/* Text sitting straight on the cream: ink. */
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .app-content {
+  --ff-text: #1e1c17;
+  --ff-muted: #554e40; /* on the cream 6.4:1 or more */
+  --ff-muted-2: #5f5747;
+  --ff-line: rgba(30, 28, 23, 0.16);
+  --ff-line-strong: rgba(30, 28, 23, 0.32);
+  --ff-green: #11713f; /* on the cream 4.9:1 or more */
+  color: var(--ff-text);
+}
+
+/* Every dark surface goes back to light text. */
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .ff-panel,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .ff-page-header,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .ff-notice:not(.ff-notice--danger):not(.ff-notice--success),
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .trip-card,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .trip-list__empty,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .handicap-help,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .handicap-empty,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .error-page {
+  --ff-text: #f4f1ea;
+  --ff-muted: #bcb6a9; /* on the card 9.4:1 */
+  --ff-muted-2: #a19b8e;
+  --ff-line: rgba(255, 255, 255, 0.12);
+  --ff-line-strong: rgba(255, 255, 255, 0.26);
+  --ff-green: #35d77d;
+  --ff-bg-soft: #1b1d1c;
+  color: var(--ff-text);
+}
+
+/* The one card: glossy black, no plate. The weather result keeps its photo card. */
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .ff-panel:not(.ff-panel .ff-panel):not(.weather-page > .ff-panel:last-child),
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .error-page {
+  border: 0;
+  border-radius: var(--sys-radius);
+  background: var(--sys-card);
+  box-shadow: var(--sys-card-gloss), 0 22px 46px rgba(40, 26, 8, 0.24);
+}
+
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .ff-panel .ff-input,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .ff-panel select.ff-input {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: #1b1d1c;
+  color: #f4f1ea;
+}
+
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .ff-panel .ff-btn--primary {
+  border-color: #35d77d;
+  background: #35d77d;
+  color: #04130b;
+}
+
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .ff-panel .ff-btn--secondary {
+  border-color: rgba(236, 205, 166, 0.55);
+  background: transparent;
+  color: #f6efe3;
+}
+
+/* Notices and help on the cream: small glossy black cards. */
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .ff-notice:not(.ff-notice--danger):not(.ff-notice--success),
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .handicap-help {
+  border: 0;
+  border-radius: 14px;
+  background: var(--sys-card);
+  box-shadow: var(--sys-card-gloss), 0 12px 28px rgba(40, 26, 8, 0.18);
+}
+
+/* No cream panels: empty states and the round summary become black cards. */
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .trip-list__empty,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .handicap-empty {
+  border: 0;
+  background: var(--sys-card);
+  color: #bcb6a9;
+  box-shadow: var(--sys-card-gloss), 0 18px 40px rgba(40, 26, 8, 0.22);
+}
+
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .trip-list__empty strong,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .trip-list__empty h2,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .trip-list__empty h3,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .handicap-empty strong {
+  color: #f4f1ea;
+}
+
+[data-look='e'] .scorecard__summary {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+[data-look='e'] .scorecard__summary span {
+  color: #bcb6a9;
+}
+
+[data-look='e'] .scorecard__summary strong {
+  color: #ffffff;
+}
+
+[data-look='e'] .scorecard__summary small {
+  color: var(--lk-touch); /* gold on the card 8.5:1 */
+}
+
+[data-look='e'] .scorecard__mode[aria-selected='true'] {
+  background: #35d77d;
+  color: #04130b;
+}
+
+/* Headings on the cream (My Rounds, account). */
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .saved-trips__board > h2,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .dashboard__content > h2 {
+  color: #1e1c17;
+}
+
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .saved-trips__board > p,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .dashboard__content > p {
+  color: #554e40;
+}
+
+/* 404: the black card, centred on the cream. */
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .error-page__info {
+  color: #bcb6a9;
+}
