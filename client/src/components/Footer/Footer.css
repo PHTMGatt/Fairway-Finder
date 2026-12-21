@@ -13,45 +13,11 @@
   text-align: center;
 }
 
-.footer__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ff-space-3) var(--ff-space-6);
-  margin-bottom: var(--ff-space-3);
-}
-
 .footer__brand {
-  margin: 0;
+  margin: 0 0 var(--ff-space-1);
   font-size: 0.95rem;
   font-weight: 850;
   letter-spacing: 0.1em;
+  text-align: center;
   text-transform: uppercase;
-}
-
-.footer__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--ff-space-2);
-}
-
-.footer__link {
-  display: inline-flex;
-  min-height: var(--ff-tap);
-  align-items: center;
-  padding: 0 var(--ff-space-2);
-  color: inherit;
-  font-size: 0.9rem;
-  font-weight: 650;
-  text-decoration: none;
-}
-
-.footer__link:hover {
-  text-decoration: underline;
-}
-
-.footer__link:focus-visible {
-  outline: 3px solid rgba(53, 215, 125, 0.55);
-  outline-offset: 2px;
 }

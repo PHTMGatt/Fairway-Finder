@@ -2152,3 +2152,10 @@
   color: #ffd4d4;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
 }
+
+/* Footer (Bryen 2026-12-21: a deeper, richer blue; wordmark and copyright only). */
+[data-look='e'] .app-layout .footer {
+  background: linear-gradient(180deg, #9cc3e6 0%, #7fafd9 100%);
+  color: #0f2a40; /* 8.0:1 at the top, 6.3:1 at the bottom */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 30px rgba(31, 59, 82, 0.18);
+}
