@@ -1875,4 +1875,12 @@
   [data-look='e'] .app-layout:has(.auth-page) {
     --sys-plate-offset: 8px;
   }
+
+  [data-look='e'] .app-layout:has(.auth-page) .auth-page {
+    padding-top: 7rem;
+  }
+
+  [data-look='e'] .app-layout:has(.auth-page) .auth-page > .auth-card.ff-panel {
+    padding: 1.25rem;
+  }
 }
