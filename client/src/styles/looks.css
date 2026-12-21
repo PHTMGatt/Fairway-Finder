@@ -2629,3 +2629,93 @@
     font-size: 0.75rem;
   }
 }
+
+/* =====================================================================
+   Pass 7 (Bryen 2026-12-21). Locked as GOOD: the sidebar footer and Play.
+   1. "See a sample round" is a glossy black pill with a sand outline; no blue anywhere.
+   2. Log in / sign up / reset: the form card is the glossy black card (as on Home) on the cream,
+      with light text and dark inputs. The sunset photo cap with the title stays.
+   ===================================================================== */
+[data-look='e'] .home__hero .home__guest .home__btn.home__btn--guest {
+  border: 1px solid rgba(236, 205, 166, 0.75); /* sand outline, ties to the page */
+  border-radius: var(--ff-radius-pill);
+  background: linear-gradient(180deg, #2b2e2c 0%, #121413 55%, #0b0c0c 100%);
+  color: #f6efe3;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 8px 22px rgba(0, 0, 0, 0.35);
+}
+
+[data-look='e'] .home__hero .home__guest .home__btn.home__btn--guest:hover:not(:disabled) {
+  border-color: #ecc9a0;
+  background: linear-gradient(180deg, #353936 0%, #181a19 55%, #0e0f0f 100%);
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page > .auth-card {
+  --ff-text: #f4f1ea;
+  --ff-muted: #bcb6a9; /* on the card 9.4:1 */
+  --ff-muted-2: #948e81;
+  --ff-bg-soft: #1b1d1c;
+  --ff-line: rgba(255, 255, 255, 0.12);
+  --ff-line-strong: rgba(255, 255, 255, 0.26);
+  --ff-green: #35d77d;
+  --ff-focus-ring: rgba(53, 215, 125, 0.35);
+  --ff-danger-bg: rgba(66, 22, 22, 0.9);
+  --ff-danger-line: rgba(228, 102, 102, 0.32);
+  --ff-danger-text: #ffd4d4;
+  --ff-success-bg: rgba(14, 58, 34, 0.9);
+  --ff-success-line: rgba(53, 215, 125, 0.32);
+  --ff-success-text: #d3f7e1;
+  color: var(--ff-text);
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page > .auth-card.ff-panel {
+  background: var(--sys-card);
+  box-shadow: var(--sys-card-gloss), 0 26px 54px rgba(40, 26, 8, 0.3);
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .ff-input {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: #1b1d1c;
+  color: #f4f1ea;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .ff-input::placeholder {
+  color: #948e81; /* on the input 5.2:1 */
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .ff-btn--primary {
+  border-color: #35d77d;
+  background: #35d77d;
+  color: #04130b;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .ff-btn--primary:hover:not(:disabled) {
+  background: #4ee391;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .ff-btn--secondary {
+  border-color: rgba(236, 205, 166, 0.6);
+  background: transparent;
+  color: #f6efe3;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .ff-btn--text {
+  color: #6fe3a3;
+}
+
+/* Guest box: a dark inset with the sand outline (was baby blue). */
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .auth-demo-callout {
+  border: 1px solid rgba(236, 205, 166, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f4f1ea;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .auth-demo-callout span {
+  color: #bcb6a9;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .auth-divider {
+  border-top-color: rgba(255, 255, 255, 0.12);
+  color: #bcb6a9;
+}
