@@ -91,6 +91,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0 # the commits of a pull request are scanned too
 
       - name: Install gitleaks (pinned, checksum-verified)
         run: |
@@ -105,6 +107,14 @@ jobs:
 
       - name: Secret scan (working tree)
         run: gitleaks dir . --config .gitleaks.toml --redact --no-banner --verbose
+
+      # A secret added in one commit and removed in the next is still public. The tree scan can't see it.
+      - name: Secret scan (every commit of the pull request)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: gitleaks git . --config .gitleaks.toml --redact --no-banner --verbose --log-opts="$BASE..$HEAD"
 
       - name: Secret scan catches the fixture
         run: |

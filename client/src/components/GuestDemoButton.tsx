@@ -12,12 +12,6 @@ import {
 } from './GuestDemoButton.utils';
 import './GuestDemoButton.css';
 
-interface StartGuestSessionData {
-  startGuestSession?: {
-    token?: string | null;
-  } | null;
-}
-
 interface GuestDemoButtonProps {
   className?: string;
   destination?: string;
@@ -37,7 +31,7 @@ const GuestDemoButton: React.FC<GuestDemoButtonProps> = ({
   openSampleRound = false,
 }) => {
   const client = useApolloClient();
-  const [startGuestSession, { loading }] = useMutation<StartGuestSessionData>(START_GUEST_SESSION);
+  const [startGuestSession, { loading }] = useMutation(START_GUEST_SESSION);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { refreshAuth } = useAuth();
   const navigate = useNavigate();
@@ -48,7 +42,7 @@ const GuestDemoButton: React.FC<GuestDemoButtonProps> = ({
       await startGuestAndGo(
         {
           startGuestSession,
-          login: (token) => Auth.login(token),
+          login: Auth.login,
           refreshAuth,
           navigate,
           findRound: openSampleRound

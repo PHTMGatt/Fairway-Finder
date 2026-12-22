@@ -52,7 +52,7 @@ before(async () => {
     email: 'course-owner@example.com',
     password: 'goodpass1',
   });
-  user = (query, variables) => api.gql(query, variables, { token: login.data.login.token });
+  user = (query, variables) => api.gql(query, variables, { token: login.session?.token });
 });
 
 after(async () => {

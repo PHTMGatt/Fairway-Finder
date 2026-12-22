@@ -245,12 +245,6 @@
   background: #0e6436;
 }
 
-[data-look='e'] .auth-page .auth-demo-callout {
-  padding: var(--ff-space-4);
-  border-radius: 14px;
-  background: #efe5d2;
-}
-
 @media (prefers-reduced-motion: reduce) {
   [data-look='e'] .auth-page > .ff-page-header,
   [data-look='e'] .auth-page > .auth-card {
@@ -1300,12 +1294,6 @@
   color: #1c2a36;
 }
 
-[data-look='e'] .app-layout:has(.auth-page) .auth-page .auth-demo-callout {
-  padding: var(--ff-space-4);
-  border-radius: 14px;
-  background: #d6eaf8;
-}
-
 @media (prefers-reduced-motion: reduce) {
   [data-look='e'] .app-layout:has(.auth-page) .auth-page {
     animation: none;
@@ -1374,10 +1362,6 @@
   background: linear-gradient(180deg, #ffffff 0%, #d6eaf8 100%);
   color: #1f3b52; /* on the blue: 10.9:1 */
   box-shadow: 0 10px 30px rgba(31, 59, 82, 0.12);
-}
-
-[data-look='e'] .app-layout .footer a {
-  color: #1d5f8f;
 }
 
 /* =====================================================================
@@ -1482,10 +1466,6 @@
 [data-look='e'] .app-layout .footer {
   margin-top: var(--ff-space-6);
   padding: 1.75rem clamp(1.25rem, 3vw, 2.25rem) 1.25rem;
-}
-
-[data-look='e'] .app-layout .footer a {
-  color: #1d4f78;
 }
 
 /* =====================================================================
@@ -2053,6 +2033,13 @@
     font-size: 0.72rem;
   }
 
+  [data-look='e'] .app-layout .nav-side__legal-link {
+    display: inline-block;
+    padding: 0.35rem 0;
+    color: #a9bcb0;
+    font-size: 0.72rem;
+  }
+
   [data-look='e'] .app-layout .nav-side__foot {
     margin-bottom: -0.35rem;
   }
@@ -2239,17 +2226,6 @@
 
 [data-look='e'] .app-layout:has(.auth-page) .auth-page .ff-btn--text {
   color: #6fe3a3;
-}
-
-/* Guest box: a dark inset with the sand outline (was baby blue). */
-[data-look='e'] .app-layout:has(.auth-page) .auth-page .auth-demo-callout {
-  border: 1px solid rgba(236, 205, 166, 0.28);
-  background: rgba(255, 255, 255, 0.04);
-  color: #f4f1ea;
-}
-
-[data-look='e'] .app-layout:has(.auth-page) .auth-page .auth-demo-callout span {
-  color: #bcb6a9;
 }
 
 [data-look='e'] .app-layout:has(.auth-page) .auth-page .auth-divider {

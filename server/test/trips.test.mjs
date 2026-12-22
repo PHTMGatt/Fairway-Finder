@@ -9,7 +9,7 @@ let db, api, Trip, alice, bob;
 const ADD_TRIP = `mutation($input: TripInput!) { addTrip(input: $input) { _id name } }`;
 const TRIP = `query($id: ID!) { trip(id: $id) { _id name players { name total } } }`;
 
-const loginAs = async (email, password) => (await api.gql(LOGIN, { email, password })).data.login.token;
+const loginAs = async (email, password) => (await api.gql(LOGIN, { email, password })).session?.token;
 const asUser = (token) => (query, variables) => api.gql(query, variables, { token });
 
 before(async () => {

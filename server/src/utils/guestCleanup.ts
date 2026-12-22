@@ -1,5 +1,6 @@
 // server/src/utils/guestCleanup.ts
 
+import { safeMessage } from './safeLog.js';
 import Profile from '../models/Profile.js';
 import Trip from '../models/Trip.js';
 
@@ -42,7 +43,7 @@ export const startGuestCleanup = () => {
         console.log(`🧹 Guest cleanup removed ${profiles} expired guest profile(s) and ${trips} trip(s)`);
       }
     } catch (err) {
-      console.error('❌ Guest cleanup failed:', err instanceof Error ? err.message : err);
+      console.error('❌ Guest cleanup failed:', safeMessage(err));
     }
   };
   void run();

@@ -7,7 +7,7 @@ import { dist, startTestDb, startGraphQL, LOGIN } from './helpers.mjs';
 
 let db, api, Profile, Trip, sweepExpiredGuests;
 
-const START = `mutation { startGuestSession { token profile { _id name email isGuest expiresAt } } }`;
+const START = `mutation { startGuestSession { expiresAt profile { _id name email isGuest expiresAt } } }`;
 const ME = `query { me { _id isGuest expiresAt trips { _id name date courses { name source address location { lat lng } rating courseRating slope } } } }`;
 const TRIP = `query($id: ID!) { trip(id: $id) { _id name date courses { name source address location { lat lng } rating courseRating slope } players { name score total handicap } } }`;
 const RESET = `mutation { resetGuestDemo { _id isGuest expiresAt } }`;
@@ -19,7 +19,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 const startGuest = async (ip) => {
   const res = await api.gql(START, {}, ip ? { ip } : {});
-  return { ...res.data?.startGuestSession, error: res.error };
+  return { ...res.data?.startGuestSession, token: res.session?.token, error: res.error };
 };
 
 before(async () => {
@@ -49,11 +49,11 @@ test('startGuestSession creates a 24h guest and a token that ends with it', asyn
   assert.ok(Math.abs(expiresAt - (before + DAY_MS)) < 5000, 'expires ~24h from now');
   const { exp, data } = jwt.decode(token);
   assert.equal(exp, Math.floor(expiresAt / 1000), 'token expires exactly when the guest does');
-  assert.equal(data.isGuest, true);
+  assert.equal(data._id, profile._id);
 
   const stored = await Profile.findById(profile._id).select('+password').lean();
   assert.equal(stored.isGuest, true);
-  assert.match(stored.password, /^\$2[aby]\$10\$/);
+  assert.match(stored.password, /^\$2[aby]\$12\$/);
 
   const me = await api.gql(ME, {}, { token });
   assert.equal(me.data?.me?.isGuest, true);
@@ -102,7 +102,7 @@ test('new guests start with one isolated seeded demo trip', async () => {
 test('permanent accounts report isGuest false and no expiry', async () => {
   await Profile.create({ name: 'Perm', email: 'perm@example.com', password: 'goodpass1' });
   const login = await api.gql(LOGIN, { email: 'perm@example.com', password: 'goodpass1' });
-  const me = await api.gql(ME, {}, { token: login.data.login.token });
+  const me = await api.gql(ME, {}, { token: login.session?.token });
   assert.equal(me.data?.me?.isGuest, false);
   assert.equal(me.data?.me?.expiresAt, null);
 });
@@ -185,10 +185,10 @@ test('resetGuestDemo removes only that guest data and restores the canonical see
 test('permanent users cannot reset demo data and their trips are untouched', async () => {
   const profile = await Profile.create({ name: 'ResetPerm', email: 'resetperm@example.com', password: 'goodpass1' });
   const login = await api.gql(LOGIN, { email: profile.email, password: 'goodpass1' });
-  const added = await api.gql(ADD_TRIP, tripInput('Permanent reset guard'), { token: login.data.login.token });
+  const added = await api.gql(ADD_TRIP, tripInput('Permanent reset guard'), { token: login.session?.token });
   assert.equal(added.error, null);
 
-  const reset = await api.gql(RESET, {}, { token: login.data.login.token });
+  const reset = await api.gql(RESET, {}, { token: login.session?.token });
   assert.equal(reset.error?.message, 'Demo reset is only available in Demo Mode');
 
   const storedProfile = await Profile.findById(profile._id).lean();
@@ -199,7 +199,7 @@ test('permanent users cannot reset demo data and their trips are untouched', asy
 test('permanent users have no trip limit and their trips carry no guest fields', async () => {
   const login = await api.gql(LOGIN, { email: 'perm@example.com', password: 'goodpass1' });
   for (let i = 1; i <= 4; i++) {
-    assert.equal((await api.gql(ADD_TRIP, tripInput(`Perm trip ${i}`), { token: login.data.login.token })).error, null);
+    assert.equal((await api.gql(ADD_TRIP, tripInput(`Perm trip ${i}`), { token: login.session?.token })).error, null);
   }
   const trip = await Trip.collection.findOne({ name: 'Perm trip 4' });
   assert.ok(!('isGuest' in trip) && !('expiresAt' in trip));

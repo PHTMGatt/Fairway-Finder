@@ -26,6 +26,7 @@ export const seedGuestDemoTrip = async (profile: ProfileDoc): Promise<TripDoc> =
   const expiresAt = requireActiveGuest(profile);
 
   const trip = await Trip.create({
+    owner: profile._id,
     name: 'Fairway Finder Demo Round',
     date: demoDate(),
     courses: [

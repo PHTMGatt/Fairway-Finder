@@ -1,5 +1,5 @@
 import React, { useState, ChangeEvent, FormEvent } from 'react';
-import { Navigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@apollo/client';
 import Auth from '../../utils/auth';
 import { ADD_PROFILE } from '../../utils/mutations';
@@ -27,6 +27,9 @@ const Signup: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { data: authOptions } = useQuery(QUERY_AUTH_OPTIONS);
   const emailCodes = Boolean(authOptions?.authOptions?.emailCodes);
+  const navigate = useNavigate();
+  // Asked once: after signing up, the form that did it picks the page.
+  const [alreadyIn] = useState(Auth.loggedIn);
   const [useInvite, setUseInvite] = useState(Boolean(searchParams.get('invite')));
 
   // Note; Apollo mutation for creating a new profile
@@ -61,10 +64,9 @@ const Signup: React.FC = () => {
       const { data } = await addProfile({
         variables: { input: { ...formValues, inviteCode: inviteCode.trim() } },
       });
-      const token = data?.addProfile?.token;
-      if (token) {
-        Auth.login(token);   // Note; Save token to localStorage
+      if (Auth.login(data?.addProfile)) {
         refreshAuth();       // Note; Update context to logged-in
+        navigate('/saved-trips', { replace: true });
       } else {
         setErrorMessage('Signup failed.');
       }
@@ -76,7 +78,7 @@ const Signup: React.FC = () => {
   };
 
   // Note; Redirect if already authenticated
-  if (Auth.loggedIn()) {
+  if (alreadyIn) {
     return <Navigate to="/saved-trips" replace />;
   }
 
@@ -153,6 +155,9 @@ const Signup: React.FC = () => {
         )}
         <p className="auth-note">
           Already have an account? <Button to="/login" variant="text">Log in</Button>
+        </p>
+        <p className="auth-note">
+          What we store and why: <Button to="/privacy" variant="text">Privacy</Button>
         </p>
       </Panel>
     </div>

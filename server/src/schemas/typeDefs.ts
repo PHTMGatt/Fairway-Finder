@@ -19,10 +19,11 @@ export default `
   }
 
   """
-  Authentication payload: JWT plus the authenticated profile.
+  A finished login. The login itself is an HttpOnly cookie, which page scripts can't read.
   """
   type Auth {
-    token: ID!
+    "When this login ends (ISO 8601)."
+    expiresAt: String!
     profile: Profile
   }
 
@@ -147,11 +148,11 @@ export default `
 
     "Start an email-code sign-up. Always returns true (never reveals whether the email is registered)."
     requestSignupCode(input: SignupInput!): Boolean!
-    "Finish sign-up with the emailed 6-digit code and the password chosen at sign-up; returns a login token."
+    "Finish sign-up with the emailed 6-digit code and the password chosen at sign-up; signs this browser in."
     verifyEmail(email: String!, code: String!, password: String!): Auth
     "Email a password-reset code. Always returns true."
     requestPasswordReset(email: String!): Boolean!
-    "Set a new password with the emailed code; returns a login token."
+    "Set a new password with the emailed code; signs this browser in and every other device out."
     resetPassword(email: String!, code: String!, password: String!): Auth
     login(email: String!, password: String!): Auth
 
@@ -159,6 +160,18 @@ export default `
     Start an anonymous Guest Demo: a temporary account seeded with fake sample data and deleted after 24 hours.
     """
     startGuestSession: Auth
+
+    "Sign this browser out."
+    logout: Boolean!
+    "Change the password; every other device is signed out."
+    changePassword(currentPassword: String!, password: String!): Auth
+    "Sign out every other device."
+    signOutEverywhere: Auth
+    """
+    Delete the logged-in account for good, with all its trips, players, scores and saved places.
+    Permanent accounts confirm with their password; a guest doesn't have one.
+    """
+    deleteAccount(password: String): Boolean!
 
     """
     Reset only the currently authenticated Guest Demo account to its canonical fake sample data.

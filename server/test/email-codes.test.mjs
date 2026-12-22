@@ -14,9 +14,9 @@ const lastCode = (to) => {
 };
 
 const REQUEST = `mutation($input: SignupInput!) { requestSignupCode(input: $input) }`;
-const VERIFY = `mutation($e: String!, $c: String!, $p: String!) { verifyEmail(email: $e, code: $c, password: $p) { token profile { email } } }`;
+const VERIFY = `mutation($e: String!, $c: String!, $p: String!) { verifyEmail(email: $e, code: $c, password: $p) { expiresAt profile { email } } }`;
 const FORGOT = `mutation($e: String!) { requestPasswordReset(email: $e) }`;
-const RESET = `mutation($e: String!, $c: String!, $p: String!) { resetPassword(email: $e, code: $c, password: $p) { token } }`;
+const RESET = `mutation($e: String!, $c: String!, $p: String!) { resetPassword(email: $e, code: $c, password: $p) { expiresAt } }`;
 
 before(async () => {
   db = await startTestDb('ff_email_codes');
@@ -55,15 +55,15 @@ test('sign-up: code emailed, login blocked until verified, wrong codes lock out,
   assert.notEqual(stored.codeHash, code, 'only a hash is stored');
 
   const blocked = await call(LOGIN, { email, password: 'birdie1234' });
-  assert.match(blocked.error.message, /Check your email/);
+  assert.equal(blocked.error.message, 'Invalid email or password');
 
   const wrong = code === '000000' ? '111111' : '000000';
   const first = await call(VERIFY, { e: email, c: wrong, p: 'birdie1234' });
-  assert.match(first.error.message, /isn't right/);
+  assert.match(first.error.message, /wrong or expired/);
 
   const ok = await call(VERIFY, { e: email, c: code, p: 'birdie1234' });
   assert.equal(ok.error, null);
-  assert.ok(ok.data.verifyEmail.token);
+  assert.ok(ok.session?.token);
   assert.equal(await EmailCode.countDocuments({ email }), 0, 'code consumed');
 
   const login = await call(LOGIN, { email, password: 'birdie1234' });
@@ -80,7 +80,7 @@ test('five wrong codes lock the code; resend is rate limited for 60 seconds', as
   const wrong = code === '123456' ? '654321' : '123456';
   for (let i = 0; i < 5; i += 1) await call(VERIFY, { e: email, c: wrong, p: 'birdie1234' });
   const after5 = await call(VERIFY, { e: email, c: code, p: 'birdie1234' });
-  assert.match(after5.error.message, /Too many wrong codes/);
+  assert.match(after5.error?.message, /wrong or expired/, 'the right code is refused too');
 
   const again = await call(REQUEST, { input: { name: 'Locked', email, password: 'birdie1234' } });
   assert.match(again.error.message, /Wait \d+ seconds/);
@@ -131,7 +131,7 @@ test('a password reset signs out every login from before it', async () => {
   await call(FORGOT, { e: email });
   const reset = await call(RESET, { e: email, c: lastCode(email), p: 'newpass456' });
   assert.equal((await me(stolen)).error.extensions.code, 'UNAUTHENTICATED');
-  assert.equal((await me(reset.data.resetPassword.token)).data.me.email, email, 'the new login works');
+  assert.equal((await me(reset.session?.token)).data.me.email, email, 'the new login works');
 });
 
 test('the reset answer does not wait for the mail server, or fail with it', async () => {
@@ -202,4 +202,18 @@ test('sign-up answers do not reveal which addresses have an account', async () =
   // ...and so does asking twice in a row.
   assert.equal(await ask('NewName1', 'member@example.com'), await ask('NewName2', 'stranger@example.com'));
   assert.equal(await ask('NewName1', 'member@example.com'), await ask('NewName2', 'stranger@example.com'));
+  // Trying the password just chosen, or asking for the same name again, tells nothing either.
+  const tryLogin = async (email) => (await call(LOGIN, { email, password: 'birdie1234' })).error.message;
+  assert.equal(await tryLogin('member@example.com'), await tryLogin('stranger@example.com'));
+  assert.equal(await ask('NewName1', 'third@example.com'), await ask('NewName2', 'fourth@example.com'));
+});
+
+test('two people can ask for one username; the first to finish gets it', async () => {
+  const [a, b] = ['first@example.com', 'second@example.com'];
+  for (const email of [a, b]) assert.equal((await call(REQUEST, { input: { name: 'SameName', email, password: 'birdie1234' } })).error, null);
+  assert.equal((await call(VERIFY, { e: b, c: lastCode(b), p: 'birdie1234' })).error, null);
+  assert.match((await call(VERIFY, { e: a, c: lastCode(a), p: 'birdie1234' })).error.message, /username was just taken/);
+  const kept = await Profile.findOne({ email: b }).lean();
+  assert.equal(kept.name, 'SameName');
+  assert.ok(!('pendingName' in kept));
 });

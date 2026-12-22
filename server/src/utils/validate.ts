@@ -13,6 +13,7 @@ export const LIMITS = {
   courseName: 150,
   courseDetail: 500, // Note; address and provider ids copied from the course search
   playerName: 40,
+  tripsPerAccount: 500,
   coursesPerTrip: 20,
   playersPerTrip: 24,
   hole: { min: 1, max: 18 },

@@ -1,5 +1,5 @@
 import React, { useState, ChangeEvent, FormEvent } from 'react';
-import { Navigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@apollo/client';
 import Auth from '../../utils/auth';
 import { LOGIN_USER } from '../../utils/mutations';
@@ -17,6 +17,9 @@ const Login: React.FC = () => {
 
   const [loginUser, { loading }] = useMutation(LOGIN_USER);
   const { refreshAuth } = useAuth();
+  const navigate = useNavigate();
+  // Asked once: after a sign-in here, whatever signed in (this form or the Guest button) picks the page.
+  const [alreadyIn] = useState(Auth.loggedIn);
   const reasonMessage = getLoginReasonMessage(searchParams.get('reason'));
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -37,10 +40,9 @@ const Login: React.FC = () => {
 
     try {
       const { data } = await loginUser({ variables: { email, password } });
-      const token = data?.login?.token;
-      if (token) {
-        Auth.login(token);
+      if (Auth.login(data?.login)) {
         refreshAuth();
+        navigate('/saved-trips', { replace: true });
       } else {
         setErrorMessage('Invalid credentials.');
       }
@@ -51,7 +53,7 @@ const Login: React.FC = () => {
     }
   };
 
-  if (Auth.loggedIn()) {
+  if (alreadyIn) {
     return <Navigate to="/saved-trips" replace />;
   }
 
@@ -95,20 +97,14 @@ const Login: React.FC = () => {
           <Button to="/signup" variant="text">Create account</Button>
         </p>
         <div className="auth-divider" aria-hidden="true">
-          <span>or skip the account</span>
+          <span>or</span>
         </div>
-        <div className="auth-demo-callout">
-          <div>
-            <strong>Play as a guest</strong>
-            <span>Private to this phone for 24 hours. No email or password.</span>
-          </div>
-          <GuestDemoButton
-            className="ff-btn ff-btn--secondary"
-            destination="/courses"
-            label="Start a round"
-            showNote={false}
-          />
-        </div>
+        <GuestDemoButton
+          className="ff-btn ff-btn--secondary ff-btn--block"
+          destination="/courses"
+          label="Guest"
+          showNote={false}
+        />
       </Panel>
     </div>
   );

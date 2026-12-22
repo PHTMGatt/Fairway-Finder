@@ -1,3 +1,4 @@
+import { safeMessage } from '../utils/safeLog.js';
 import { Router, Request, Response } from 'express';
 import { fetchWithTimeout as fetch } from '../services/http.js';
 
@@ -90,7 +91,7 @@ router.get(
     } catch (error) {
       console.error(
         'Location autocomplete failed:',
-        error instanceof Error ? error.message : error
+        safeMessage(error)
       );
       return res.status(502).json({ error: 'City suggestions are unavailable' });
     }

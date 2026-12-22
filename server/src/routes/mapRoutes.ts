@@ -1,5 +1,6 @@
 // server/src/routes/mapRoutes.ts
 
+import { safeMessage } from '../utils/safeLog.js';
 import { Router, Request, Response } from 'express';
 import { fetchWithTimeout as fetch } from '../services/http.js';
 
@@ -256,7 +257,7 @@ router.get(
     } catch (err) {
       console.error(
         'Directions proxy failed:',
-        err instanceof Error ? err.message : err
+        safeMessage(err)
       );
       return res.status(502).json({ error: 'Unable to calculate route right now' });
     }
@@ -514,7 +515,7 @@ router.get(
     } catch (err) {
       console.error(
         'Map places proxy failed:',
-        err instanceof Error ? err.message : err
+        safeMessage(err)
       );
       return res.status(502).json({ error: 'Unable to load nearby places right now' });
     }

@@ -7,9 +7,9 @@ export const fetchCourses = async (city: string): Promise<CourseSearchResult[]> 
   return response.json();
 };
 
-/** Courses around a phone position ("Start a round" from Home). */
+/** Courses around a phone position ("Start a round" from Home), sent to about 1 km: enough to find them. */
 export const fetchCoursesNear = async (lat: number, lng: number): Promise<CourseSearchResult[]> => {
-  const params = new URLSearchParams({ lat: lat.toFixed(4), lng: lng.toFixed(4) });
+  const params = new URLSearchParams({ lat: lat.toFixed(2), lng: lng.toFixed(2) });
   const response = await fetch(`/api/courses?${params.toString()}`);
   if (!response.ok) throw new Error('Failed to fetch courses');
   return response.json();

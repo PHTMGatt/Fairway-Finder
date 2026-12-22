@@ -45,33 +45,6 @@
   text-align: center;
 }
 
-.auth-demo-callout {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ff-space-3);
-}
-
-.auth-demo-callout > div {
-  flex: 1 1 220px;
-}
-
-/* The guest button (it starts the guest session) sizes to its label beside the text. */
-.auth-demo-callout > .guest-demo {
-  flex: 0 0 auto;
-  width: auto;
-}
-
-.auth-demo-callout strong,
-.auth-demo-callout span {
-  display: block;
-}
-
-.auth-demo-callout span {
-  color: var(--ff-muted);
-}
-
 /* One-time code: spaced digits. */
 .auth-input--code {
   font-weight: 800;
@@ -82,11 +55,6 @@
 @media (max-width: 599px) {
   .auth-page {
     width: calc(100% - 1.25rem);
-  }
-
-  .auth-demo-callout .ff-btn,
-  .auth-demo-callout > .guest-demo {
-    flex: 1 1 100%;
   }
 }
 

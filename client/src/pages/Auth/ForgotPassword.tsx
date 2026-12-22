@@ -20,7 +20,7 @@ const ForgotPassword: React.FC = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [requestReset, { loading: sending }] = useMutation(REQUEST_PASSWORD_RESET);
-  const [resetPassword, { loading: saving }] = useMutation(RESET_PASSWORD);
+  const [saveNew, { loading: saving }] = useMutation(RESET_PASSWORD);
   const { refreshAuth } = useAuth();
   const navigate = useNavigate();
 
@@ -51,10 +51,8 @@ const ForgotPassword: React.FC = () => {
       return;
     }
     try {
-      const { data } = await resetPassword({ variables: { email: email.trim(), code, password } });
-      const token = data?.resetPassword?.token;
-      if (!token) throw new Error('Could not reset the password.');
-      Auth.login(token);
+      const { data } = await saveNew({ variables: { email: email.trim(), code, password } });
+      if (!Auth.login(data?.session)) throw new Error('Could not reset the password.');
       refreshAuth();
       navigate('/me', { replace: true });
     } catch (err: unknown) {

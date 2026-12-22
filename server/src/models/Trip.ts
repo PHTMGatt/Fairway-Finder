@@ -46,6 +46,7 @@ export interface TripDoc extends Document {
   courses: CourseSubdoc[]
   players: PlayerSubdoc[]
   handicap?: number
+  owner?: Types.ObjectId
   isGuest?: boolean
   expiresAt?: Date
   createdAt: Date
@@ -97,6 +98,9 @@ const tripSchema = new Schema<TripDoc>(
     courses: { type: [courseSchema], default: [] },
     players: { type: [playerSchema], default: [] },
     handicap: { type: Number, default: null },
+    // Note; The profile that made it. Access still goes by profile.trips; this finds a trip whose link
+    // was lost, so deleting an account leaves nothing. Trips from before 2026-12-22 don't have it.
+    owner: { type: Schema.Types.ObjectId, ref: 'Profile', index: true, sparse: true },
     isGuest: { type: Boolean },
     expiresAt: { type: Date },
   },

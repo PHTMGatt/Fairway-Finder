@@ -64,26 +64,45 @@ Pipeline: the server tests now run as the red-team step at med and high (it was 
 
 **Accepted:** inline styles stay allowed in the content policy because Google Maps needs them (ZAP medium). Scores typed offline stay on the phone after logout, so a round is not lost; they hold player names and scores only.
 
+## Update 2026-12-22, third pass: personal data
+
+Bryen asked for the strongest protection the app can have, because it stores names, emails, places and golf trips. Every stored field, reader and lifetime was listed first; no path was found from one user to another's data. Added, each with tests:
+
+- **Delete account:** removes the profile, trips (with players, scores and places), email codes and invites at once. `utils/deleteAccount.ts`; the test looks through every collection for leftovers.
+- **Access tests for every operation:** `test/access.test.mjs` runs each query and mutation as a stranger, another user, a guest and a signed-out login. An operation without a row fails the test.
+- **The login moved from localStorage to a cookie** that page scripts can't read (`utils/session.ts`: HttpOnly, SameSite=Strict, `__Host-` and Secure over HTTPS). The answer no longer contains the token. Everyone signs in once more.
+- **Change password and sign out everywhere;** both, and a reset, end every other login (`sessionVersion`).
+- **Limits per address, not only per device:** 60 wrong passwords an hour and 20 codes a day, of which one device can use 10 and 8. Known and unknown addresses count and answer the same at login, sign-up and reset.
+- **Passwords:** bcrypt 12 (older hashes move up at login), and the most common ones are refused.
+- **Production refuses to start** with a login secret under 32 characters or a database link without TLS.
+- **Less leaves the server:** logs drop addresses, keys and places (`utils/safeLog.ts`); unexpected errors reach the client as one plain sentence; phone positions are rounded to about 1 km; the reset code is out of the email subject; used invites are removed after 30 days.
+- **In the app:** a privacy page and "Download my data".
+- **Pipeline:** secrets are searched in every commit of a pull request, and the browser-test packages are audited too.
+
+**A CodeQL false alarm, settled by naming.** It reported the account id and end time in `client/src/utils/auth.ts` as a stored password, because they came from calls named `changePassword` and `resetPassword`. The screens now call that answer `session`. What is stored did not change: `auth.test.ts` checks that no token or name gets in.
+
+**Known limits.** Rate limits live in memory, so a restart resets them. Someone with six or more devices can use up an address's password budget for an hour, and with three its codes for a day; people already signed in are not affected. Logging out clears the cookie on that device; to end a login that was copied, use "Sign out other devices". A tab left open during the deploy has to be reloaded once. Deleting an account can't remove a name someone else typed into their own trip, or copies in database backups.
+
 ## Checklist
 
 | # | Item | Status | Evidence |
 |---|---|---|---|
-| 1 | Authentication | PASS | JWT via the Authorization header only, with exp and iat: `server/src/utils/auth.ts:51,76`. Tests: `server/test/auth-token.test.mjs`, `login.test.mjs`. |
+| 1 | Authentication | PASS | Signed session in an HttpOnly cookie, 7 days at most: `server/src/utils/auth.ts`, `session.ts`. Tests: `server/test/auth-token.test.mjs`, `login.test.mjs`, `account.test.mjs`. |
 | 2 | API keys server-side | PASS | Places, Golf and mail keys are read from env in server code: `routes/courseRoutes.ts:9`, `golfRoutes.ts:13`, `utils/mailer.ts:20`. |
 | 3 | Database lockdown | PARTIAL | Atlas requires a login and TLS, but its access list includes `0.0.0.0/0` (seen 2026-12-22). Narrowing it to Render's outbound addresses is an owner decision. `test/db-safety.test.mjs` covers seeding and remote-target guards. |
 | 4 | HTTPS/TLS | PASS | The live site answers http with a 301 to https and sends HSTS (checked 2026-12-22). |
-| 5 | Password hashing | PASS | bcrypt in the model hook: `models/Profile.ts:97`; a timing-equalizing dummy hash on unknown users: `schemas/resolvers.ts:70,204`. |
+| 5 | Password hashing | PASS | bcrypt at strength 12 in the model hook (`models/Profile.ts`); unknown users and older hashes take the same time (`passwordMatches` in `schemas/resolvers.ts`). |
 | 6 | Server-side validation | PASS (partial) | Body capped at 100 KB (`server.ts:78`); signup/invite/code flows have tests (`invite-signup.test.mjs`, `email-codes.test.mjs`). No shared schema library. |
 | 7 | XSS prevention | PASS | No `dangerouslySetInnerHTML`, `innerHTML`, `eval` or `document.write` in `client/src`; the content policy blocks inline and eval scripts (`utils/securityHeaders.ts`). |
 | 8 | Audit logging without secrets | PASS | Every `console` call in `server/src` was read: names of missing settings, status codes and error messages only. Connection errors are replaced with a fixed message. The invite CLI prints the new code on purpose. |
 | 9 | Admin authorization | PASS | There are no admin routes or mutations; invites come only from a CLI script (`scripts/createInvite.ts`). |
 | 10 | Injection | PASS (partial) | Mongoose models and typed GraphQL inputs. All server routes and resolvers were read on 2026-12-22; query parameters are plain text only (`utils/plainQuery.ts`). Test: `hostile-requests.test.mjs`. |
-| 11 | Env/config security | PASS | `.env` gitignored, enforced by the new config gate; `runtimeEnvironment.ts:6` requires `MONGODB_URI` and `JWT_SECRET_KEY` (test: `runtime-environment.test.mjs`). `utils/emailCodes.ts:12` now throws if `JWT_SECRET_KEY` is unset (was a fixed-string fallback; test: `email-codes.test.mjs`). |
-| 12 | Rate limiting | PASS | Login, signup, guest and code limiters (`schemas/resolvers.ts:12`) and API-wide limiters (`server.ts:93-95`). Map lookups have their own hourly limit. Tests: `rate-limit.test.mjs`, `hostile-requests.test.mjs`. |
+| 11 | Env/config security | PASS | `.env` gitignored, enforced by the new config gate; `runtimeEnvironment.ts:6` requires `MONGODB_URI` and `JWT_SECRET_KEY`, and production also needs a 32-character secret and TLS (test: `private-output.test.mjs`, `runtime-environment.test.mjs`). `utils/emailCodes.ts:12` now throws if `JWT_SECRET_KEY` is unset (was a fixed-string fallback; test: `email-codes.test.mjs`). |
+| 12 | Rate limiting | PASS | Per address and per device. Login, signup, guest and code limiters (`schemas/resolvers.ts:12`) and API-wide limiters (`server.ts:93-95`). Map lookups have their own hourly limit. Tests: `rate-limit.test.mjs`, `hostile-requests.test.mjs`. |
 | 13 | CORS | PASS | Origin from `CLIENT_ORIGIN`, `false` in production when unset, never `*` (`server.ts:74,77`). |
 | 14 | Security headers / CSP | PASS | `utils/securityHeaders.ts`; tests in `security.test.mjs` and, in a real browser, `e2e/`. |
-| 15 | Session cookies | N/A | Bearer token auth. `credentials: true` in CORS is harmless without an allowed wildcard origin. |
-| 16 | CSRF | PASS | Header token, no cookie auth. |
+| 15 | Session cookies | PASS | `__Host-ff_session`: HttpOnly, Secure, SameSite=Strict, no domain (`utils/session.ts`). Test: `hostile-requests.test.mjs`. |
+| 16 | CSRF | PASS | SameSite=Strict, no foreign origin in CORS, and Apollo refuses requests a plain form could send. |
 | 17 | Password reset | PASS | Traced end to end: hashed single-use code, 15 minutes, 5 tries, same answer and timing for unknown addresses, and it signs out earlier logins. Tests: `email-codes.test.mjs`. |
 | 18 | File uploads | N/A | No upload route found. |
 | 19 | Price verification | N/A | No commerce. |
@@ -93,7 +112,7 @@ Pipeline: the server tests now run as the red-team step at med and high (it was 
 | 23 | Exposed files / source maps | PASS | Only `client/dist` is served; no source maps are built; dotfiles are not in it. Test: `static-files.test.mjs`. |
 | 24 | Git history secret scan | PASS | `security-med.yml` runs gitleaks over the full history nightly. |
 | 25 | Revoke/rotate plan | N/A | No leaked secret found. |
-| 26 | Full review (IDOR) | PASS | Every trip query and mutation goes through `requireOwnedTrip` or the caller's own profile; someone else's trip looks missing. Tests: `trips.test.mjs`. |
+| 26 | Full review (IDOR) | PASS | Every trip query and mutation goes through `requireOwnedTrip` or the caller's own profile; someone else's trip looks missing. Tests: `access.test.mjs` (every operation), `trips.test.mjs`. |
 | 27 | Rerun tests, report | PASS | Lint, build, 85 server and 65 client tests pass locally. |
 
 ## Outcome

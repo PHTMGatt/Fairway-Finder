@@ -3,6 +3,7 @@
 // The free key allows ~35 requests/day, so results are cached for a day,
 // inputs are validated, and upstream error bodies are never echoed to clients.
 
+import { safeMessage } from '../utils/safeLog.js';
 import express, { Request, Response } from 'express';
 import { fetchWithTimeout as fetch } from '../services/http.js';
 import { cacheKey, createTtlCache } from '../utils/ttlCache.js';
@@ -50,7 +51,7 @@ router.get('/golf/search', async (req: Request, res: Response) => {
     searchCache.set(key, data);
     return res.json(data);
   } catch (err) {
-    console.error('Golf API search proxy failed:', err instanceof Error ? err.message : err);
+    console.error('Golf API search proxy failed:', safeMessage(err));
     return res.status(502).json({ error: 'Course lookup is unavailable right now' });
   }
 });
@@ -74,7 +75,7 @@ router.get('/golf/:id', async (req: Request, res: Response) => {
     detailCache.set(id, data);
     return res.json(data);
   } catch (err) {
-    console.error('Golf API detail proxy failed:', err instanceof Error ? err.message : err);
+    console.error('Golf API detail proxy failed:', safeMessage(err));
     return res.status(502).json({ error: 'Course lookup is unavailable right now' });
   }
 });

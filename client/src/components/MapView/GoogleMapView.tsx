@@ -59,9 +59,10 @@ const GoogleMapView: React.FC<GoogleMapViewProps> = ({
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) =>
+          // Zoomed out this far, about 10 km is as good as the exact spot, which Google doesn't need.
           initWithCenter({
-            lat: position.coords.latitude,
-            lng: position.coords.longitude,
+            lat: Number(position.coords.latitude.toFixed(1)),
+            lng: Number(position.coords.longitude.toFixed(1)),
           }),
         () => initWithCenter({ lat: 43.8313, lng: -83.8415 })
       );

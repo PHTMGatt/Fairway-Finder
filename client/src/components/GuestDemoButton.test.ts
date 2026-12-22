@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import GuestDemoButton from './GuestDemoButton';
 import {
-  extractGuestToken,
   firstTripId,
   GUEST_DEMO_NOTE,
   getGuestDemoNavigation,
@@ -14,11 +13,6 @@ describe('Guest Demo control', () => {
     expect(GUEST_DEMO_NOTE).toBe(
       'Your isolated demo data is automatically deleted after 24 hours.'
     );
-  });
-
-  it('extracts the guest token from the GraphQL response', () => {
-    expect(extractGuestToken({ startGuestSession: { token: 'guest-token' } })).toBe('guest-token');
-    expect(extractGuestToken({})).toBeNull();
   });
 
   it('lands a new demo session on seeded My Trips and preserves explicit destinations', () => {
@@ -36,25 +30,27 @@ describe('Guest Demo control', () => {
 });
 
 describe('starting a guest session', () => {
-  it('creates the session, signs in with its token, then opens the destination', async () => {
+  it('creates the session, signs in with the answer, then opens the destination', async () => {
     const calls: string[] = [];
-    let session: string | null = null;
+    const answer = { expiresAt: '2026-12-22T00:00:00Z' };
+    let session: unknown = null;
     await startGuestAndGo(
       {
         startGuestSession: async () => {
           calls.push('mutation');
-          return { data: { startGuestSession: { token: 'guest-token' } } };
+          return { data: { startGuestSession: answer } };
         },
-        login: (token) => {
-          session = token;
+        login: (value) => {
+          session = value;
           calls.push('login');
+          return true;
         },
         refreshAuth: () => calls.push('refresh'),
         navigate: (to) => calls.push(`go ${to}`),
       },
       '/courses'
     );
-    expect(session).toBe('guest-token');
+    expect(session).toBe(answer);
     expect(calls).toEqual(['mutation', 'login', 'refresh', 'go /courses']);
   });
 
@@ -63,11 +59,11 @@ describe('starting a guest session', () => {
     await expect(
       startGuestAndGo({
         startGuestSession: async () => ({ data: {} }),
-        login: () => gone.push('login'),
+        login: (value) => Boolean(value),
         refreshAuth: () => gone.push('refresh'),
         navigate: () => gone.push('navigate'),
       })
-    ).rejects.toThrow('session token');
+    ).rejects.toThrow('guest session');
     expect(gone).toEqual([]);
   });
 });
@@ -78,8 +74,8 @@ describe('sample round opens directly', () => {
     return {
       calls,
       deps: {
-        startGuestSession: async () => ({ data: { startGuestSession: { token: 't' } } }),
-        login: () => undefined,
+        startGuestSession: async () => ({ data: { startGuestSession: {} } }),
+        login: () => true,
         refreshAuth: () => undefined,
         navigate: (to: string) => calls.push(to),
         findRound,

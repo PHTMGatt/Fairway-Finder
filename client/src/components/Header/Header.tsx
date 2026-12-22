@@ -133,6 +133,7 @@ const Header: React.FC = () => {
         <div className="nav-side__legal">
           <p className="nav-side__legal-brand">Fairway Finder</p>
           <p className="nav-side__legal-copy">&copy; {new Date().getFullYear()} Fairway Finder Golf Co.</p>
+          <Link to="/privacy" className="nav-side__legal-link">Privacy</Link>
         </div>
       </aside>
 
@@ -169,7 +170,7 @@ const Header: React.FC = () => {
           <div className="header__guest-copy">
             <strong className="header__demo-badge">Guest</strong>
             <span>
-              <span className="header__guest-private">Private to this phone · </span>
+              <span className="header__guest-private">Only you can see it · </span>
               Deletes{' '}
               {guestBanner.expiresAt.toLocaleString([], {
                 hour: 'numeric',
