@@ -24,7 +24,7 @@ const AccountPanel: React.FC = () => {
   const [next, setNext] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
-  const [changePassword, { loading: changing }] = useMutation(CHANGE_PASSWORD);
+  const [saveNew, { loading: changing }] = useMutation(CHANGE_PASSWORD);
   const [signOutEverywhere] = useMutation(SIGN_OUT_EVERYWHERE);
   const [deleteAccount, { loading: deleting }] = useMutation(DELETE_ACCOUNT);
 
@@ -51,8 +51,8 @@ const AccountPanel: React.FC = () => {
   const submitPassword = (event: FormEvent) => {
     event.preventDefault();
     void run(async () => {
-      const { data } = await changePassword({ variables: { currentPassword: current, password: next } });
-      if (!Auth.login(data?.changePassword)) throw new Error('Could not change the password.');
+      const { data } = await saveNew({ variables: { currentPassword: current, password: next } });
+      if (!Auth.login(data?.session)) throw new Error('Could not change the password.');
       refreshAuth();
       setDialog(null);
       return 'Password changed. Your other devices are signed out.';

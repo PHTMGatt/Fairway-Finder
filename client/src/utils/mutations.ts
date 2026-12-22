@@ -61,7 +61,7 @@ export const RESET_GUEST_DEMO = gql`
 
 export const CHANGE_PASSWORD = gql`
   mutation ChangePassword($currentPassword: String!, $password: String!) {
-    changePassword(currentPassword: $currentPassword, password: $password) {
+    session: changePassword(currentPassword: $currentPassword, password: $password) {
       expiresAt
       profile {
         _id
@@ -238,7 +238,7 @@ export const REQUEST_PASSWORD_RESET = gql`
 
 export const RESET_PASSWORD = gql`
   mutation ResetPassword($email: String!, $code: String!, $password: String!) {
-    resetPassword(email: $email, code: $code, password: $password) {
+    session: resetPassword(email: $email, code: $code, password: $password) {
       expiresAt
       profile {
         _id

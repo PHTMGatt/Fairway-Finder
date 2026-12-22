@@ -79,6 +79,8 @@ Bryen asked for the strongest protection the app can have, because it stores nam
 - **In the app:** a privacy page and "Download my data".
 - **Pipeline:** secrets are searched in every commit of a pull request, and the browser-test packages are audited too.
 
+**A CodeQL false alarm, settled by naming.** It reported the account id and end time in `client/src/utils/auth.ts` as a stored password, because they came from calls named `changePassword` and `resetPassword`. The screens now call that answer `session`. What is stored did not change: `auth.test.ts` checks that no token or name gets in.
+
 **Known limits.** Rate limits live in memory, so a restart resets them. Someone with six or more devices can use up an address's password budget for an hour, and with three its codes for a day; people already signed in are not affected. Logging out clears the cookie on that device; to end a login that was copied, use "Sign out other devices". A tab left open during the deploy has to be reloaded once. Deleting an account can't remove a name someone else typed into their own trip, or copies in database backups.
 
 ## Checklist
