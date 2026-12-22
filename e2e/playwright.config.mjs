@@ -16,6 +16,8 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${port}`,
     headless: true,
     trace: 'retain-on-failure',
+    // Cards fade in: without this, stills and contrast checks see a half-transparent page.
+    contextOptions: { reducedMotion: 'reduce' },
     // The reload-with-no-signal test turns it on; elsewhere it would hide requests from the stubs.
     serviceWorkers: 'block',
   },
