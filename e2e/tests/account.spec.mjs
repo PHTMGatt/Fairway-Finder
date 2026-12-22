@@ -71,7 +71,7 @@ test('a guest can delete the demo at once, and sees no password options', async 
   await page.goto('/login');
   await page.getByRole('button', { name: 'Guest', exact: true }).click();
   await page.waitForURL('**/courses');
-  await expect(page.getByText('Guest', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Guest', exact: true }), 'Play has loaded').toHaveCount(0);
   await page.goto('/me');
   await expect(row(page, 'Download my data')).toBeVisible();
   await expect(row(page, 'Change password')).toHaveCount(0);

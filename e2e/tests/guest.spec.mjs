@@ -14,6 +14,7 @@ test('Guest opens Play as a signed-in guest', async ({ page }) => {
   page.on('framenavigated', (frame) => opened.push(new URL(frame.url()).pathname));
   await guest.click();
   await page.waitForURL('**/courses');
+  await expect(guest, 'the Log in page is gone').toHaveCount(0);
   await expect(page.getByText('Guest', { exact: true })).toBeVisible();
   await page.waitForLoadState('networkidle');
   expect(new Set(opened), 'straight to Play, not by way of another page').toEqual(new Set(['/courses']));
