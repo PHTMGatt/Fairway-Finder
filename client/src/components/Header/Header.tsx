@@ -101,7 +101,7 @@ const Header: React.FC = () => {
   );
 
   const logoutButton = isLoggedIn && (
-    <button type="button" onClick={handleLogout} className="nav__logout">
+    <button type="button" onClick={handleLogout} className="nav__logout" aria-label="Log Out">
       <FaSignOutAlt aria-hidden="true" />
       <span>Log Out</span>
     </button>
@@ -169,7 +169,8 @@ const Header: React.FC = () => {
           <div className="header__guest-copy">
             <strong className="header__demo-badge">Guest</strong>
             <span>
-              Private to this phone · deleted{' '}
+              <span className="header__guest-private">Private to this phone · </span>
+              Deletes{' '}
               {guestBanner.expiresAt.toLocaleString([], {
                 hour: 'numeric',
                 minute: '2-digit',

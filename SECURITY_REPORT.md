@@ -38,36 +38,62 @@ CI is strict for client and root production dependencies and warns for the dev-o
 - The server audit step is now strict (the report-only setting was removed from the three callers).
 - Item 21 is PASS for high/critical. Still open for Bryen: confirm Render build uses a Node version that installs `bcrypt` 6 prebuilt binaries (it needs Node 18+), and eyeball email code delivery once after the next deploy.
 
+## Update 2026-12-22: the unverified items were checked
+
+Every item marked UNVERIFIED in November was traced in the code, on the live site or in Atlas. Three real problems turned up and are fixed here, with tests:
+
+- **A password reset left old logins working** for up to 7 days, so a stolen session survived the reset. A reset now signs out every earlier login (`passwordChangedAt`, checked in `getCurrentProfile`).
+- **Reset and sign-up answers were slower for registered addresses**, because they waited for the mail server. Codes are now sent after the answer, and a failed send is logged without the address or the code.
+- **Two scores entered at the same moment could overwrite each other** (the whole trip was loaded and saved). Each score is now one atomic write.
+
+Also new: a content policy that allows only this site and Google Maps, a size and depth limit on GraphQL queries, 404s for unknown API paths and old asset files, and browser tests that fail on any console error or blocked content.
+
+**Open, for the owner:** Atlas accepts connections from any address (`0.0.0.0/0`), so the database password is its only guard.
+
+## Update 2026-12-22, second pass: full review of the server
+
+The whole pipeline ran on `main` and `claude-forge`, every server file was read, and a local copy with a throwaway database was attacked. Fixed here, each with a test that failed first:
+
+- **Query parameters are validated once for every `/api` route** (`utils/plainQuery.ts`); anything but plain text is a 400.
+- **Map and directions lookups have an hourly limit** (100 per address) and a length cap, like the other paid lookups. All provider calls now have a time limit.
+- **An emailed sign-up code only finishes the sign-up it was asked for:** `verifyEmail` also checks the password chosen at sign-up.
+- **Sign-up answers no longer differ for registered addresses.**
+- **Course details stored with a trip have a length limit.**
+
+Pipeline: the server tests now run as the red-team step at med and high (it was skipped), and the API fuzz covers `/api`, not only `/health` and `/graphql`.
+
+**Accepted:** inline styles stay allowed in the content policy because Google Maps needs them (ZAP medium). Scores typed offline stay on the phone after logout, so a round is not lost; they hold player names and scores only.
+
 ## Checklist
 
 | # | Item | Status | Evidence |
 |---|---|---|---|
 | 1 | Authentication | PASS | JWT via the Authorization header only, with exp and iat: `server/src/utils/auth.ts:51,76`. Tests: `server/test/auth-token.test.mjs`, `login.test.mjs`. |
 | 2 | API keys server-side | PASS | Places, Golf and mail keys are read from env in server code: `routes/courseRoutes.ts:9`, `golfRoutes.ts:13`, `utils/mailer.ts:20`. |
-| 3 | Database lockdown | UNVERIFIED | Atlas settings. `test/db-safety.test.mjs` covers seeding and remote-target guards (`seeds/seed.ts:11-16`). |
-| 4 | HTTPS/TLS | PASS (partial) | `trust proxy` for Render (`server.ts:72`) and HSTS in production via `securityHeaders(NODE_ENV === 'production')`. Redirect is a Render setting, UNVERIFIED. |
+| 3 | Database lockdown | PARTIAL | Atlas requires a login and TLS, but its access list includes `0.0.0.0/0` (seen 2026-12-22). Narrowing it to Render's outbound addresses is an owner decision. `test/db-safety.test.mjs` covers seeding and remote-target guards. |
+| 4 | HTTPS/TLS | PASS | The live site answers http with a 301 to https and sends HSTS (checked 2026-12-22). |
 | 5 | Password hashing | PASS | bcrypt in the model hook: `models/Profile.ts:97`; a timing-equalizing dummy hash on unknown users: `schemas/resolvers.ts:70,204`. |
 | 6 | Server-side validation | PASS (partial) | Body capped at 100 KB (`server.ts:78`); signup/invite/code flows have tests (`invite-signup.test.mjs`, `email-codes.test.mjs`). No shared schema library. |
-| 7 | XSS prevention | UNVERIFIED | React client; `dangerouslySetInnerHTML` was not audited. |
-| 8 | Audit logging without secrets | UNVERIFIED | Console logging only; not reviewed for redaction. |
-| 9 | Admin authorization | UNVERIFIED | Invite creation is a CLI script (`scripts/createInvite.ts`), not an HTTP route. No admin routes seen. |
-| 10 | Injection | PASS (partial) | Mongoose models and typed GraphQL inputs. Not exhaustively reviewed. |
+| 7 | XSS prevention | PASS | No `dangerouslySetInnerHTML`, `innerHTML`, `eval` or `document.write` in `client/src`; the content policy blocks inline and eval scripts (`utils/securityHeaders.ts`). |
+| 8 | Audit logging without secrets | PASS | Every `console` call in `server/src` was read: names of missing settings, status codes and error messages only. Connection errors are replaced with a fixed message. The invite CLI prints the new code on purpose. |
+| 9 | Admin authorization | PASS | There are no admin routes or mutations; invites come only from a CLI script (`scripts/createInvite.ts`). |
+| 10 | Injection | PASS (partial) | Mongoose models and typed GraphQL inputs. All server routes and resolvers were read on 2026-12-22; query parameters are plain text only (`utils/plainQuery.ts`). Test: `hostile-requests.test.mjs`. |
 | 11 | Env/config security | PASS | `.env` gitignored, enforced by the new config gate; `runtimeEnvironment.ts:6` requires `MONGODB_URI` and `JWT_SECRET_KEY` (test: `runtime-environment.test.mjs`). `utils/emailCodes.ts:12` now throws if `JWT_SECRET_KEY` is unset (was a fixed-string fallback; test: `email-codes.test.mjs`). |
-| 12 | Rate limiting | PASS | Login, signup, guest and code limiters (`schemas/resolvers.ts:12`) and API-wide limiters (`server.ts:93-95`). Test: `rate-limit.test.mjs`. |
+| 12 | Rate limiting | PASS | Login, signup, guest and code limiters (`schemas/resolvers.ts:12`) and API-wide limiters (`server.ts:93-95`). Map lookups have their own hourly limit. Tests: `rate-limit.test.mjs`, `hostile-requests.test.mjs`. |
 | 13 | CORS | PASS | Origin from `CLIENT_ORIGIN`, `false` in production when unset, never `*` (`server.ts:74,77`). |
-| 14 | Security headers / CSP | PASS (partial) | `securityHeaders(...)` (`server.ts:76`); test `security.test.mjs`. Contents of the CSP were not re-reviewed here. |
+| 14 | Security headers / CSP | PASS | `utils/securityHeaders.ts`; tests in `security.test.mjs` and, in a real browser, `e2e/`. |
 | 15 | Session cookies | N/A | Bearer token auth. `credentials: true` in CORS is harmless without an allowed wildcard origin. |
 | 16 | CSRF | PASS | Header token, no cookie auth. |
-| 17 | Password reset | UNVERIFIED | Email codes exist (15 min TTL, 5 attempts, 60 s resend: `utils/emailCodes.ts:8-10`, tested). The reset flow itself was not traced. |
+| 17 | Password reset | PASS | Traced end to end: hashed single-use code, 15 minutes, 5 tries, same answer and timing for unknown addresses, and it signs out earlier logins. Tests: `email-codes.test.mjs`. |
 | 18 | File uploads | N/A | No upload route found. |
 | 19 | Price verification | N/A | No commerce. |
 | 20 | Debug off in production | PASS | `x-powered-by` disabled; the client-IP debug route is opt-in via `DEBUG_CLIENT_IP` (`server.ts:83`). Apollo disables introspection in production by default. |
 | 21 | Vulnerable dependencies | PASS (high/critical), moderate dev-tool findings open | See the 2026-11-10 update above. |
 | 22 | Unused packages | PASS (partial) | Two unused root dependencies found and removed. Not a full audit. |
-| 23 | Exposed files / source maps | UNVERIFIED | Static serving was not traced. |
-| 24 | Git history secret scan | UNVERIFIED | Working tree only. |
+| 23 | Exposed files / source maps | PASS | Only `client/dist` is served; no source maps are built; dotfiles are not in it. Test: `static-files.test.mjs`. |
+| 24 | Git history secret scan | PASS | `security-med.yml` runs gitleaks over the full history nightly. |
 | 25 | Revoke/rotate plan | N/A | No leaked secret found. |
-| 26 | Full review (IDOR) | UNVERIFIED | Trip and profile resolvers were not reviewed for ownership checks. |
+| 26 | Full review (IDOR) | PASS | Every trip query and mutation goes through `requireOwnedTrip` or the caller's own profile; someone else's trip looks missing. Tests: `trips.test.mjs`. |
 | 27 | Rerun tests, report | PASS | Lint, build, 85 server and 65 client tests pass locally. |
 
 ## Outcome

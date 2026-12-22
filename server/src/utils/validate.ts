@@ -11,6 +11,7 @@ export const LIMITS = {
   tripName: 80,
   tripDate: 40,
   courseName: 150,
+  courseDetail: 500, // Note; address and provider ids copied from the course search
   playerName: 40,
   coursesPerTrip: 20,
   playersPerTrip: 24,

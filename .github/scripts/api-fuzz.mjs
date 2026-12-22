@@ -10,6 +10,9 @@ if (!['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) {
 const getPaths = (process.env.FUZZ_GET_PATHS || '').split(/\s+/).filter(Boolean);
 const postPaths = (process.env.FUZZ_POST_PATHS || '').split(/\s+/).filter(Boolean);
 
+// Sent exactly as written: repeated or nested parameters, which reach a route as arrays or objects.
+const rawPaths = (process.env.FUZZ_RAW_PATHS || '').split(/\s+/).filter(Boolean);
+
 const PAYLOADS = [
   'A'.repeat(5000), '../../../../etc/passwd', '..\\..\\..\\windows\\win.ini', '%00', '%', '%zz',
   '"><script>alert(1)</script>', "' OR '1'='1", '{"$ne":null}', '${7*7}', '{{7*7}}', '‮', '😀'.repeat(60),
@@ -40,6 +43,7 @@ for (const p of getPaths) {
     await probe('GET', path);
   }
 }
+for (const p of rawPaths) await probe('GET', p);
 for (const p of postPaths) {
   for (const body of BODIES) {
     await probe('POST', p, { headers: { 'content-type': 'application/json' }, body });

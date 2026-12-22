@@ -2,6 +2,7 @@
 
 import React, { useState, FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
+import { APIProvider } from '@vis.gl/react-google-maps';
 import { FaFlagCheckered, FaMapMarkerAlt, FaRoute } from 'react-icons/fa';
 import GoogleMapView from '../../components/MapView/GoogleMapView';
 import LocationAutocomplete from '../../components/LocationAutocomplete/LocationAutocomplete';
@@ -10,6 +11,8 @@ import { Button, Chip, Field, PageHeader, Panel } from '../../components/ui/prim
 import { hasGoogleMapsKey } from '../../utils/mapCapability';
 import { canPlanRoute, readRoutePlannerPrefill } from './routePlanner';
 import './MapRouting.css';
+
+const MAP_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim() || '';
 
 type FilterType = 'golf_course' | 'restaurant' | 'gas_station' | 'rest_area';
 
@@ -27,9 +30,7 @@ const MapRouting: React.FC = () => {
   const [destination, setDestination] = useState(initialState.destination);
   const [filters, setFilters] = useState<FilterType[]>([]);
   const [submitted, setSubmitted] = useState(initialState.submitted);
-  const interactiveMapAvailable = hasGoogleMapsKey(
-    import.meta.env.VITE_GOOGLE_MAPS_API_KEY
-  );
+  const interactiveMapAvailable = hasGoogleMapsKey(MAP_KEY);
 
   const toggleFilter = (type: FilterType) => {
     setFilters((prev) =>
@@ -143,7 +144,8 @@ const MapRouting: React.FC = () => {
 
       <Panel as="div" className="map-routing__map">
         {submitted && interactiveMapAvailable ? (
-          <>
+          // Google's map script loads here, when a route is asked for, not on every page.
+          <APIProvider apiKey={MAP_KEY} libraries={['geometry']}>
             <div className="map-overlay">Drag the map to explore your route</div>
             <GoogleMapView
               origin={origin}
@@ -151,7 +153,7 @@ const MapRouting: React.FC = () => {
               maxDistance="30"
               filters={filters}
             />
-          </>
+          </APIProvider>
         ) : (
           <div className="map-routing__empty">
             <strong>

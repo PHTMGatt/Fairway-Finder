@@ -13,6 +13,10 @@ test('security headers forbid framing and sniffing; HSTS only in production', as
   const prod = run(true);
   assert.equal(prod['X-Frame-Options'], 'DENY');
   assert.match(prod['Content-Security-Policy'], /frame-ancestors 'none'/);
+  const csp = Object.fromEntries(prod['Content-Security-Policy'].split('; ').map((d) => [d.split(' ')[0], d]));
+  assert.equal(csp['default-src'], "default-src 'self'");
+  assert.doesNotMatch(csp['script-src'], /unsafe|\s\*(\s|$)|https:(\s|$)/, 'no inline, eval or any-host scripts');
+  assert.match(csp['script-src'], /https:\/\/\*\.googleapis\.com/, 'Google Maps still loads');
   assert.equal(prod['X-Content-Type-Options'], 'nosniff');
   assert.ok(prod['Strict-Transport-Security']);
   assert.equal(run(false)['Strict-Transport-Security'], undefined);

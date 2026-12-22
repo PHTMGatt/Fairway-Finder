@@ -87,11 +87,15 @@ const GoogleMapView: React.FC<GoogleMapViewProps> = ({
       childList: true,
       subtree: true,
     });
-    const fallbackTimeout = window.setTimeout(tryInit, 500);
+    // Google's script can take seconds on a weak signal, so keep checking until the map exists.
+    const retry = window.setInterval(() => {
+      if (mapInstanceRef.current) window.clearInterval(retry);
+      else tryInit();
+    }, 250);
 
     return () => {
       observer.disconnect();
-      window.clearTimeout(fallbackTimeout);
+      window.clearInterval(retry);
     };
   }, [initializeMap]);
 

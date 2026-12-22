@@ -41,6 +41,9 @@ const ForecastStrip: React.FC<ForecastStripProps> = ({ days, imperial }) => {
         ref={rowRef}
         className={`forecast-strip__days${more.start ? ' has-more-start' : ''}${more.end ? ' has-more-end' : ''}`}
         onScroll={measure}
+        // When days run off the edge, the arrow keys can scroll to them.
+        tabIndex={more.start || more.end ? 0 : undefined}
+        aria-labelledby="forecast-strip-title"
       >
         {cards.map((card) => (
           <li key={card.date} className="forecast-day">

@@ -1,14 +1,9 @@
 # Fairway Finder — Project Handoff
 
-**Updated:** 2026-11-13
-**State:** `main` includes the guest demo, invite-only sign-up, email-code verification and password reset, the phone-first round flow, and the security pipeline (PRs #72–#78, all merged). Day-to-day setup and features are in [README.MD](README.MD); provider keys are in [README_FairwayFinder_API_Setup.md](README_FairwayFinder_API_Setup.md).
+**Updated:** 2026-12-22
+**State:** `main` has the cream and black redesign (PR #94) and is live. `claude-forge` adds no-signal rounds, the installable app, browser tests in CI and the security fixes listed in [SECURITY_REPORT.md](SECURITY_REPORT.md). Setup and features are in [README.md](README.md); provider keys are in [README_FairwayFinder_API_Setup.md](README_FairwayFinder_API_Setup.md).
 
-## Verified on 2026-11-13
-
-- Lint: 0 errors / 0 warnings
-- Server tests: 90 / 90 pass · client tests (Vitest): 65 / 65 pass
-- Client + server production build: pass
-- `npm audit`: server 0. Remaining moderates are the client's `react-router-dom` 6 (fix needs v7, a breaking upgrade) and dev-only ESLint tooling.
+CI on every push is the source of truth for lint, build, server, client and browser tests.
 
 ## Product rules
 
@@ -33,9 +28,7 @@ The Atlas state recorded on 2026-10-23 (no guest TTL indexes and no invites coll
 ## Open items
 
 - **Issue #64 (handicap page API and mobile layout):** the code now covers the points in the ticket (GolfCourseAPI rating/slope through `/api/golf`, saved handicap, error state, a mobile breakpoint). It has not been checked on a real phone, so the issue stays open until that is done by hand.
-- Saved Trips had a narrow-phone (~375 px) horizontal overflow on 2026-10-23; not re-checked since the remaster.
 - Large decorative GIF assets could be optimized.
-- Client `react-router-dom` 6 → 7 upgrade (clears the remaining client advisories) needs its own tested pass.
 - The local `auth-invite-guest` branch is the old integration branch; leave it alone.
 
 ## Do not repeat

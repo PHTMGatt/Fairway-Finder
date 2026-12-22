@@ -8,6 +8,8 @@ import './styles/base.css';
 import './components/ui/ui.css';
 import './styles/looks.css';
 import { applyLook } from './utils/look';
+import { keepAppOffline } from './utils/offlineApp';
+import { reloadOnStaleChunk } from './utils/staleChunk';
 import { AuthProvider } from './pages/Auth/AuthContext';
 
 import App from './App';
@@ -57,6 +59,8 @@ const router = createBrowserRouter([
 ]);
 
 applyLook();
+reloadOnStaleChunk();
+keepAppOffline();
 
 ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement

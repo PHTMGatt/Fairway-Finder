@@ -18,6 +18,7 @@ A full-stack golf trip planner for small groups. Find courses, plan driving rout
 
 - **Course finder** — search for courses, see tee boxes with course rating and slope, and save a course to a trip.
 - **Trips and rounds** — plan a trip, add players, keep a scorecard per round, and review saved trips. The scorecard is built for one hand on the course: big − / + steppers, swipe between holes, a hole picker that shows progress at a glance, and scores entered with no signal are kept on the phone and sync when it comes back.
+- **Works with no signal** — add it to the home screen; the app and your last five rounds open offline, even after closing it.
 - **Directions** — driving routes with nearby stops along the way (Google Maps).
 - **Weather** — current conditions plus a 10-day forecast (high / low, rain chance, wind, humidity per day), and the forecast for each saved trip date, with a °F / °C toggle (Open-Meteo, no API key needed).
 - **Handicap tracker** — calculates a handicap index from live course rating and slope data and saves it to your profile.
@@ -32,7 +33,7 @@ A full-stack golf trip planner for small groups. Find courses, plan driving rout
 | Server | Node.js, Express, Apollo Server (GraphQL), Mongoose, JSON Web Tokens, Nodemailer |
 | Data | MongoDB (Atlas in production), TTL indexes for guest cleanup |
 | External APIs | Google Places / Routes / Geocoding and Maps JavaScript, GolfCourseAPI, Open-Meteo |
-| Quality | ESLint, Node test runner (server), Vitest (client), GitHub Actions (lint, build, tests, security pipeline) |
+| Quality | ESLint, Node test runner (server), Vitest (client), Playwright + axe (browser tests on Chrome and Safari's engine), GitHub Actions |
 | Hosting | Render |
 
 Provider keys other than the browser Maps key stay on the server; the client talks to them through `/api/*` proxy routes that are rate limited.
@@ -64,6 +65,7 @@ The client runs on <http://localhost:3000> and the server on port 3001.
 | `npm run lint` | ESLint over client and server source |
 | `npm test` | Server tests (builds first) |
 | `cd client && npx vitest run` | Client tests |
+| `cd e2e && npm ci && npm run browsers && npm test` | Browser tests against the built app and a throwaway database: the round flow, no-signal play, accessibility (WCAG 2.2 AA) on every page. Run `npm run build` first |
 | `npm run invite` | Create a sign-up invite code (`--dry-run` supported; see `server/src/scripts/createInvite.ts`) |
 
 ## Security
@@ -84,7 +86,6 @@ Both are covered by tests (`server/test/daily-forecast.test.mjs`, `client/src/co
 
 - Sharing a trip with the group via a link
 - Tee-time booking integration
-- Installable PWA with offline support
 
 ## Credits
 

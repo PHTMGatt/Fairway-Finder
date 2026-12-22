@@ -25,6 +25,7 @@ interface ProfileType {
   _id: unknown;
   name: string;
   email: string;
+  issuedAt?: number;
 }
 
 interface Context {
@@ -62,6 +63,10 @@ const getCurrentProfile = async (context: Context) => {
   if (isExpiredGuest(profile)) {
     throw new AuthenticationError('Your guest demo has ended', { reason: 'GUEST_EXPIRED' });
   }
+  // Note; A password reset signs out every other device, including whoever prompted the reset
+  if (profile.passwordChangedAt && (context.user?.issuedAt ?? 0) < Math.floor(profile.passwordChangedAt.getTime() / 1000)) {
+    throw new AuthenticationError('Your password changed. Please log in again.');
+  }
 
   return profile;
 };
@@ -70,6 +75,14 @@ const INVALID_LOGIN_MESSAGE = 'Invalid email or password';
 const TIMING_DUMMY_HASH = bcrypt.hashSync(randomBytes(16).toString('hex'), 10);
 const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_BYTES = 72;
+
+// Note; Not awaited on purpose: waiting for the mail server would make the answer slower for
+// addresses that have an account, which tells a stranger who is registered.
+const sendCode = (email: string, purpose: 'signup' | 'reset', code: string) => {
+  void sendMail(codeEmail(email, purpose, code)).catch((err) => {
+    console.error(`Could not send a ${purpose} code:`, err instanceof Error ? err.message : err);
+  });
+};
 
 const toDuplicateKeyError = (err: any) => {
   if (err?.code !== 11000) return err;
@@ -106,6 +119,11 @@ const optionalField = <K extends string>(key: K, value?: string | null): { [P in
 
 const normalizeTripCourse = (input: TripCourseInput) => {
   checkText(input.name, 'courseName', 'Course name', LIMITS.courseName);
+  for (const detail of [input.source, input.providerId, input.address, input.golfCourseApiId]) {
+    if (detail && detail.length > LIMITS.courseDetail) {
+      throw new UserInputError('Those course details are too long', { invalidArgs: ['course'] });
+    }
+  }
   return {
     name: input.name.trim(),
     ...optionalField('source', input.source),
@@ -233,17 +251,23 @@ const resolvers: IResolvers<any, Context> = {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) throw new UserInputError('Enter a real email address', { invalidArgs: ['email'] });
 
       const existing = await Profile.findOne({ email: normalizedEmail });
-      // Note; A verified/legacy account already owns this email: answer the same way, send nothing.
-      if (existing && existing.emailVerified !== false) return true;
+      const registered = !!existing && existing.emailVerified !== false;
 
+      // Note; The name check and the wait between codes come before the "already registered" answer,
+      // so they can't be used to find out which addresses have an account.
       const nameOwner = await Profile.findOne({ name: name.trim() });
-      if (nameOwner && String(nameOwner._id) !== String(existing?._id)) {
+      if (nameOwner && (registered || String(nameOwner._id) !== String(existing?._id))) {
         throw new UserInputError('That username is taken', { invalidArgs: ['name'] });
       }
 
       const issued = await issueCode(normalizedEmail, 'signup');
       if ('cooldownSeconds' in issued) {
         throw new UserInputError(`Wait ${issued.cooldownSeconds} seconds before asking for another code.`);
+      }
+      // Note; A verified/legacy account already owns this email: answer the same way, send nothing.
+      if (registered) {
+        await bcrypt.hash(password, 10); // Note; the same work a new account takes
+        return true;
       }
       const expires = new Date(Date.now() + 24 * 60 * 60 * 1000);
       if (existing) {
@@ -258,21 +282,29 @@ const resolvers: IResolvers<any, Context> = {
           throw toDuplicateKeyError(err);
         }
       }
-      await sendMail(codeEmail(normalizedEmail, 'signup', issued.code));
+      sendCode(normalizedEmail, 'signup', issued.code);
       return true;
     },
 
-    verifyEmail: async (_p, { email, code }, context) => {
+    verifyEmail: async (_p, { email, code, password }, context) => {
       enforceRateLimit(codeLimiter, context.ip);
       const normalizedEmail = String(email).trim().toLowerCase();
       const result = await checkCode(normalizedEmail, 'signup', String(code));
       if (result !== 'ok') throw new UserInputError(codeErrorMessage(result), { invalidArgs: ['code'] });
+      const expired = () => new UserInputError('That sign-up expired. Please sign up again.');
+      const pending = await Profile.findOne({ email: normalizedEmail, emailVerified: false }).select('+password');
+      if (!pending) throw expired();
+      // Note; Someone else can sign up with the same address while the code is on its way, which
+      // stores their password. Only the person who chose the stored password can finish.
+      if (!(await pending.isCorrectPassword(password))) {
+        throw new UserInputError('This sign-up was changed after you started it. Ask for a new code.', { invalidArgs: ['code'] });
+      }
       const profile = await Profile.findOneAndUpdate(
-        { email: normalizedEmail, emailVerified: false },
+        { _id: pending._id, emailVerified: false, password: pending.password },
         { $set: { emailVerified: true }, $unset: { unverifiedExpiresAt: 1 } },
         { returnDocument: 'after' }
       );
-      if (!profile) throw new UserInputError('That sign-up expired. Please sign up again.');
+      if (!profile) throw expired();
       const token = signToken(profile.name, profile.email, profile._id as unknown as string);
       return { token, profile };
     },
@@ -286,7 +318,7 @@ const resolvers: IResolvers<any, Context> = {
       if (!profile || profile.isGuest || profile.emailVerified === false) return true;
       const issued = await issueCode(normalizedEmail, 'reset');
       if ('cooldownSeconds' in issued) return true;
-      await sendMail(codeEmail(normalizedEmail, 'reset', issued.code));
+      sendCode(normalizedEmail, 'reset', issued.code);
       return true;
     },
 
@@ -301,6 +333,7 @@ const resolvers: IResolvers<any, Context> = {
       const profile = await Profile.findOne({ email: normalizedEmail });
       if (!profile || profile.isGuest) throw new UserInputError(codeErrorMessage('expired'));
       profile.password = password;
+      profile.passwordChangedAt = new Date();
       await profile.save();
       const token = signToken(profile.name, profile.email, profile._id as unknown as string);
       return { token, profile };
@@ -423,14 +456,23 @@ const resolvers: IResolvers<any, Context> = {
     updateScore: async (_p, { tripId, player, hole, score }, context) => {
       checkRange(hole, 'hole', 'Hole', LIMITS.hole, true);
       checkRange(score, 'score', 'Score', LIMITS.score, true);
-      const { trip } = await requireOwnedTrip(tripId, context);
-      const playerObj = trip.players.find((p) => p.name === player);
-      if (!playerObj) throw new UserInputError('Player not found');
-      const existing = playerObj.scores.find((s) => s.hole === hole);
-      if (existing) existing.score = score;
-      else playerObj.scores.push({ hole, score });
-      await trip.save();
-      return trip;
+      await requireOwnedTrip(tripId, context);
+      // Note; One atomic write per score, found by name and hole. Loading, changing and saving the
+      // whole trip let two phones (or a player removed meanwhile) overwrite each other.
+      const byName = { 'p.name': player };
+      const updated =
+        (await Trip.findOneAndUpdate(
+          { _id: tripId, players: { $elemMatch: { name: player, 'scores.hole': hole } } },
+          { $set: { 'players.$[p].scores.$[s].score': score } },
+          { arrayFilters: [byName, { 's.hole': hole }], returnDocument: 'after', runValidators: true }
+        )) ??
+        (await Trip.findOneAndUpdate(
+          { _id: tripId, players: { $elemMatch: { name: player, 'scores.hole': { $ne: hole } } } },
+          { $push: { 'players.$[p].scores': { hole, score } } },
+          { arrayFilters: [byName], returnDocument: 'after', runValidators: true }
+        ));
+      if (!updated) throw new UserInputError('Player not found');
+      return updated;
     },
     updateTripHandicap: async (_p, { tripId, handicap }, context) => {
       checkRange(handicap, 'handicap', 'Handicap', LIMITS.handicap);
@@ -441,12 +483,14 @@ const resolvers: IResolvers<any, Context> = {
     },
     updatePlayerHandicap: async (_p, { tripId, name, handicap }: { tripId: string; name: string; handicap: number }, context) => {
       checkRange(handicap, 'handicap', 'Handicap', LIMITS.handicap);
-      const { trip } = await requireOwnedTrip(tripId, context);
-      const player = trip.players.find((p) => p.name === name);
-      if (!player) throw new UserInputError('Player not found');
-      player.handicap = handicap;
-      await trip.save();
-      return trip;
+      await requireOwnedTrip(tripId, context);
+      const updated = await Trip.findOneAndUpdate(
+        { _id: tripId, 'players.name': name },
+        { $set: { 'players.$[p].handicap': handicap } },
+        { arrayFilters: [{ 'p.name': name }], returnDocument: 'after', runValidators: true }
+      );
+      if (!updated) throw new UserInputError('Player not found');
+      return updated;
     },
   },
 };

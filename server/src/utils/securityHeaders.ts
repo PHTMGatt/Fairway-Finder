@@ -1,12 +1,30 @@
 // server/src/utils/securityHeaders.ts
 // Baseline browser security headers without an extra dependency.
-// The CSP only locks down framing, plugins, <base> and form targets: script/style
-// sources are left open because Google Maps injects scripts and inline styles.
+// The CSP allows this site plus Google's documented hosts for the Maps JavaScript API, which loads
+// its own scripts, tiles and fonts and injects inline styles. Inline scripts are never allowed.
 
 import type { Request, Response, NextFunction } from 'express';
 
+const GOOGLE_MAPS = 'https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.ggpht.com https://*.googleusercontent.com';
+
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  `script-src 'self' blob: ${GOOGLE_MAPS}`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  `img-src 'self' data: blob: ${GOOGLE_MAPS}`,
+  `connect-src 'self' data: blob: ${GOOGLE_MAPS}`,
+  'frame-src https://*.google.com',
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
 export const SECURITY_HEADERS: Record<string, string> = {
-  'Content-Security-Policy': "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+  'Content-Security-Policy': CONTENT_SECURITY_POLICY,
   'X-Frame-Options': 'DENY',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',

@@ -8,6 +8,7 @@ interface UserPayload {
   username: string;
   email: string;
   _id: string;
+  issuedAt?: number; // Note; the token's iat (seconds), added when it is verified
   isGuest?: boolean; // Note; for the client's UI only; the server always checks the Profile record
 }
 
@@ -48,8 +49,8 @@ export const authenticateToken = ({
   if (!token) return req;
 
   try {
-    const { data } = jwt.verify(token, getSecret(), { algorithms: ['HS256'] }) as { data: UserPayload };
-    req.user = data;
+    const { data, iat } = jwt.verify(token, getSecret(), { algorithms: ['HS256'] }) as { data: UserPayload; iat?: number };
+    req.user = { ...data, ...(iat === undefined ? {} : { issuedAt: iat }) };
   } catch (err: any) {
     console.warn(`Token verification failed: ${err?.name || 'invalid token'}`);
     delete req.user;

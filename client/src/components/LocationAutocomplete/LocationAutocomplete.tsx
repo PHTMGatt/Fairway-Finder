@@ -167,7 +167,8 @@ const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
         }}
         onKeyDown={handleKeyDown}
         onFocus={() => !dismissedRef.current && status !== 'hidden' && setOpen(true)}
-        onBlur={() => window.setTimeout(() => setOpen(false), 120)}
+        // The note sits above the button; closing it on blur would move the button mid-tap.
+        onBlur={() => showList && window.setTimeout(() => setOpen(false), 120)}
       />
 
       <ul id={listId} className="location-autocomplete__menu" role="listbox" hidden={!showList}>

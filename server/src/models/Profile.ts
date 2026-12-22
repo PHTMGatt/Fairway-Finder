@@ -6,6 +6,7 @@ export interface ProfileDoc extends Document {
   name: string;
   email: string;
   password: string;
+  passwordChangedAt?: Date;
   trips: Types.ObjectId[];
   handicap?: number;
   isGuest?: boolean;
@@ -36,6 +37,10 @@ const profileSchema = new Schema<ProfileDoc>(
       required: true,
       minlength: 5,
       select: false,
+    },
+    // Note; Set by a password reset; logins from before it stop working.
+    passwordChangedAt: {
+      type: Date,
     },
     trips: [
       {

@@ -75,6 +75,31 @@ test('hole must be 1-18 and score 0-30', async () => {
   assert.equal(stored.find((x) => x.hole === 18).score, 30);
 });
 
+test('scores entered at the same moment all land, each on its own player and hole', async () => {
+  const tripId = await newTrip();
+  for (const n of ['Ann', 'Ben', 'Cy']) await alice(ADD_PLAYER, { t: tripId, n });
+  const taps = ['Ann', 'Ben', 'Cy'].flatMap((p, i) => Array.from({ length: 18 }, (_, h) => ({ t: tripId, p, h: h + 1, s: i + 3 })));
+  const results = await Promise.all([
+    ...taps.map((v) => alice(UPDATE_SCORE, v)),
+    alice(PLAYER_HCP, { t: tripId, n: 'Cy', h: 12.5 }),
+  ]);
+  assert.deepEqual(results.filter((r) => r.error), []);
+  const { players } = await Trip.findById(tripId).lean();
+  assert.deepEqual(players.map((p) => p.scores.reduce((sum, s) => sum + s.score, 0)), [54, 72, 90]);
+  assert.equal(players[2].handicap, 12.5);
+  assert.equal((await alice(UPDATE_SCORE, { t: tripId, p: 'Nobody', h: 1, s: 4 })).error.message, 'Player not found');
+});
+
+test('a hole missing from an old scorecard is added once', async () => {
+  const tripId = await newTrip();
+  await alice(ADD_PLAYER, { t: tripId, n: 'Ann' });
+  await Trip.updateOne({ _id: tripId }, { $set: { 'players.0.scores': [{ hole: 1, score: 4 }] } });
+  assert.equal((await alice(UPDATE_SCORE, { t: tripId, p: 'Ann', h: 2, s: 5 })).error, null);
+  assert.equal((await alice(UPDATE_SCORE, { t: tripId, p: 'Ann', h: 2, s: 6 })).error, null);
+  const scores = (await Trip.findById(tripId).lean()).players[0].scores.map(({ hole, score }) => [hole, score]);
+  assert.deepEqual(scores, [[1, 4], [2, 6]]);
+});
+
 test('handicaps must be between -10 and 54', async () => {
   const tripId = await newTrip();
   await alice(ADD_PLAYER, { t: tripId, n: 'Ann' });

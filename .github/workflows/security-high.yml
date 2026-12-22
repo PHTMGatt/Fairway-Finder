@@ -26,6 +26,7 @@ jobs:
       node-version: "22"
       audit-dirs: ". client server"
       audit-omit-dev-dirs: ". client"
+      redteam-command: "npm test"
       mongo: true
       prepare-command: "npm install --no-fund && (cd client && npm install --no-fund) && (cd server && npm install --no-fund) && npm run build"
       start-command: "node server/dist/server.js"
@@ -38,4 +39,6 @@ jobs:
         CLIENT_ORIGIN=http://127.0.0.1:3001
       fuzz-get-paths: "/health"
       fuzz-post-paths: "/graphql"
+      # Refused before any provider is asked, so nothing leaves the runner.
+      fuzz-raw-paths: "/api/locations/suggest?q=ab&q=cd /api/map/directions?origin=a&origin=b&destination=c /api/map/places?type=golf_course&city=a&city=b /api/map/places?type=golf_course&location=1,2&location=3,4 /api/weather?city=a&city=b /api/weather?lat=1&lng=2&name[x]=a /api/courses?city[a]=b /api/golf/search?search_query=a&search_query=b /api/nothing-here /health"
 # rerun to verify pipeline revision 2

@@ -1,9 +1,14 @@
 // server/src/routes/mapRoutes.ts
 
 import { Router, Request, Response } from 'express';
-import fetch from 'node-fetch';
+import { fetchWithTimeout as fetch } from '../services/http.js';
 
 const router = Router();
+
+// An address or city; longer text is never a real place and would still be billed.
+const MAX_PLACE_TEXT = 200;
+// Overpass is slow by nature: its own time limit in the query is 12 seconds.
+const OVERPASS_TIMEOUT_MS = 20_000;
 
 const GOOGLE_API_KEY = process.env.PLACES_API_KEY?.trim();
 
@@ -231,6 +236,9 @@ router.get(
 
     const start = origin.trim();
     const end = destination.trim();
+    if (start.length > MAX_PLACE_TEXT || end.length > MAX_PLACE_TEXT) {
+      return res.status(400).json({ error: 'That address is too long' });
+    }
 
     try {
       const modernRoutes = await directionsNew(start, end, mode);
@@ -415,7 +423,7 @@ const placesOpenStreetMap = async ({
       'User-Agent': 'Fairway-Finder/1.0',
     },
     body: new URLSearchParams({ data: query }).toString(),
-  });
+  }, OVERPASS_TIMEOUT_MS);
   if (!response.ok) return null;
 
   const payload: any = await response.json();
@@ -468,6 +476,10 @@ router.get(
       return res.status(400).json({
         error: 'type and either city or location are required',
       });
+    }
+
+    if (!/^[a-z_]{1,40}$/.test(type) || (city?.trim().length ?? 0) > MAX_PLACE_TEXT) {
+      return res.status(400).json({ error: 'Unknown place type or city' });
     }
 
     const parsedLocation = parseLocation(location);
