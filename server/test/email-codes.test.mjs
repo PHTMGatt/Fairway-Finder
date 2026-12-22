@@ -116,6 +116,43 @@ test('password reset: unknown email looks identical; real account gets a code an
   assert.ok(reused.error, 'a used code cannot be reused');
 });
 
+test('a password reset signs out every login from before it', async () => {
+  const email = 'stolen@example.com';
+  const me = (token) => api.gql(`{ me { email } }`, {}, { token });
+  await Profile.create({ name: 'Stolen', email, password: 'oldpass123' });
+  const { signToken } = await dist('utils/auth.js');
+  const { default: jwt } = await import('jsonwebtoken');
+  const { _id } = await Profile.findOne({ email });
+  // A login from a minute ago (a real one would share the reset's second in this test).
+  const old = jwt.decode(signToken('Stolen', email, String(_id)));
+  const stolen = jwt.sign({ ...old, iat: old.iat - 60 }, process.env.JWT_SECRET_KEY);
+  assert.equal((await me(stolen)).data.me.email, email);
+
+  await call(FORGOT, { e: email });
+  const reset = await call(RESET, { e: email, c: lastCode(email), p: 'newpass456' });
+  assert.equal((await me(stolen)).error.extensions.code, 'UNAUTHENTICATED');
+  assert.equal((await me(reset.data.resetPassword.token)).data.me.email, email, 'the new login works');
+});
+
+test('the reset answer does not wait for the mail server, or fail with it', async () => {
+  await Profile.create({ name: 'Slowmail', email: 'slow@example.com', password: 'oldpass123' });
+  const capture = async (message) => void outbox.push(message);
+  const originalError = console.error;
+  const logged = [];
+  console.error = (...args) => logged.push(args.join(' '));
+  let fail;
+  setTestMailer(() => new Promise((_, reject) => { fail = () => reject(new Error('smtp down')); }));
+  try {
+    assert.equal((await call(FORGOT, { e: 'slow@example.com' })).data.requestPasswordReset, true);
+    fail();
+    await new Promise((r) => setImmediate(r));
+    assert.deepEqual(logged, ['Could not send a reset code: smtp down'], 'no address or code in the log');
+  } finally {
+    console.error = originalError;
+    setTestMailer(capture);
+  }
+});
+
 test('a sign-up code cannot be used as a reset code', async () => {
   const email = 'cross@example.com';
   await call(REQUEST, { input: { name: 'Cross', email, password: 'birdie1234' } });

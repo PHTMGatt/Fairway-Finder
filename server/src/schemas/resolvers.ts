@@ -25,6 +25,7 @@ interface ProfileType {
   _id: unknown;
   name: string;
   email: string;
+  issuedAt?: number;
 }
 
 interface Context {
@@ -62,6 +63,10 @@ const getCurrentProfile = async (context: Context) => {
   if (isExpiredGuest(profile)) {
     throw new AuthenticationError('Your guest demo has ended', { reason: 'GUEST_EXPIRED' });
   }
+  // Note; A password reset signs out every other device, including whoever prompted the reset
+  if (profile.passwordChangedAt && (context.user?.issuedAt ?? 0) < Math.floor(profile.passwordChangedAt.getTime() / 1000)) {
+    throw new AuthenticationError('Your password changed. Please log in again.');
+  }
 
   return profile;
 };
@@ -70,6 +75,14 @@ const INVALID_LOGIN_MESSAGE = 'Invalid email or password';
 const TIMING_DUMMY_HASH = bcrypt.hashSync(randomBytes(16).toString('hex'), 10);
 const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_BYTES = 72;
+
+// Note; Not awaited on purpose: waiting for the mail server would make the answer slower for
+// addresses that have an account, which tells a stranger who is registered.
+const sendCode = (email: string, purpose: 'signup' | 'reset', code: string) => {
+  void sendMail(codeEmail(email, purpose, code)).catch((err) => {
+    console.error(`Could not send a ${purpose} code:`, err instanceof Error ? err.message : err);
+  });
+};
 
 const toDuplicateKeyError = (err: any) => {
   if (err?.code !== 11000) return err;
@@ -234,7 +247,10 @@ const resolvers: IResolvers<any, Context> = {
 
       const existing = await Profile.findOne({ email: normalizedEmail });
       // Note; A verified/legacy account already owns this email: answer the same way, send nothing.
-      if (existing && existing.emailVerified !== false) return true;
+      if (existing && existing.emailVerified !== false) {
+        await bcrypt.hash(password, 10); // Note; the same work a new account takes
+        return true;
+      }
 
       const nameOwner = await Profile.findOne({ name: name.trim() });
       if (nameOwner && String(nameOwner._id) !== String(existing?._id)) {
@@ -258,7 +274,7 @@ const resolvers: IResolvers<any, Context> = {
           throw toDuplicateKeyError(err);
         }
       }
-      await sendMail(codeEmail(normalizedEmail, 'signup', issued.code));
+      sendCode(normalizedEmail, 'signup', issued.code);
       return true;
     },
 
@@ -286,7 +302,7 @@ const resolvers: IResolvers<any, Context> = {
       if (!profile || profile.isGuest || profile.emailVerified === false) return true;
       const issued = await issueCode(normalizedEmail, 'reset');
       if ('cooldownSeconds' in issued) return true;
-      await sendMail(codeEmail(normalizedEmail, 'reset', issued.code));
+      sendCode(normalizedEmail, 'reset', issued.code);
       return true;
     },
 
@@ -301,6 +317,7 @@ const resolvers: IResolvers<any, Context> = {
       const profile = await Profile.findOne({ email: normalizedEmail });
       if (!profile || profile.isGuest) throw new UserInputError(codeErrorMessage('expired'));
       profile.password = password;
+      profile.passwordChangedAt = new Date();
       await profile.save();
       const token = signToken(profile.name, profile.email, profile._id as unknown as string);
       return { token, profile };
@@ -423,14 +440,23 @@ const resolvers: IResolvers<any, Context> = {
     updateScore: async (_p, { tripId, player, hole, score }, context) => {
       checkRange(hole, 'hole', 'Hole', LIMITS.hole, true);
       checkRange(score, 'score', 'Score', LIMITS.score, true);
-      const { trip } = await requireOwnedTrip(tripId, context);
-      const playerObj = trip.players.find((p) => p.name === player);
-      if (!playerObj) throw new UserInputError('Player not found');
-      const existing = playerObj.scores.find((s) => s.hole === hole);
-      if (existing) existing.score = score;
-      else playerObj.scores.push({ hole, score });
-      await trip.save();
-      return trip;
+      await requireOwnedTrip(tripId, context);
+      // Note; One atomic write per score, found by name and hole. Loading, changing and saving the
+      // whole trip let two phones (or a player removed meanwhile) overwrite each other.
+      const byName = { 'p.name': player };
+      const updated =
+        (await Trip.findOneAndUpdate(
+          { _id: tripId, players: { $elemMatch: { name: player, 'scores.hole': hole } } },
+          { $set: { 'players.$[p].scores.$[s].score': score } },
+          { arrayFilters: [byName, { 's.hole': hole }], returnDocument: 'after', runValidators: true }
+        )) ??
+        (await Trip.findOneAndUpdate(
+          { _id: tripId, players: { $elemMatch: { name: player, 'scores.hole': { $ne: hole } } } },
+          { $push: { 'players.$[p].scores': { hole, score } } },
+          { arrayFilters: [byName], returnDocument: 'after', runValidators: true }
+        ));
+      if (!updated) throw new UserInputError('Player not found');
+      return updated;
     },
     updateTripHandicap: async (_p, { tripId, handicap }, context) => {
       checkRange(handicap, 'handicap', 'Handicap', LIMITS.handicap);
@@ -441,12 +467,14 @@ const resolvers: IResolvers<any, Context> = {
     },
     updatePlayerHandicap: async (_p, { tripId, name, handicap }: { tripId: string; name: string; handicap: number }, context) => {
       checkRange(handicap, 'handicap', 'Handicap', LIMITS.handicap);
-      const { trip } = await requireOwnedTrip(tripId, context);
-      const player = trip.players.find((p) => p.name === name);
-      if (!player) throw new UserInputError('Player not found');
-      player.handicap = handicap;
-      await trip.save();
-      return trip;
+      await requireOwnedTrip(tripId, context);
+      const updated = await Trip.findOneAndUpdate(
+        { _id: tripId, 'players.name': name },
+        { $set: { 'players.$[p].handicap': handicap } },
+        { arrayFilters: [{ 'p.name': name }], returnDocument: 'after', runValidators: true }
+      );
+      if (!updated) throw new UserInputError('Player not found');
+      return updated;
     },
   },
 };

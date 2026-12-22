@@ -35,8 +35,9 @@ test('signToken never outlives notAfter, and marks guest tokens', () => {
 });
 
 test('valid token authenticates with or without the Bearer prefix', () => {
-  assert.deepEqual(userFrom(`Bearer ${token}`), USER);
-  assert.deepEqual(userFrom(token), USER);
+  const signedIn = { ...USER, issuedAt: decoded.payload.iat };
+  assert.deepEqual(userFrom(`Bearer ${token}`), signedIn);
+  assert.deepEqual(userFrom(token), signedIn);
 });
 
 test('missing or empty Authorization header leaves the request anonymous', () => {
