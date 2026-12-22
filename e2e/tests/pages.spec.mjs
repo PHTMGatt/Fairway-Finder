@@ -46,6 +46,8 @@ test('results are accessible and fit: courses and the 10-day forecast', async ({
 
   await page.goto('/weather');
   await page.getByPlaceholder('City, state').fill('Ann Arbor, MI');
+  // The city stub knows no cities: the note must not cover the button.
+  await expect(page.getByText('No matching US cities')).toBeVisible();
   await page.getByRole('button', { name: 'Check Weather' }).click();
   await expect(page.getByRole('heading', { name: 'Ann Arbor, Michigan' })).toBeVisible();
   await check(page, 'forecast');

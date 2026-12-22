@@ -58,7 +58,7 @@ test.describe('with no signal', () => {
         page.evaluate(async () => {
           const loaded = performance.getEntriesByType('resource').map((e) => e.name).filter((n) => n.includes('/assets/'));
           const missing = [];
-          for (const name of loaded) if (!(await caches.match(name))) missing.push(name);
+          for (const name of loaded) if (!(await caches.match(name, { ignoreVary: true }))) missing.push(name);
           return loaded.length ? missing : ['nothing loaded yet'];
         })
       )

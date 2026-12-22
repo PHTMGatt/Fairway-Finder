@@ -12,6 +12,8 @@
 }
 
 .forecast-strip__days {
+  /* Holds the visually hidden labels; without it they widened the whole page on a phone. */
+  position: relative;
   display: grid;
   grid-auto-columns: minmax(118px, 1fr);
   grid-auto-flow: column;

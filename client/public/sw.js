@@ -28,7 +28,7 @@ const openPage = async (request) => {
     }
     return response;
   } catch (error) {
-    const saved = await caches.match('/', { cacheName: SHELL });
+    const saved = await caches.match('/', { cacheName: SHELL, ignoreVary: true });
     if (saved) return saved;
     throw error;
   }
@@ -36,7 +36,7 @@ const openPage = async (request) => {
 
 const keepAsset = async (request) => {
   const cache = await caches.open(ASSETS);
-  const saved = await cache.match(request);
+  const saved = await cache.match(request, { ignoreVary: true }); // hashed files are the same for everyone
   if (saved) return saved;
   const response = await fetch(request);
   if (response.ok) {
