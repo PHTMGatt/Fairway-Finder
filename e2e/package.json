@@ -1,0 +1,15 @@
+{
+  "name": "fairway-finder-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Browser tests against the built app. Kept out of the root install so a deploy never downloads a browser.",
+  "scripts": {
+    "browsers": "playwright install --with-deps chromium webkit",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1"
+  }
+}

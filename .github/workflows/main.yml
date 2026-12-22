@@ -23,12 +23,13 @@ jobs:
         with:
           node-version: 22.x
 
+      # Exactly the locked versions. The root "install" script would run a plain npm install in
+      # client and server, so it is skipped and each is installed here instead.
       - name: Install all dependencies
         run: |
-          npm install
-          cd client && npm install
-          cd ../server && npm install
-          cd ..
+          npm ci --ignore-scripts --no-fund
+          (cd client && npm ci --no-fund)
+          (cd server && npm ci --no-fund)
 
       - name: Run lint
         run: npm run lint
@@ -41,3 +42,42 @@ jobs:
 
       - name: Run client regression tests
         run: cd client && npm test -- --run
+
+  browser:
+    # The built app in real browsers: Chrome phone and desktop sizes, plus Safari's engine as an iPhone.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22.x
+
+      - name: Install and build
+        run: |
+          npm ci --ignore-scripts --no-fund
+          (cd client && npm ci --no-fund)
+          (cd server && npm ci --no-fund)
+          (cd e2e && npm ci --no-fund)
+          npm run build
+
+      - name: Install browsers
+        run: cd e2e && npm run browsers
+
+      - name: Run browser tests
+        env:
+          E2E_WEBKIT: '1'
+        run: cd e2e && npm test
+
+      - name: Keep stills and failure traces
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: browser-results
+          path: e2e/results/
+          retention-days: 7
+          if-no-files-found: ignore
