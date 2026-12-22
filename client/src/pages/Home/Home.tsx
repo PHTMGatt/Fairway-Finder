@@ -22,6 +22,17 @@ const Home: React.FC = () => {
   const isLoggedIn = Auth.loggedIn();
   const primaryActions = getHomePrimaryActions(isLoggedIn);
   const tools = getHomeTools();
+  const toolGrid = (
+    <nav className="home__tool-grid" aria-label="Fairway Finder tools">
+      {tools.map((tool) => (
+        <button key={tool.path} className="home__tool" onClick={() => navigate(tool.path)}>
+          <span className="home__tool-icon">{toolIcons[tool.label]}</span>
+          <strong>{tool.label}</strong>
+          <span>Open tool</span>
+        </button>
+      ))}
+    </nav>
+  );
 
   const { loading, error, data } = useQuery(QUERY_TRIPS, {
     skip: !isLoggedIn,
@@ -33,7 +44,7 @@ const Home: React.FC = () => {
       <section className="home__hero" aria-labelledby="home-title">
         <p className="home__eyebrow">Golf, made simple.</p>
         <h1 id="home-title" className="home__title">
-          Pick a course. Keep score. That&apos;s it.
+          Find your next <span className="home__title-accent">golf round.</span>
         </h1>
         <p className="home__subtitle">
           Tap a course near you and your scorecard is ready, with weather, directions and handicaps
@@ -55,9 +66,12 @@ const Home: React.FC = () => {
         {!isLoggedIn && (
           <div className="home__guest">
             <span>Just looking? Open a sample round:</span>
-            <GuestDemoButton className="home__btn home__btn--guest" label="See a sample round" />
+            <GuestDemoButton className="home__btn home__btn--guest" label="See a sample round" openSampleRound />
           </div>
         )}
+
+        {/* The quick tools sit on the bottom edge of the hero photo. */}
+        <div className="home__hero-tools">{toolGrid}</div>
       </section>
 
       <section className="home__workflow" aria-labelledby="workflow-title">
@@ -113,23 +127,6 @@ const Home: React.FC = () => {
           )}
         </section>
       )}
-
-      <section className="home__tools" aria-labelledby="tools-title">
-        <div className="home__section-heading">
-          <p className="home__eyebrow">Quick tools</p>
-          <h2 id="tools-title">Need one thing right now?</h2>
-          <p>Find a course, get directions or check the forecast.</p>
-        </div>
-        <nav className="home__tool-grid" aria-label="Fairway Finder tools">
-          {tools.map((tool) => (
-            <button key={tool.path} className="home__tool" onClick={() => navigate(tool.path)}>
-              <span className="home__tool-icon">{toolIcons[tool.label]}</span>
-              <strong>{tool.label}</strong>
-              <span>Open tool</span>
-            </button>
-          ))}
-        </nav>
-      </section>
     </div>
   );
 };

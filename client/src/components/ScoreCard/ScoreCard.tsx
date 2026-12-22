@@ -3,9 +3,11 @@
 // automatically once a player has all 18 holes and the course rating/slope are known.
 import React, { FormEvent, useEffect, useState } from 'react';
 import Notice from '../ui/Notice';
-import { Button, Field } from '../ui/primitives';
+import { Button, Field, Skeleton } from '../ui/primitives';
 import CardView from './CardView';
+import { CourseLayout } from './courseLayout';
 import HoleView from './HoleView';
+import RoundSummary from './RoundSummary';
 import { handicapLabel, nextOpenHole, nextPlayerPlaceholder } from './scorecardUtils';
 import { useScorecard } from './useScorecard';
 import './ScoreCard.css';
@@ -17,14 +19,16 @@ interface ScoreCardProps {
   /** Tee rating + slope for the trip course, when known: enables the automatic handicap. */
   courseRating?: number | null;
   slope?: number | null;
+  /** Par and yardage per hole, when the course directory knows the course. */
+  layout?: CourseLayout | null;
 }
 
-const ScoreCard: React.FC<ScoreCardProps> = ({ tripId, courseRating, slope }) => {
-  const { trip, loading, error, players, addingPlayer, saveError, add, remove, setScore } =
+const ScoreCard: React.FC<ScoreCardProps> = ({ tripId, courseRating, slope, layout = null }) => {
+  const { trip, loading, error, players, addingPlayer, saveError, unsyncedScores, add, remove, setScore } =
     useScorecard(tripId, courseRating, slope);
 
   const [newPlayerName, setNewPlayerName] = useState('');
-  const [mode, setMode] = useState<'hole' | 'card'>('hole');
+  const [mode, setMode] = useState<'hole' | 'card' | 'summary'>('hole');
   const [hole, setHole] = useState<number | null>(null);
 
   // Open on the first hole nobody has scored yet, so reopening mid-round lands in the right place.
@@ -38,7 +42,7 @@ const ScoreCard: React.FC<ScoreCardProps> = ({ tripId, courseRating, slope }) =>
     if (name && (await add(name))) setNewPlayerName('');
   };
 
-  if (loading && !trip) return <Notice>Loading scorecard…</Notice>;
+  if (loading && !trip) return <Skeleton label="Loading scorecard" shape={['row', 'card', 'row', 'row']} />;
   if (error || !trip) return <Notice tone="danger">Error loading scorecard.</Notice>;
 
   return (
@@ -58,6 +62,13 @@ const ScoreCard: React.FC<ScoreCardProps> = ({ tripId, courseRating, slope }) =>
         </Notice>
       )}
 
+      {unsyncedScores > 0 && (
+        <Notice className="scorecard__offline" live="polite">
+          {unsyncedScores === 1 ? '1 score is' : `${unsyncedScores} scores are`} saved on this phone and will sync when
+          you have signal.
+        </Notice>
+      )}
+
       {!players.length && (
         <p className="scorecard__empty">Add who&apos;s playing below, then tap + and − on each hole.</p>
       )}
@@ -65,10 +76,22 @@ const ScoreCard: React.FC<ScoreCardProps> = ({ tripId, courseRating, slope }) =>
       {players.length > 0 && mode === 'hole' && (
         <HoleView
           players={players}
+          layout={layout}
           hole={hole ?? 1}
           onHole={setHole}
           onScore={(name, h, score) => void setScore(name, h, score)}
-          onFinish={() => setMode('card')}
+          onFinish={() => setMode('summary')}
+        />
+      )}
+
+      {players.length > 0 && mode === 'summary' && (
+        <RoundSummary
+          players={players}
+          layout={layout}
+          courseRating={courseRating}
+          slope={slope}
+          onBack={() => setMode('hole')}
+          onCard={() => setMode('card')}
         />
       )}
 
@@ -76,7 +99,14 @@ const ScoreCard: React.FC<ScoreCardProps> = ({ tripId, courseRating, slope }) =>
         <CardView players={players} onScore={setScore} onRemove={(name) => void remove(name)} />
       )}
 
-      {players.length > 0 && (
+      {/* One Finish round, under the players. On hole 18 the hole view's own button already says it. */}
+      {players.length > 0 && (mode === 'card' || (mode === 'hole' && (hole ?? 1) < 18)) && (
+        <Button variant="secondary" block className="scorecard__finish-open" onClick={() => setMode('summary')}>
+          Finish round
+        </Button>
+      )}
+
+      {players.length > 0 && mode !== 'summary' && (
         <ul className="scorecard__summary" aria-label="Totals">
           {players.map((player) => (
             <li key={player.name}>

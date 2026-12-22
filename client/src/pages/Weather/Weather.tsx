@@ -1,42 +1,17 @@
 // client/src/pages/Weather/Weather.tsx
 
 import React, { useState, FormEvent } from 'react';
-import {
-  WiDaySunny,
-  WiCloudy,
-  WiRain,
-  WiThunderstorm,
-  WiSnow,
-  WiFog,
-  WiStars,
-  WiRaindrops,
-  WiStrongWind,
-} from 'react-icons/wi';
+import { WiRain, WiRaindrops, WiStrongWind } from 'react-icons/wi';
 import Notice from '../../components/ui/Notice';
 import { Button, Field, PageHeader, Panel } from '../../components/ui/primitives';
 import ToggleSwitch from '../../components/ToggleSwitch/ToggleSwitch';
 import LocationAutocomplete from '../../components/LocationAutocomplete/LocationAutocomplete';
 import { useWeather } from '../../utils/useWeather';
+import ForecastStrip from '../../components/WeatherForecast/ForecastStrip';
+import { FORECAST_DAYS } from '../../components/WeatherForecast/forecastModel';
+import { WeatherIcon } from '../../components/WeatherForecast/weatherIcons';
 import { formatPrecipitation, formatReading, formatWind, toConditions } from './weatherConditions';
 import './Weather.css';
-
-const iconMap: Record<string, JSX.Element> = {
-  Clear: <WiDaySunny className="weather-icon" />,
-  Clouds: <WiCloudy className="weather-icon" />,
-  Rain: <WiRain className="weather-icon" />,
-  Drizzle: <WiRain className="weather-icon" />,
-  Thunderstorm: <WiThunderstorm className="weather-icon" />,
-  Snow: <WiSnow className="weather-icon" />,
-  Mist: <WiFog className="weather-icon" />,
-  Smoke: <WiFog className="weather-icon" />,
-  Haze: <WiFog className="weather-icon" />,
-  Dust: <WiFog className="weather-icon" />,
-  Fog: <WiFog className="weather-icon" />,
-  Sand: <WiFog className="weather-icon" />,
-  Ash: <WiFog className="weather-icon" />,
-  Squall: <WiCloudy className="weather-icon" />,
-  Tornado: <WiThunderstorm className="weather-icon" />,
-};
 
 const fahrenheitToCelsius = (f: number) => Math.round(((f - 32) * 5) / 9);
 
@@ -55,7 +30,7 @@ const Weather: React.FC = () => {
       return;
     }
     reset();
-    void load({ city: name });
+    void load({ city: name, days: String(FORECAST_DAYS) });
   };
 
   const handleSearch = (e: FormEvent<HTMLFormElement>) => {
@@ -63,12 +38,8 @@ const Weather: React.FC = () => {
     searchCity(city);
   };
 
-  const renderIcon = () => {
-    if (!weather) return null;
-    return weather.iconCode.endsWith('n')
-      ? <WiStars className="weather-icon" />
-      : iconMap[weather.main] || <WiCloudy className="weather-icon" />;
-  };
+  const renderIcon = () =>
+    weather ? <WeatherIcon main={weather.main} night={weather.iconCode.endsWith('n')} /> : null;
 
   const displayTemp = weather == null
     ? null
@@ -80,17 +51,8 @@ const Weather: React.FC = () => {
     <div className="weather-page">
       <PageHeader title="Check the weather before you tee it up." className="weather-page__header" />
 
-      <Panel
-        title="Weather check"
-        action={
-          <ToggleSwitch
-            id="unitToggle"
-            checked={isFahrenheit}
-            onChange={setIsFahrenheit}
-            label={isFahrenheit ? '°F' : '°C'}
-          />
-        }
-      >
+      {/* One wide card: the search row, then the result in the same card. */}
+      <Panel title="Weather check" className="weather-page__card">
         <p className="weather-page__desc">
           Search the city near your course or lodging. Trip-specific weather is also available inside each saved trip.
         </p>
@@ -108,6 +70,12 @@ const Weather: React.FC = () => {
               />
             )}
           </Field>
+          <ToggleSwitch
+            id="unitToggle"
+            checked={isFahrenheit}
+            onChange={setIsFahrenheit}
+            label={isFahrenheit ? '°F' : '°C'}
+          />
           <Button type="submit" disabled={loading}>
             {loading ? 'Checking…' : 'Check Weather'}
           </Button>
@@ -126,47 +94,44 @@ const Weather: React.FC = () => {
             <span>Looking up the latest available weather for {city.trim() || 'your location'}.</span>
           </Notice>
         )}
-      </Panel>
 
-      <Panel aria-live="polite">
-        {weather && displayTemp !== null ? (
-          <>
-            <div className="weather-result__topline">
-              {renderIcon()}
-              <div>
-                <h2 className="weather-result__city">{weather.name}</h2>
-                <p className="weather-result__desc">{weather.description}</p>
+        <div aria-live="polite">
+          {weather && displayTemp !== null && (
+            <div className="weather-result">
+              <div className="weather-result__now">
+                <div className="weather-result__topline">
+                  {renderIcon()}
+                  <div>
+                    <h2 className="weather-result__city">{weather.name}</h2>
+                    <p className="weather-result__desc">{weather.description}</p>
+                  </div>
+                </div>
+                <p className="weather-result__temp">
+                  {displayTemp}°<span>{isFahrenheit ? 'F' : 'C'}</span>
+                </p>
+              </div>
+
+              <div className="weather-result__strip">
+                <div className="weather-result__detail">
+                  <WiRain aria-hidden="true" />
+                  <span>Precipitation</span>
+                  <strong>{formatPrecipitation(weather.precipitation, isFahrenheit)}</strong>
+                </div>
+                <div className="weather-result__detail">
+                  <WiRaindrops aria-hidden="true" />
+                  <span>Humidity</span>
+                  <strong>{formatReading(weather.humidity, '%')}</strong>
+                </div>
+                <div className="weather-result__detail">
+                  <WiStrongWind aria-hidden="true" />
+                  <span>Wind</span>
+                  <strong>{formatWind(weather.windSpeed, isFahrenheit)}</strong>
+                </div>
               </div>
             </div>
-
-            <p className="weather-result__temp">
-              {displayTemp}°<span>{isFahrenheit ? 'F' : 'C'}</span>
-            </p>
-
-            <div className="weather-result__detail">
-              <WiRain aria-hidden="true" />
-              <span>Precipitation</span>
-              <strong>{formatPrecipitation(weather.precipitation, isFahrenheit)}</strong>
-            </div>
-            <div className="weather-result__detail">
-              <WiRaindrops aria-hidden="true" />
-              <span>Humidity</span>
-              <strong>{formatReading(weather.humidity, '%')}</strong>
-            </div>
-            <div className="weather-result__detail">
-              <WiStrongWind aria-hidden="true" />
-              <span>Wind</span>
-              <strong>{formatWind(weather.windSpeed, isFahrenheit)}</strong>
-            </div>
-          </>
-        ) : !loading ? (
-          <>
-            <h2 className="weather-result__city">Search a golf destination.</h2>
-            <p className="weather-result__empty">
-              Conditions will appear here with the details that matter most before a round.
-            </p>
-          </>
-        ) : null}
+          )}
+          {weather && <ForecastStrip days={data?.daily} imperial={isFahrenheit} />}
+        </div>
       </Panel>
     </div>
   );

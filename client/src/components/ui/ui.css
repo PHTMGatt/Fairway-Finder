@@ -463,3 +463,54 @@ select.ff-input {
   white-space: nowrap !important;
   border: 0 !important;
 }
+
+/* ---------- Skeleton ---------- */
+.ff-skeleton {
+  display: grid;
+  gap: var(--ff-space-3);
+  width: min(1180px, calc(100% - 2rem));
+  margin: var(--ff-space-4) auto;
+}
+
+.ff-skeleton__block {
+  display: block;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(30, 28, 23, 0.1) 0%, rgba(30, 28, 23, 0.18) 50%, rgba(30, 28, 23, 0.1) 100%);
+  background-size: 200% 100%;
+  animation: ff-skeleton-sweep 1.3s ease-in-out infinite;
+}
+
+.ff-skeleton__block--title {
+  width: 60%;
+  height: 2.2rem;
+}
+
+.ff-skeleton__block--line {
+  width: 85%;
+  height: 1rem;
+}
+
+.ff-skeleton__block--row {
+  height: 3.25rem;
+}
+
+.ff-skeleton__block--card {
+  height: 9rem;
+  border-radius: var(--ff-radius-lg, 18px);
+}
+
+@keyframes ff-skeleton-sweep {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-skeleton__block {
+    animation: none;
+  }
+}

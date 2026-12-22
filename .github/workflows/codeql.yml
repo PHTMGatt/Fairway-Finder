@@ -1,0 +1,37 @@
+# CodeQL static analysis (SAST) for the client and server TypeScript.
+# Runs on every PR, on pushes to main and claude-forge, and weekly. Results go to the repo's Security tab.
+# Free for public repositories. No secrets, no deploys.
+name: CodeQL
+
+on:
+  pull_request:
+  push:
+    branches: [main, claude-forge]
+  schedule:
+    - cron: '23 8 * * 2'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          queries: security-extended
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:javascript-typescript

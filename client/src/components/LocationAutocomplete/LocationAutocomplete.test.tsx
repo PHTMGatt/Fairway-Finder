@@ -49,3 +49,14 @@ describe('city type-ahead markup', () => {
     expect(html).toMatch(/autocomplete="off"/i);
   });
 });
+
+// The list must close when its form is submitted (Bryen 2026-12-21: it stayed open over the weather).
+const autocompleteSource = import.meta.glob('./LocationAutocomplete.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+
+describe('city type-ahead closing', () => {
+  it('closes for good when the surrounding form is submitted', () => {
+    const source = autocompleteSource['./LocationAutocomplete.tsx'];
+    expect(source).toMatch(/form\.addEventListener\('submit', dismiss\)/);
+    expect(source).toMatch(/removeEventListener\('submit', dismiss\)/);
+  });
+});

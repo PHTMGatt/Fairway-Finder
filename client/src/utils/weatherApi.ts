@@ -10,6 +10,8 @@ export interface TripForecastData {
   windSpeed: number;
 }
 
+import type { ForecastDayData } from '../components/WeatherForecast/forecastModel';
+
 export interface WeatherData {
   name: string;
   main: { temp: number; humidity: number };
@@ -19,6 +21,8 @@ export interface WeatherData {
   snow?: { '1h': number };
   forecastStatus?: 'available' | 'outside-window';
   forecast?: TripForecastData | null;
+  /** The next days, when asked for with ?days= (the Weather page). */
+  daily?: ForecastDayData[];
 }
 
 export const fetchWeather = async (

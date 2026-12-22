@@ -48,7 +48,7 @@ export const authenticateToken = ({
   if (!token) return req;
 
   try {
-    const { data } = jwt.verify(token, getSecret()) as { data: UserPayload };
+    const { data } = jwt.verify(token, getSecret(), { algorithms: ['HS256'] }) as { data: UserPayload };
     req.user = data;
   } catch (err: any) {
     console.warn(`Token verification failed: ${err?.name || 'invalid token'}`);

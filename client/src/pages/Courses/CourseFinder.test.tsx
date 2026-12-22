@@ -9,10 +9,11 @@ const searchState = vi.hoisted(() => ({
     error: '',
     searchedCity: '',
     search: () => Promise.resolve(),
+    searchNear: () => Promise.resolve(),
   },
 }));
 
-vi.mock('./useCourseSearch', () => ({ useCourseSearch: () => searchState.value }));
+vi.mock('./useCourseSearch', () => ({ NEAR_ME_LABEL: 'your location', useCourseSearch: () => searchState.value }));
 vi.mock('./useStartRound', () => ({
   useStartRound: () => ({ startRound: vi.fn(), startingId: null, error: '' }),
 }));
@@ -36,7 +37,14 @@ const render = () =>
 
 describe('CourseFinder copy and semantics', () => {
   beforeEach(() => {
-    searchState.value = { courses: [], loading: false, error: '', searchedCity: '', search: () => Promise.resolve() };
+    searchState.value = {
+      courses: [],
+      loading: false,
+      error: '',
+      searchedCity: '',
+      search: () => Promise.resolve(),
+      searchNear: () => Promise.resolve(),
+    };
   });
 
   it('titles the page "Find a course" with no subtitle', () => {
@@ -80,5 +88,19 @@ describe('CourseFinder copy and semantics', () => {
     const html = render();
     expect(html).toContain('>1 course</h2>');
     expect(html).not.toContain('returned by the search');
+  });
+});
+
+describe('CourseFinder near the phone', () => {
+  it('says the results are near you after a location search', () => {
+    searchState.value = {
+      courses: [course(1), course(2)],
+      loading: false,
+      error: '',
+      searchedCity: 'your location',
+      search: () => Promise.resolve(),
+      searchNear: () => Promise.resolve(),
+    };
+    expect(render()).toContain('2 courses near you');
   });
 });

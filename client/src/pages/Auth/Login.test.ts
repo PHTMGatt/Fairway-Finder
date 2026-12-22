@@ -22,3 +22,12 @@ describe('login form autofill', () => {
     expect(source).toMatch(/name="password"[\s\S]{0,120}autoComplete="current-password"/);
   });
 });
+
+describe('play as a guest from log in', () => {
+  // Bryen 2026-12-21: "Start a round" only linked to Play and never created the guest session.
+  it('starts a guest session and then opens Play, rather than linking to it', () => {
+    const source = loginSource['./Login.tsx'];
+    expect(source).toMatch(/<GuestDemoButton[\s\S]{0,200}destination="\/courses"/);
+    expect(source).not.toMatch(/to="\/courses"/);
+  });
+});

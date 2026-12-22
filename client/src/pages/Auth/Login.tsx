@@ -3,6 +3,7 @@ import { Navigate, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@apollo/client';
 import Auth from '../../utils/auth';
 import { LOGIN_USER } from '../../utils/mutations';
+import GuestDemoButton from '../../components/GuestDemoButton';
 import Notice from '../../components/ui/Notice';
 import { Button, Field, PageHeader, Panel } from '../../components/ui/primitives';
 import { useAuth } from './AuthContext';
@@ -101,7 +102,12 @@ const Login: React.FC = () => {
             <strong>Play as a guest</strong>
             <span>Private to this phone for 24 hours. No email or password.</span>
           </div>
-          <Button to="/courses" variant="secondary">Start a round</Button>
+          <GuestDemoButton
+            className="ff-btn ff-btn--secondary"
+            destination="/courses"
+            label="Start a round"
+            showNote={false}
+          />
         </div>
       </Panel>
     </div>

@@ -8,6 +8,11 @@ import {
   tripForecastForDate,
 } from '../utils/weatherForecast.js';
 import {
+  DAILY_FORECAST_FIELDS,
+  dailyForecast,
+  parseForecastDays,
+} from '../utils/dailyForecast.js';
+import {
   parseWeatherRequest,
   WeatherRequestQuery,
 } from '../utils/weatherLocation.js';
@@ -94,12 +99,11 @@ router.get(
         'current',
         'temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,is_day'
       );
-      if (requestedDate) {
-        url.searchParams.set(
-          'daily',
-          'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max'
-        );
-        url.searchParams.set('forecast_days', '16');
+      // ?days=N asks for the multi-day forecast (the Weather page); ?date= for one trip day.
+      const forecastDays = parseForecastDays(req.query.days);
+      if (requestedDate || forecastDays) {
+        url.searchParams.set('daily', DAILY_FORECAST_FIELDS);
+        url.searchParams.set('forecast_days', requestedDate ? '16' : String(forecastDays! + 1));
       }
       url.searchParams.set('temperature_unit', 'fahrenheit');
       url.searchParams.set('wind_speed_unit', 'mph');
@@ -141,6 +145,19 @@ router.get(
         ...(condition.main === 'Snow'
           ? { snow: { '1h': precipitation } }
           : { rain: { '1h': precipitation } }),
+        ...(forecastDays
+          ? {
+              daily: dailyForecast(
+                payload.daily,
+                // The place's own date: Open-Meteo reports current.time in local time.
+                typeof current.time === 'string' ? current.time.slice(0, 10) : '',
+                forecastDays
+              ).map(({ weatherCode, ...day }) => ({
+                ...day,
+                weather: [weatherCondition(weatherCode, true)],
+              })),
+            }
+          : {}),
         ...(requestedDate
           ? {
               forecastStatus: tripForecast ? 'available' : 'outside-window',

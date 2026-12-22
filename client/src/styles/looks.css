@@ -1,0 +1,2841 @@
+/* ===== Look samples A and B (Bryen picks one; then this file is folded into the tokens) =====
+   Switched by <html data-look="a|b">, set from ?look= (see utils/look.ts). No attribute = today's look.
+   A: photo hero, dark green shell kept for header and nav, content on light surfaces.
+   B: A plus one warm sand-gold accent, used only for a few small marks. */
+
+/* ---------- Light surface: the same tokens, light values ---------- */
+
+/* A panel inside a panel stays flat (same rule as ui.css). */
+
+/* ---------- Photo hero (Home) ---------- */
+
+/* ---------- Home sections on light ---------- */
+
+/* ---------- Trip cards on light (Home "Your trips", My Rounds) ---------- */
+
+/* ---------- B: one warm accent, used sparingly ---------- */
+
+/* =====================================================================================
+   Looks C and D (v3): the photo runs edge to edge behind the side nav and the hero,
+   darker on the left for the nav and headline, lighter top right, then fades into a
+   non-green page. Sections lose their boxes; only the cards are surfaces, in paper
+   tones, so green is left for the main buttons.
+   C = golden-hour course (sunset amber accent, warm paper cards).
+   D = lake at dusk (dusk-sky blue accent, cool paper cards).
+   ===================================================================================== */
+
+/* ---------- The photo: one layer behind nav, guest bar and hero (Home only) ---------- */
+
+/* ---------- Side nav sits on the dark edge of the photo ---------- */
+
+/* ---------- Hero: no box, the headline sits straight on the photo ---------- */
+
+/* ---------- Sections: no outer box, heading on the page, paper cards ---------- */
+
+/* Trip card: the green top line goes; the main action stays the one green thing. */
+
+/* ---------- Phone: top bar over the photo, 4:5 photo, text top, buttons bottom ---------- */
+
+/* =====================================================================
+   Look E (Bryen 2026-12-21: "best of both worlds"): today's green look and
+   layout everywhere, one big course-photo hero on Home, and a small gold
+   touch (eyebrows, active nav, page titles, step marks) so it isn't all green.
+   ===================================================================== */
+[data-look='e'] {
+  --lk-shade: 7, 17, 13; /* today's page green-black */
+  --lk-touch: #eab56c; /* gold on the dark page: 10.4:1 */
+  --lk-touch-soft: rgba(234, 181, 108, 0.14);
+  --lk-photo: url('../assets/images/hero/fairway-course-1920.webp');
+  --lk-photo-sm: url('../assets/images/hero/fairway-course-1280.webp');
+  --lk-photo-phone: url('../assets/images/hero/fairway-course-phone-800.webp');
+}
+
+/* ---------- Gold touch, every page ---------- */
+[data-look='e'] .nav-side__item.is-active svg,
+[data-look='e'] .nav-tabs .is-active svg {
+  color: var(--lk-touch);
+}
+
+[data-look='e'] .ff-page-header__title::after {
+  content: '';
+  display: block;
+  width: 2.25rem;
+  height: 3px;
+  margin-top: 0.55rem;
+  border-radius: 2px;
+  background: var(--lk-touch);
+}
+
+[data-look='e'] .home__eyebrow {
+  color: var(--lk-touch);
+}
+
+[data-look='e'] .home__step > span:first-child {
+  border-color: rgba(234, 181, 108, 0.35);
+  background: var(--lk-touch-soft);
+  color: var(--lk-touch);
+}
+
+/* ---------- Home: the photo is the hero ---------- */
+[data-look='e'] .home__hero {
+  min-height: clamp(600px, 80vh, 740px);
+  justify-content: flex-start;
+  padding: clamp(2.25rem, 5vw, 4.25rem) clamp(1.75rem, 4.5vw, 4rem) clamp(1.25rem, 2.5vw, 2rem);
+  border: 1px solid rgba(164, 210, 179, 0.18);
+  background:
+    linear-gradient(90deg, rgba(var(--lk-shade), 0.82) 0%, rgba(var(--lk-shade), 0.55) 30%, rgba(var(--lk-shade), 0.08) 56%, rgba(var(--lk-shade), 0) 70%),
+    linear-gradient(0deg, rgba(var(--lk-shade), 0.8) 0%, rgba(var(--lk-shade), 0) 30%),
+    var(--lk-photo) center 40% / cover no-repeat;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+@media (max-width: 1280px) {
+  [data-look='e'] .home__hero {
+    background:
+      linear-gradient(90deg, rgba(var(--lk-shade), 0.84) 0%, rgba(var(--lk-shade), 0.6) 34%, rgba(var(--lk-shade), 0.1) 62%, rgba(var(--lk-shade), 0) 76%),
+      linear-gradient(0deg, rgba(var(--lk-shade), 0.8) 0%, rgba(var(--lk-shade), 0) 30%),
+      var(--lk-photo-sm) center 40% / cover no-repeat;
+  }
+}
+
+[data-look='e'] .home__hero::after {
+  display: none;
+}
+
+[data-look='e'] .home__title {
+  font-size: clamp(2.9rem, 5.6vw, 5.6rem);
+  line-height: 0.95;
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.45);
+}
+
+[data-look='e'] .home__title-accent {
+  display: block;
+  color: var(--lk-touch);
+}
+
+[data-look='e'] .home__subtitle {
+  max-width: 33rem;
+  color: #eef2ee;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+}
+
+[data-look='e'] .home__btn:not(.home__btn--primary) {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(var(--lk-shade), 0.5);
+}
+
+/* Quick tools on the bottom edge of the photo: one unit with the hero, three across. */
+[data-look='e'] .home__hero > .home__hero-tools {
+  width: 100%;
+  max-width: none;
+  margin-top: auto;
+  padding-top: 2.5rem;
+}
+
+[data-look='e'] .home__hero-tools .home__tool-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+[data-look='e'] .home__hero-tools .home__tool {
+  min-height: 0;
+  padding: 0.9rem 1rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.85rem;
+  row-gap: 0.1rem;
+  align-items: center;
+  border: 1px solid rgba(164, 210, 179, 0.22);
+  border-radius: 14px;
+  background: rgba(var(--lk-shade), 0.86);
+  box-shadow: none;
+}
+
+[data-look='e'] .home__hero-tools .home__tool:hover {
+  border-color: var(--ff-green);
+  transform: none;
+}
+
+[data-look='e'] .home__hero-tools .home__tool-icon {
+  grid-row: 1 / span 2;
+}
+
+/* ---------- Log in / sign up / reset: ONE composition (Bryen: no "two pieces thrown together").
+   The sunset photo fills a rounded stage; the cream form card floats over its dark left side, like
+   Play's floating search bar. The sun and tree stay visible on the right. ---------- */
+[data-look='e'] .auth-page {
+  position: relative;
+  isolation: isolate;
+  width: min(1180px, calc(100% - 2.5rem));
+  min-height: clamp(620px, 82vh, 780px);
+  margin: var(--ff-space-4) auto var(--ff-space-8);
+  padding: clamp(2rem, 6vh, 4rem) clamp(1.25rem, 5vw, 4.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+[data-look='e'] .auth-page::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  background:
+    linear-gradient(90deg, rgba(10, 8, 4, 0.55) 0%, rgba(10, 8, 4, 0.2) 45%, rgba(10, 8, 4, 0) 70%),
+    url('../assets/images/hero/fairway-course-1920.webp') 70% 40% / cover no-repeat;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+}
+
+/* The card: header and form read as one cream object. */
+[data-look='e'] .auth-page > .ff-page-header,
+[data-look='e'] .auth-page > .auth-card {
+  width: min(460px, 100%);
+  --ff-text: #201b13;
+  --ff-muted: #5b5245; /* on cream: 7.1:1 */
+  --ff-muted-2: #857a68;
+  --ff-bg-soft: #fffaf1;
+  --ff-panel: #f7f0e3;
+  --ff-line: rgba(64, 44, 14, 0.14);
+  --ff-line-strong: rgba(64, 44, 14, 0.28);
+  --ff-green: #127a43; /* links and focus on cream: 5.2:1 */
+  --ff-focus-ring: rgba(18, 122, 67, 0.3);
+  --ff-danger-bg: #fbe4e0;
+  --ff-danger-line: rgba(160, 40, 30, 0.3);
+  --ff-danger-text: #8a1f1a;
+  --ff-success-bg: #e3f3e8;
+  --ff-success-line: rgba(18, 122, 67, 0.3);
+  --ff-success-text: #0f5a32;
+  color: var(--ff-text);
+  border: 0;
+  background: #f7f0e3;
+  animation: cf-rise 600ms 150ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+[data-look='e'] .auth-page > .ff-page-header {
+  margin: 0;
+  padding: 2rem 2rem 0.75rem;
+  border-radius: 20px 20px 0 0;
+  box-shadow: none;
+}
+
+[data-look='e'] .auth-page > .ff-page-header .ff-page-header__title {
+  color: #201b13;
+  font-size: clamp(2rem, 3.2vw, 2.5rem);
+  text-shadow: none;
+}
+
+[data-look='e'] .app-layout .auth-page > .auth-card.ff-panel {
+  padding: 0.75rem 2rem 2rem;
+  border: 0;
+  border-radius: 0 0 20px 20px;
+  background: #f7f0e3;
+  box-shadow: 0 26px 50px rgba(0, 0, 0, 0.45);
+  /* Keep the shadow off the title above (it read as a grey band). */
+  clip-path: inset(0 -80px -80px -80px);
+}
+
+[data-look='e'] .auth-page .ff-btn--primary {
+  border-color: #127a43;
+  background: #127a43;
+  color: #fff;
+}
+
+[data-look='e'] .auth-page .ff-btn--primary:hover:not(:disabled) {
+  background: #0e6436;
+}
+
+[data-look='e'] .auth-page .auth-demo-callout {
+  padding: var(--ff-space-4);
+  border-radius: 14px;
+  background: #efe5d2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-look='e'] .auth-page > .ff-page-header,
+  [data-look='e'] .auth-page > .auth-card {
+    animation: none;
+  }
+}
+
+/* ---------- Every page except Home: less green, more warmth and depth ---------- */
+/* Surfaces go warm charcoal; green stays on actions, progress and the active tab. */
+/* Bryen: "the page still feels a bit dark" -> a lighter graphite canvas, not near-black. */
+[data-look='e'] .app-layout:not(:has(.home)) {
+  --ff-bg: #1e2422;
+  --ff-bg-soft: #242b28;
+  --ff-panel: #29312d;
+  --ff-panel-strong: #303934;
+  --ff-line: rgba(236, 224, 200, 0.12);
+  --ff-line-strong: rgba(236, 224, 200, 0.24);
+  --ff-muted: #bdb7a8; /* warm grey on the panel: 8.9:1 */
+  --ff-muted-2: #9a9587;
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .ff-panel {
+  border-color: rgba(236, 224, 200, 0.1);
+  background: linear-gradient(180deg, #2c3430 0%, #262d2a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 18px 44px rgba(0, 0, 0, 0.3);
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .ff-panel .ff-panel {
+  box-shadow: none;
+  background: transparent;
+}
+
+[data-look='e'] .ff-panel__title {
+  color: #f6eedf;
+}
+
+[data-look='e'] .ff-chip--accent {
+  border-color: rgba(234, 181, 108, 0.4);
+  background: var(--lk-touch-soft);
+  color: #f3d3a3;
+}
+
+/* Photo band behind each page title (not on log in / sign up, which have their own split). */
+[data-look='e'] :not(.auth-page) > .ff-page-header {
+  position: relative;
+  isolation: isolate;
+  min-height: 170px;
+  align-items: flex-end;
+  margin: var(--ff-space-4) 0 var(--ff-space-5, 1.25rem);
+  padding: var(--ff-space-6) clamp(1.25rem, 3vw, 2rem) var(--ff-space-5, 1.25rem);
+  overflow: hidden;
+  border: 1px solid rgba(236, 224, 200, 0.14);
+  border-radius: var(--ff-radius-lg);
+  background:
+    linear-gradient(90deg, rgba(var(--lk-shade), 0.86) 0%, rgba(var(--lk-shade), 0.55) 45%, rgba(var(--lk-shade), 0.15) 100%),
+    linear-gradient(0deg, rgba(var(--lk-shade), 0.5) 0%, rgba(var(--lk-shade), 0) 60%),
+    var(--lk-photo-sm) center 58% / cover no-repeat;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+}
+
+/* Weather, Handicap and directions get the lake, so the bands aren't all the same picture. */
+[data-look='e'] .app-layout:has(.weather-page, .handicap-page, .map-routing) :not(.auth-page) > .ff-page-header {
+  background:
+    linear-gradient(90deg, rgba(var(--lk-shade), 0.86) 0%, rgba(var(--lk-shade), 0.55) 45%, rgba(var(--lk-shade), 0.15) 100%),
+    linear-gradient(0deg, rgba(var(--lk-shade), 0.5) 0%, rgba(var(--lk-shade), 0) 60%),
+    url('../assets/images/hero/fairway-lake-1280.webp') center 55% / cover no-repeat;
+}
+
+[data-look='e'] :not(.auth-page) > .ff-page-header .ff-page-header__title {
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
+}
+
+[data-look='e'] :not(.auth-page) > .ff-page-header .ff-page-header__subtitle {
+  color: #efe6d4;
+}
+
+[data-look='e'] .ff-page-header .ff-btn--secondary {
+  background: rgba(var(--lk-shade), 0.72);
+}
+
+/* ---------- Play, rebuilt (Bryen: "bring life to our app"): a full photo hero that drifts in,
+   a cream search bar on the photo, golf-town tiles in the photo's own colours, and a light
+   "how it works" band so the page isn't one long dark sheet. ---------- */
+/* Grid so the photo spans exactly the title and search rows, whatever their height. */
+[data-look='e'] .course-finder--e {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--ff-space-6);
+}
+
+[data-look='e'] .cf-hero {
+  position: relative;
+  z-index: -1;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  min-height: clamp(380px, 52vh, 460px);
+  margin-top: var(--ff-space-4);
+  overflow: hidden;
+  border-radius: 22px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+}
+
+[data-look='e'] .cf-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../assets/images/hero/fairway-lake-1920.webp') center 55% / cover no-repeat;
+  animation: cf-drift 14s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+[data-look='e'] .cf-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(6, 14, 20, 0.62) 0%, rgba(6, 14, 20, 0.12) 46%, rgba(6, 14, 20, 0.55) 100%),
+    linear-gradient(90deg, rgba(6, 14, 20, 0.5) 0%, rgba(6, 14, 20, 0) 55%);
+}
+
+@keyframes cf-drift {
+  from { transform: scale(1.08) translateY(-1.5%); }
+  to { transform: scale(1) translateY(0); }
+}
+
+[data-look='e'] .course-finder--e > .ff-page-header {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  min-height: 0;
+  margin: var(--ff-space-4) 0 0;
+  padding: clamp(2.5rem, 6vh, 4rem) clamp(1.5rem, 4vw, 3.25rem) 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+[data-look='e'] .course-finder--e .ff-page-header__title {
+  font-size: clamp(2.6rem, 5.4vw, 4.4rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+[data-look='e'] .course-finder--e .ff-page-header__title::after {
+  width: 3rem;
+  height: 4px;
+  margin-top: 0.9rem;
+}
+
+/* The search: a cream bar floating on the photo. */
+[data-look='e'] .course-finder--e > .ff-page-header + .ff-panel {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+  width: min(760px, calc(100% - 2 * clamp(1.5rem, 4vw, 3.25rem)));
+  margin: 0 clamp(1.5rem, 4vw, 3.25rem) clamp(1.75rem, 4vh, 2.75rem);
+  padding: 0.6rem;
+  border: 0;
+  border-radius: 18px;
+  background: #f7f0e3;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.4);
+  animation: cf-rise 600ms 150ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+[data-look='e'] .course-finder--e .course-finder__search .ff-input {
+  min-height: 52px;
+  border-color: transparent;
+  background: #fffaf1;
+  color: #1d1a14;
+  font-size: 1.05rem;
+}
+
+[data-look='e'] .course-finder--e .course-finder__search .ff-input::placeholder {
+  color: #7a705f;
+}
+
+[data-look='e'] .course-finder--e .course-finder__search .ff-btn {
+  min-height: 52px;
+  padding-inline: 1.5rem;
+}
+
+[data-look='e'] .course-finder--e .course-finder__note {
+  margin: 0.55rem 0.5rem 0.2rem;
+  color: var(--sys-on-card-muted);
+}
+
+[data-look='e'] .course-finder--e .course-finder__note a {
+  color: var(--sys-gold);
+}
+
+@keyframes cf-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Golf-town tiles: each its own colour from the photos (sunset, dusk, pine, lake). */
+[data-look='e'] .cf-start {
+  margin-top: var(--ff-space-2);
+}
+
+[data-look='e'] .cf-start__head {
+  margin-bottom: var(--ff-space-4);
+}
+
+[data-look='e'] .cf-start__eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--lk-touch);
+  font-size: 0.76rem;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+[data-look='e'] .cf-start h2,
+[data-look='e'] .cf-steps__title {
+  margin: 0;
+  color: #f6eedf;
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+}
+
+[data-look='e'] .cf-start__tiles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ff-space-4);
+}
+
+[data-look='e'] .cf-start__tiles li {
+  animation: cf-rise 520ms calc(260ms + var(--i) * 90ms) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+[data-look='e'] .cf-tile {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 230px;
+  padding: 0;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: #111;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.4);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+/* Each tile: its own sky colour and a flat drawn horizon (coast, desert, pines, lakes). */
+[data-look='e'] .cf-tile {
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+}
+
+[data-look='e'] .cf-tile__scene {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  width: 100%;
+  height: 72%;
+  transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform-origin: 50% 100%;
+}
+
+[data-look='e'] .cf-scene__sun { fill: var(--sun); }
+[data-look='e'] .cf-scene__far { fill: var(--far); }
+[data-look='e'] .cf-scene__mid { fill: var(--mid); }
+[data-look='e'] .cf-scene__near { fill: var(--near); }
+[data-look='e'] .cf-scene__water { fill: var(--water, var(--mid)); }
+[data-look='e'] .cf-scene__flag { fill: #fff; stroke: #fff; stroke-width: 2.5; stroke-linejoin: round; }
+[data-look='e'] .cf-tile--desert .cf-scene__near { fill: none; stroke: var(--near); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+
+[data-look='e'] .cf-tile--coast {
+  --sky-top: #f3c98f; --sky-bottom: #e7926a; --sun: #fff1d6;
+  --far: #2f7f99; --mid: #1f5f78; --near: #e9d3a6;
+}
+
+[data-look='e'] .cf-tile--desert {
+  --sky-top: #f0a46b; --sky-bottom: #c8553d; --sun: #ffe0a8;
+  --far: #8a3424; --mid: #5e2418; --near: #2f5a38;
+}
+
+[data-look='e'] .cf-tile--pines {
+  --sky-top: #c9dcc2; --sky-bottom: #7fa58a; --sun: #f6f1dc;
+  --far: #1d4a33; --mid: #12321f; --near: #12321f;
+}
+
+[data-look='e'] .cf-tile--lakes {
+  --sky-top: #a9cfe8; --sky-bottom: #5d93bf; --sun: #f4f8fb;
+  --far: #2c5a46; --mid: #2c5a46; --water: #1d4f78; --near: #1f4a36;
+}
+
+/* Text sits in the sky, top left; a soft shade keeps it readable on every colour. */
+[data-look='e'] .cf-tile {
+  align-items: flex-start;
+}
+
+[data-look='e'] .cf-tile::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 45%;
+  background: linear-gradient(180deg, rgba(20, 14, 8, 0.45) 0%, rgba(20, 14, 8, 0) 100%);
+}
+
+[data-look='e'] .cf-tile__text {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1.1rem 1.15rem;
+}
+
+[data-look='e'] .cf-tile__note {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[data-look='e'] .cf-tile__city {
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+[data-look='e'] .cf-tile__go {
+  justify-self: start;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--ff-radius-pill);
+  background: rgba(20, 14, 8, 0.55);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+  color: #f3d3a3;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+[data-look='e'] .cf-tile:hover:not(:disabled),
+[data-look='e'] .cf-tile:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
+}
+
+[data-look='e'] .cf-tile:hover:not(:disabled) .cf-tile__scene {
+  transform: scale(1.05);
+}
+
+[data-look='e'] .cf-tile:focus-visible {
+  outline: 3px solid var(--lk-touch);
+  outline-offset: 3px;
+}
+
+/* "How it works": the one light band on the page. */
+[data-look='e'] .cf-steps {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-radius: 20px;
+  background: #f6efe3;
+  color: #201b13;
+}
+
+[data-look='e'] .cf-steps__title {
+  color: #201b13;
+}
+
+[data-look='e'] .cf-steps__list {
+  margin: var(--ff-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ff-space-4);
+  counter-reset: cf-step;
+}
+
+[data-look='e'] .cf-steps__list li {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+}
+
+[data-look='e'] .cf-steps__list strong {
+  font-size: 1.2rem;
+}
+
+[data-look='e'] .cf-steps__list li > span:last-child {
+  color: #5b5245; /* on cream: 7.1:1 */
+  font-size: 1.02rem;
+  line-height: 1.45;
+}
+
+[data-look='e'] .cf-steps__icon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 0.35rem;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #1c2a22;
+  color: var(--lk-touch);
+  font-size: 1.1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-look='e'] .cf-hero::before,
+  [data-look='e'] .course-finder--e > .ff-page-header + .ff-panel,
+  [data-look='e'] .cf-start__tiles li {
+    animation: none;
+  }
+
+  [data-look='e'] .cf-tile,
+  [data-look='e'] .cf-tile__scene {
+    transition: none;
+  }
+}
+
+@media (max-width: 960px) {
+  [data-look='e'] .cf-start__tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  [data-look='e'] .cf-hero {
+    min-height: 330px;
+    border-radius: 18px;
+  }
+
+  [data-look='e'] .course-finder--e > .ff-page-header {
+    padding: 2rem 1.1rem 0;
+  }
+
+  [data-look='e'] .course-finder--e > .ff-page-header + .ff-panel {
+    width: calc(100% - 1.5rem);
+    margin: 0 0.75rem 1rem;
+  }
+
+  [data-look='e'] .course-finder--e .course-finder__search {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-look='e'] .saved-trips > .ff-page-header {
+    min-height: 200px;
+    padding-bottom: 6.5rem;
+  }
+
+  [data-look='e'] .saved-trips__actions {
+    margin: -6.1rem 1rem var(--ff-space-6);
+  }
+
+
+
+  [data-look='e'] .cf-tile {
+    min-height: 170px;
+  }
+
+  [data-look='e'] .cf-steps__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Results: dark cards with depth, a gold rating, cream course names. */
+[data-look='e'] .course-finder .course-card {
+  border-color: rgba(236, 224, 200, 0.1);
+  background: linear-gradient(180deg, #191f1b 0%, #141916 100%);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34);
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+
+[data-look='e'] .course-finder .course-card:hover {
+  border-color: rgba(234, 181, 108, 0.45);
+  transform: translateY(-2px);
+}
+
+[data-look='e'] .course-card__topline {
+  border-bottom-color: rgba(236, 224, 200, 0.08);
+}
+
+[data-look='e'] .course-card__rating {
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--ff-radius-pill);
+  background: var(--lk-touch-soft);
+  color: #f3d3a3;
+}
+
+[data-look='e'] .course-card__rating svg {
+  color: var(--lk-touch);
+}
+
+[data-look='e'] .course-finder .course-card__name {
+  color: #f6eedf;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-look='e'] .course-finder .course-card,
+  [data-look='e'] .course-finder .course-card:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ---------- My Rounds ("Night Range"): the title band carries the two actions on its lower edge,
+   round cards become dark tickets with a photo strip, gold date and a full-width open button. ---------- */
+[data-look='e'] .saved-trips > .ff-page-header {
+  min-height: 220px;
+  align-items: flex-start;
+  padding-top: clamp(1.75rem, 3vw, 2.5rem);
+  padding-bottom: 5rem;
+}
+
+[data-look='e'] .saved-trips > .ff-page-header .ff-page-header__title {
+  font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+  line-height: 1.05;
+}
+
+[data-look='e'] .saved-trips__actions {
+  position: relative;
+  z-index: 1;
+  margin: -4.6rem clamp(1.25rem, 3vw, 2rem) var(--ff-space-8);
+}
+
+[data-look='e'] .saved-trips__actions .ff-btn--secondary {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(var(--lk-shade), 0.6);
+  color: #fff;
+}
+
+[data-look='e'] .saved-trips__board > h2 {
+  color: #f6eedf;
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+}
+
+[data-look='e'] .saved-trips__board > p {
+  color: var(--ff-muted);
+}
+
+[data-look='e'] .app-layout .trip-list__grid {
+  gap: var(--ff-space-4);
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .trip-card {
+  border: 1px solid rgba(236, 224, 200, 0.12);
+  border-radius: var(--ff-radius-lg); /* same corner as every panel */
+  background: linear-gradient(180deg, #1a201c 0%, #141916 100%);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.4);
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .trip-card::before {
+  content: '';
+  height: 96px;
+  flex: none;
+  background:
+    linear-gradient(0deg, rgba(20, 25, 22, 1) 0%, rgba(20, 25, 22, 0) 70%),
+    url('../assets/images/hero/fairway-course-1280.webp') 70% 62% / cover no-repeat;
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .trip-card:nth-child(even)::before {
+  background:
+    linear-gradient(0deg, rgba(20, 25, 22, 1) 0%, rgba(20, 25, 22, 0) 70%),
+    url('../assets/images/hero/fairway-lake-1280.webp') 60% 50% / cover no-repeat;
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .trip-card:hover {
+  border-color: rgba(234, 181, 108, 0.45);
+  transform: translateY(-3px);
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .trip-card__header {
+  margin-top: -1.6rem;
+  border-top: 0;
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .trip-card__date {
+  background: var(--lk-touch);
+  color: #2a1a05;
+  font-weight: 800;
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .trip-card__name,
+[data-look='e'] .app-layout:not(:has(.home)) .trip-card__course {
+  color: #f6eedf;
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .trip-card__label {
+  color: #a39d8e;
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .trip-card__btn {
+  border-color: var(--ff-green);
+  background: var(--ff-green);
+  color: var(--ff-on-green);
+}
+
+[data-look='e'] .app-layout:not(:has(.home)) .trip-list__empty {
+  margin: 0;
+  padding: 2.5rem 1.5rem;
+  border-radius: var(--ff-radius-lg); /* same corner as every panel */
+  background: #f6efe3;
+  color: #201b13;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-look='e'] .app-layout:not(:has(.home)) .trip-card:hover {
+    transform: none;
+  }
+}
+
+/* ---------- Round page and scorecard ("Night Range"): a taller photo title, the hole number as the
+   big gold moment, a cream active tab, round player rows, totals as gold numbers on cream. ---------- */
+[data-look='e'] .trip-details > .ff-page-header {
+  min-height: 230px;
+}
+
+[data-look='e'] .trip-details > .ff-page-header .ff-page-header__title {
+  font-size: clamp(2rem, 4.2vw, 3.2rem);
+  line-height: 1.05;
+}
+
+[data-look='e'] .trip-details > .ff-page-header .ff-page-header__action {
+  align-self: flex-start;
+}
+
+[data-look='e'] .trip-details > .ff-page-header .ff-btn--danger {
+  border-color: rgba(255, 190, 180, 0.45);
+  background: rgba(40, 10, 8, 0.6);
+  color: #ffd9d2;
+}
+
+[data-look='e'] .scorecard__modes {
+  border-color: rgba(236, 224, 200, 0.12);
+  background: #101411;
+}
+
+[data-look='e'] .scorecard__mode {
+  color: #cfc8b8;
+}
+
+[data-look='e'] .scorecard__mode[aria-selected='true'] {
+  background: #f6efe3;
+  color: #201b13;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+[data-look='e'] .scorecard__hole-title {
+  color: #cfc8b8;
+}
+
+[data-look='e'] .scorecard__hole-title strong {
+  color: var(--lk-touch);
+  font-size: clamp(2.8rem, 6vw, 4rem);
+  line-height: 1;
+}
+
+[data-look='e'] .scorecard__arrow {
+  border-color: rgba(236, 224, 200, 0.18);
+  background: #1b211d;
+  color: #f6eedf;
+}
+
+[data-look='e'] .scorecard__player {
+  padding-inline: var(--ff-space-3);
+  border: 1px solid rgba(236, 224, 200, 0.08);
+  border-radius: 14px;
+  background: #111612;
+}
+
+[data-look='e'] .scorecard__players {
+  display: grid;
+  gap: var(--ff-space-2);
+}
+
+[data-look='e'] .scorecard__who strong {
+  color: #f6eedf;
+  font-size: 1.15rem;
+}
+
+[data-look='e'] .scorecard__step:not(.scorecard__step--plus) {
+  border-color: rgba(236, 224, 200, 0.28);
+  background: transparent;
+  color: #f6eedf;
+}
+
+[data-look='e'] .scorecard__value {
+  color: #fff;
+}
+
+[data-look='e'] .scorecard__summary {
+  padding: var(--ff-space-4);
+  border-radius: 14px;
+  background: #f6efe3;
+}
+
+[data-look='e'] .scorecard__summary span {
+  color: #5b5245;
+}
+
+[data-look='e'] .scorecard__summary strong {
+  color: #201b13;
+  font-size: 2rem;
+}
+
+[data-look='e'] .scorecard__summary small {
+  color: #8a4f0c; /* on cream: 5.6:1 */
+  font-weight: 700;
+}
+
+[data-look='e'] .scorecard__table thead th {
+  color: var(--lk-touch);
+}
+
+/* ---------- Weather: the result is a sky card over the lake photo, temperature as the big number. ---------- */
+[data-look='e'] .app-layout .weather-page > .ff-panel:last-child {
+  position: relative;
+  isolation: isolate;
+  min-height: 300px;
+  overflow: hidden;
+  border: 0;
+  background:
+    linear-gradient(180deg, rgba(8, 24, 40, 0.35) 0%, rgba(8, 20, 30, 0.82) 100%),
+    url('../assets/images/hero/fairway-lake-1280.webp') center 40% / cover no-repeat;
+  color: #fff;
+}
+
+[data-look='e'] .weather-page .weather-result__city {
+  color: #fff;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+}
+
+[data-look='e'] .weather-page .weather-result__desc,
+[data-look='e'] .weather-page .weather-result__empty {
+  color: #dbe7ef;
+  text-transform: capitalize;
+}
+
+[data-look='e'] .weather-page .weather-result__empty {
+  max-width: 30rem;
+  text-transform: none;
+}
+
+[data-look='e'] .weather-page .weather-result__temp {
+  font-size: clamp(4.5rem, 10vw, 7rem);
+  letter-spacing: -0.03em;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.35);
+}
+
+[data-look='e'] .weather-page .weather-result__temp span {
+  color: #dbe7ef;
+}
+
+[data-look='e'] .weather-page .weather-icon {
+  color: #ffe0a8;
+}
+
+[data-look='e'] .weather-page .weather-result__detail {
+  border-top-color: rgba(255, 255, 255, 0.18);
+  color: #eef4f8;
+}
+
+[data-look='e'] .weather-page .weather-result__detail svg {
+  color: #93cdf3;
+}
+
+/* ---------- Handicap: the index is the big moment, a huge number on the cream card. ---------- */
+[data-look='e'] .handicap-page .handicap-value {
+  color: var(--sys-gold);
+  font-size: clamp(3.5rem, 8vw, 5.5rem);
+  letter-spacing: -0.02em;
+}
+
+/* Cream "paper" card for empty states: the warm break in a dark page. */
+[data-look='e'] .course-finder__empty.ff-panel,
+[data-look='e'] .handicap-empty {
+  border-color: rgba(64, 44, 14, 0.14);
+  background: #f6efe3;
+  color: #5b5245; /* on cream: 7.1:1 */
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+}
+
+[data-look='e'] .course-finder__empty.ff-panel h2,
+[data-look='e'] .course-finder__empty.ff-panel strong,
+[data-look='e'] .handicap-empty strong {
+  color: #201b13;
+}
+
+/* Scorecard holes: neutral tiles, a green tick line once scored, green for the hole you're on. */
+[data-look='e'] .scorecard__dot {
+  border-color: rgba(236, 224, 200, 0.14);
+  background: #1b211d;
+  color: #d9d2c3;
+}
+
+[data-look='e'] .scorecard__dot.is-done {
+  border-color: rgba(236, 224, 200, 0.14);
+  background: #1b211d;
+  color: #f6eedf;
+  box-shadow: inset 0 -3px 0 var(--ff-green);
+}
+
+[data-look='e'] .scorecard__dot.is-current {
+  border-color: var(--ff-green);
+  background: var(--ff-green);
+  color: var(--ff-on-green);
+  box-shadow: none;
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 760px) {
+  [data-look='e'] .home__hero {
+    min-height: 680px;
+    padding: 1.75rem 1.1rem 1.1rem;
+    background:
+      linear-gradient(180deg, rgba(var(--lk-shade), 0.84) 0%, rgba(var(--lk-shade), 0.52) 34%, rgba(var(--lk-shade), 0.06) 52%, rgba(var(--lk-shade), 0.2) 66%, rgba(var(--lk-shade), 0.88) 100%),
+      var(--lk-photo-phone) center 30% / cover no-repeat;
+  }
+
+  [data-look='e'] .home__title {
+    font-size: clamp(2.6rem, 12vw, 3.4rem);
+  }
+
+  [data-look='e'] .home__hero-tools .home__tool-grid {
+    gap: 0.5rem;
+  }
+
+  [data-look='e'] .home__hero-tools .home__tool {
+    min-height: 88px;
+    padding: 0.75rem 0.4rem;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    row-gap: 0.4rem;
+    text-align: center;
+    font-size: 0.86rem;
+  }
+
+  [data-look='e'] .home__hero-tools .home__tool-icon {
+    grid-row: auto;
+  }
+
+  [data-look='e'] .home__hero-tools .home__tool > span:last-child {
+    display: none;
+  }
+
+  [data-look='e'] .auth-page {
+    width: calc(100% - 1rem);
+    min-height: 0;
+    margin-top: var(--ff-space-2);
+    padding: 11rem 0.75rem 0.75rem;
+    justify-content: flex-start;
+  }
+
+  [data-look='e'] .auth-page::before {
+    border-radius: 18px;
+    background:
+      linear-gradient(180deg, rgba(10, 8, 4, 0) 30%, rgba(10, 8, 4, 0.55) 100%),
+      url('../assets/images/hero/fairway-course-phone-800.webp') center 30% / cover no-repeat;
+  }
+
+  [data-look='e'] .auth-page > .ff-page-header {
+    padding: 1.5rem 1.25rem 0.5rem;
+  }
+
+  [data-look='e'] .app-layout .auth-page > .auth-card.ff-panel {
+    padding: 0.5rem 1.25rem 1.5rem;
+  }
+}
+
+/* ---------- A/B (?card=gloss): the login card as gloss black sitting on a cream layer. ---------- */
+
+/* =====================================================================
+   Look E, colour system v2 (Bryen 2026-12-21: "more uniform, especially colour", "still feels
+   really dark", gloss black cards "on a white base", one card system for the whole app).
+   ONE set of tokens: a light warm canvas; every card is gloss black with a pale plate offset under
+   it; green = actions, gold = highlights. Shown on log in / sign up first for his GOOD/BAD; once
+   approved the scope below widens from :has(.auth-page) to every page.
+   ===================================================================== */
+[data-look='e'] {
+  --sys-canvas: #f5f0e6; /* light cream page (Bryen: the space around and between the cards) */
+  --sys-ink: #1c1a16; /* text on the canvas: 15.6:1 */
+  --sys-ink-muted: #5a5347; /* on the canvas: 7.0:1 */
+  --sys-card: linear-gradient(160deg, #262a28 0%, #121413 48%, #0b0c0c 100%);
+  --sys-card-flat: #121413;
+  --sys-card-gloss: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --sys-plate: #fbf8f2; /* the white layer under each card */
+  --sys-plate-offset: 12px;
+  --sys-lift: 0 28px 56px rgba(30, 24, 14, 0.28);
+  --sys-on-card: #f4f1ea;
+  --sys-on-card-muted: #b9b4a8; /* on the card: 9.2:1 */
+  --sys-action: #35d77d;
+  --sys-on-action: #04130b;
+  --sys-gold: #eab56c;
+  --sys-radius: 20px;
+}
+
+/* Canvas and nav (scoped to log in / sign up for the preview). */
+[data-look='e'] .app-layout {
+  min-height: 100vh;
+  background: var(--sys-canvas);
+}
+
+[data-look='e'] .app-layout .nav-side {
+  inset: 0.75rem auto auto 0.75rem;
+  width: calc(var(--ff-side-w) - 1.5rem);
+  max-height: calc(100vh - 1.5rem);
+  gap: 1.1rem;
+  padding: 1.1rem 0.7rem 0.9rem;
+  border: 0;
+  border-radius: var(--sys-radius);
+  background: var(--sys-card);
+  box-shadow: var(--sys-card-gloss), var(--sys-lift);
+}
+
+/* Wordmark fits inside the card (it was clipped at the right edge). */
+[data-look='e'] .app-layout .nav-side .nav__brand {
+  padding: 0 0.25rem;
+  gap: 0.55rem;
+}
+
+[data-look='e'] .app-layout .nav-side .nav__brand {
+  max-width: 100%;
+  padding-right: 0.5rem;
+}
+
+[data-look='e'] .app-layout .nav-side .nav__brand-name {
+  min-width: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+  white-space: normal;
+}
+
+[data-look='e'] .app-layout .nav-side__list {
+  flex: none;
+}
+
+[data-look='e'] .app-layout .header__guest-banner {
+  margin: 0.75rem 0.75rem 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--sys-card-flat);
+}
+
+[data-look='e'] .app-layout .nav-top {
+  background: var(--sys-card-flat);
+}
+
+/* ---------- Log in / sign up / reset, light (Bryen: "lighter colours", "a nice cream colour at
+   best", fewer heavy black surfaces). ONE card centred on the cream canvas: a photo cap with the
+   title, then a white-to-baby-blue form body. Same accents as the Home footer. ---------- */
+[data-look='e'] .app-layout:has(.auth-page) .auth-page {
+  width: min(480px, calc(100% - 2rem));
+  min-height: 0;
+  margin: clamp(1.5rem, 6vh, 3.5rem) auto var(--ff-space-8);
+  padding: 0;
+  display: block;
+  overflow: visible;
+  border-radius: 0;
+  box-shadow: none;
+  animation: cf-rise 600ms 100ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page::before,
+[data-look='e'] .app-layout:has(.auth-page) .auth-page::after {
+  display: none;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page > .ff-page-header,
+[data-look='e'] .app-layout:has(.auth-page) .auth-page > .auth-card {
+  width: 100%;
+  --ff-text: #1c2a36;
+  --ff-muted: #4f5d69; /* on the light card: 6.6:1 */
+  --ff-muted-2: #7a8792;
+  --ff-bg-soft: #ffffff;
+  --ff-line: rgba(31, 59, 82, 0.14);
+  --ff-line-strong: rgba(31, 59, 82, 0.26);
+  --ff-green: #127a43;
+  --ff-focus-ring: rgba(29, 95, 143, 0.3);
+  --ff-danger-bg: #fbe4e0;
+  --ff-danger-line: rgba(160, 40, 30, 0.3);
+  --ff-danger-text: #8a1f1a;
+  --ff-success-bg: #e3f3e8;
+  --ff-success-line: rgba(18, 122, 67, 0.3);
+  --ff-success-text: #0f5a32;
+  color: var(--ff-text);
+  animation: none;
+}
+
+/* Photo cap: the sunset, with the title on it. */
+[data-look='e'] .app-layout:has(.auth-page) .auth-page > .ff-page-header {
+  min-height: 170px;
+  margin: 0;
+  padding: 1.5rem 1.75rem;
+  align-items: flex-end;
+  justify-content: flex-start;
+  border-radius: var(--sys-radius) var(--sys-radius) 0 0;
+  background:
+    linear-gradient(0deg, rgba(20, 16, 8, 0.6) 0%, rgba(20, 16, 8, 0) 65%),
+    url('../assets/images/hero/fairway-course-panel-960.webp') 60% 62% / cover no-repeat;
+  box-shadow: none;
+  text-align: left;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page > .ff-page-header .ff-page-header__title {
+  color: #fff;
+  font-size: clamp(2rem, 4vw, 2.5rem);
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page > .ff-page-header .ff-page-header__title::after {
+  display: none;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page > .auth-card.ff-panel {
+  padding: 1.75rem;
+  border: 0;
+  border-radius: 0 0 var(--sys-radius) var(--sys-radius);
+  background: linear-gradient(180deg, #ffffff 0%, #e8f3fb 100%);
+  box-shadow: 0 24px 50px rgba(31, 59, 82, 0.16);
+  clip-path: inset(0 -70px -70px -70px);
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .ff-input {
+  background: #fff;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .ff-btn--primary {
+  border-color: #127a43;
+  background: #127a43;
+  color: #fff;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .ff-btn--primary:hover:not(:disabled) {
+  background: #0e6436;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .ff-btn--secondary {
+  border-color: rgba(31, 59, 82, 0.3);
+  background: #fff;
+  color: #1c2a36;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .auth-demo-callout {
+  padding: var(--ff-space-4);
+  border-radius: 14px;
+  background: #d6eaf8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-look='e'] .app-layout:has(.auth-page) .auth-page {
+    animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  [data-look='e'] .app-layout:has(.auth-page) .auth-page > .ff-page-header {
+    min-height: 140px;
+    padding: 1.25rem;
+  }
+
+  [data-look='e'] .app-layout:has(.auth-page) .auth-page > .auth-card.ff-panel {
+    padding: 1.25rem;
+  }
+}
+
+/* ---------- v2 on every page: cards float on the cream canvas ---------- */
+/* Top-level panels and Home's sections are the gloss-black card with the pale plate under it. */
+[data-look='e'] .app-layout:not(:has(.auth-page)) .ff-panel:not(.ff-panel .ff-panel):not(.weather-page > .ff-panel:last-child),
+[data-look='e'] .app-layout .home__workflow,
+[data-look='e'] .app-layout .home__saved-trips {
+  border: 0;
+  border-radius: var(--sys-radius);
+  background: var(--sys-card);
+  box-shadow:
+    var(--sys-card-gloss),
+    var(--sys-plate-offset) var(--sys-plate-offset) 0 var(--sys-plate),
+    var(--sys-lift);
+}
+
+[data-look='e'] .app-layout .home__workflow,
+[data-look='e'] .app-layout .home__saved-trips {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+/* The Home hero and page title bands are photo cards: same radius and lift, no plate. */
+[data-look='e'] .app-layout .home__hero,
+[data-look='e'] .app-layout :not(.auth-page) > .ff-page-header {
+  border: 0;
+  border-radius: var(--sys-radius);
+  box-shadow: var(--sys-lift);
+}
+
+/* Text that sits straight on the cream canvas switches to ink. */
+[data-look='e'] .app-layout .saved-trips__board > h2,
+[data-look='e'] .app-layout .cf-start h2,
+[data-look='e'] .app-layout .course-finder__toolbar h2 {
+  color: var(--sys-ink);
+}
+
+[data-look='e'] .app-layout .saved-trips__board > p,
+[data-look='e'] .app-layout .course-finder__toolbar p {
+  color: var(--sys-ink-muted);
+}
+
+[data-look='e'] .app-layout .cf-start__eyebrow {
+  color: #8a4f0c; /* amber on cream: 6.3:1 */
+}
+
+/* Footer: light baby blue and white, to sit with the cream. */
+[data-look='e'] .app-layout .footer {
+  margin: var(--ff-space-6) 0.75rem 0.75rem;
+  border: 0;
+  border-radius: var(--sys-radius);
+  background: linear-gradient(180deg, #ffffff 0%, #d6eaf8 100%);
+  color: #1f3b52; /* on the blue: 10.9:1 */
+  box-shadow: 0 10px 30px rgba(31, 59, 82, 0.12);
+}
+
+[data-look='e'] .app-layout .footer a {
+  color: #1d5f8f;
+}
+
+/* =====================================================================
+   Look E, polish pass (2026-12-21, Bryen: the earlier hero design "wasn't too bad"; move it
+   forward). Fixes from the Command Center's Home read: the nav no longer leaves an empty left
+   column, the footer is a real footer, the gap above it closes, the hero guest line reads, and
+   not every card is black.
+   ===================================================================== */
+
+/* Sidebar: full height, and light (white into baby blue, like the footer) instead of a black slab. */
+[data-look='e'] .app-layout .nav-side {
+  --ff-text: #1c2a36;
+  --ff-muted: #44525e; /* on the light card 7.6:1 */
+  --ff-line: rgba(31, 59, 82, 0.14);
+  --ff-green: #127a43;
+  inset: 0.75rem auto 0.75rem 0.75rem;
+  max-height: none;
+  background: linear-gradient(180deg, #ffffff 0%, #dcecf8 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 14px 34px rgba(31, 59, 82, 0.14);
+  color: var(--ff-text);
+}
+
+[data-look='e'] .app-layout .nav-side__list {
+  flex: 1;
+}
+
+[data-look='e'] .app-layout .nav-side__item:hover {
+  background: rgba(31, 59, 82, 0.06);
+}
+
+[data-look='e'] .app-layout .nav-side__item.is-active {
+  border-color: transparent;
+  background: #14201a;
+  color: #ffffff;
+}
+
+[data-look='e'] .app-layout .nav-side__item.is-active svg {
+  color: var(--lk-touch);
+}
+
+[data-look='e'] .app-layout .nav-side .nav__logout:hover {
+  border-color: rgba(161, 42, 34, 0.35);
+  background: rgba(161, 42, 34, 0.06);
+  color: #a12a22;
+}
+
+/* The hero's guest line and sample-round button read clearly on the photo. */
+[data-look='e'] .home__guest {
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+
+[data-look='e'] .home__btn--guest {
+  border-color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.94);
+  color: #14201a;
+  text-shadow: none;
+}
+
+[data-look='e'] .home__btn--guest:hover {
+  background: #ffffff;
+}
+
+/* "The simple path" card: light (warm white on the cream), so Home isn't all black. */
+[data-look='e'] .app-layout .home__workflow {
+  --ff-text: #1e1c17;
+  --ff-muted: #595244;
+  background: linear-gradient(180deg, #fffdf8 0%, #f8f1e4 100%);
+  box-shadow: 0 1px 0 #ffffff inset, 0 18px 40px rgba(60, 44, 18, 0.12);
+}
+
+[data-look='e'] .app-layout .home__workflow .home__section-heading h2,
+[data-look='e'] .app-layout .home__workflow .home__step h3 {
+  color: #1e1c17;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__section-heading p:last-child:not(.home__eyebrow),
+[data-look='e'] .app-layout .home__workflow .home__step p {
+  color: #595244; /* on the card 7.1:1 */
+}
+
+[data-look='e'] .app-layout .home__workflow .home__eyebrow {
+  color: #8a4f0c; /* amber on the light card 6.0:1 */
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step {
+  border-color: rgba(30, 28, 23, 0.1);
+  background: #ffffff;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step > span:first-child {
+  border-color: rgba(138, 79, 12, 0.25);
+  background: #fbefdc;
+  color: #8a4f0c;
+}
+
+/* Close the empty cream gap between the last Home card and the footer. */
+[data-look='e'] .home {
+  padding-bottom: var(--ff-space-4);
+}
+
+[data-look='e'] .app-layout .footer {
+  margin-top: var(--ff-space-6);
+  padding: 1.75rem clamp(1.25rem, 3vw, 2.25rem) 1.25rem;
+}
+
+[data-look='e'] .app-layout .footer a {
+  color: #1d4f78;
+}
+
+/* =====================================================================
+   Look E, Home pass 2 (Bryen 2026-12-21, live on Home):
+   1. The green striped backdrop moves from the old hero onto the left nav.
+   2. The hero keeps the real course photo.
+   3. No white panels behind content: no pale plates, no white cards; black cards on the cream.
+   4. The page is a warm "sunset" cream; ?bg=1|2|3 compares three swatches.
+   ===================================================================== */
+[data-look='e'] {
+  --sys-plate-offset: 0px;
+  /* Swatch 1 (default), apricot sand. */
+  --sys-canvas: linear-gradient(180deg, #f2e1cb 0%, #ecd4b8 100%);
+}
+
+/* Swatch 2: flat sand, the lightest. */
+
+/* Swatch 3: golden hour, warmer at the bottom. */
+
+[data-look='e'] .app-layout {
+  background: var(--sys-canvas);
+  background-attachment: fixed;
+}
+
+[data-look='e'] body,
+[data-look='e'] html {
+  background: #efdcc4;
+}
+
+/* 1. Nav: dark, with the green fairway glow and mowing stripes. */
+[data-look='e'] .app-layout .nav-side {
+  --ff-text: #f3f8f4;
+  --ff-muted: #c3d3c8; /* on the dark nav 10:1 */
+  --ff-line: rgba(164, 210, 179, 0.18);
+  --ff-green: #35d77d;
+  background: var(--ff-hero-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 40px rgba(60, 40, 15, 0.22);
+}
+
+[data-look='e'] .app-layout .nav-side__item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+[data-look='e'] .app-layout .nav-side__item.is-active {
+  border-color: rgba(53, 215, 125, 0.35);
+  background: rgba(53, 215, 125, 0.16);
+  color: #ffffff;
+}
+
+[data-look='e'] .app-layout .nav-side__item.is-active svg {
+  color: #35d77d;
+}
+
+[data-look='e'] .app-layout .nav-side .nav__logout:hover {
+  border-color: rgba(255, 140, 140, 0.4);
+  background: rgba(255, 120, 120, 0.08);
+  color: #ffc9c9;
+}
+
+/* 3. "The simple path" goes back to the black card (no white panel). */
+[data-look='e'] .app-layout .home__workflow {
+  --ff-text: #f4f1ea;
+  --ff-muted: #b9b4a8;
+  background: var(--sys-card);
+  box-shadow: var(--sys-card-gloss), var(--sys-lift);
+}
+
+[data-look='e'] .app-layout .home__workflow .home__section-heading h2,
+[data-look='e'] .app-layout .home__workflow .home__step h3 {
+  color: #f4f1ea;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__section-heading p:last-child:not(.home__eyebrow),
+[data-look='e'] .app-layout .home__workflow .home__step p {
+  color: #b9b4a8;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__eyebrow {
+  color: var(--lk-touch);
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step > span:first-child {
+  border-color: rgba(234, 181, 108, 0.35);
+  background: var(--lk-touch-soft);
+  color: var(--lk-touch);
+}
+
+/* Hero guest controls (fix: the sample-round pill lost to the generic secondary-button rule, and
+   the demo note was too faint on the photo). Higher specificity on purpose. */
+[data-look='e'] .home__hero .home__guest .home__btn.home__btn--guest {
+  border: 1px solid #ffffff;
+  background: #ffffff;
+  color: #14201a; /* on white 16:1 */
+  text-shadow: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+[data-look='e'] .home__hero .home__guest .home__btn.home__btn--guest:hover:not(:disabled) {
+  background: #f1f5f2;
+}
+
+[data-look='e'] .home__hero .guest-demo__note {
+  color: #ffffff;
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7), 0 2px 14px rgba(0, 0, 0, 0.55);
+}
+
+[data-look='e'] .home__hero .guest-demo__error {
+  color: #ffd4d4;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+/* Footer (Bryen 2026-12-21: a deeper, richer blue; wordmark and copyright only). */
+[data-look='e'] .app-layout .footer {
+  background: linear-gradient(180deg, #9cc3e6 0%, #7fafd9 100%);
+  color: #0f2a40; /* 8.0:1 at the top, 6.3:1 at the bottom */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 30px rgba(31, 59, 82, 0.18);
+}
+
+/* =====================================================================
+   Home pass 3 (Bryen 2026-12-21: "getting a lot better").
+   1. "See a sample round" is a small glossy light-blue card that stands off the photo.
+   2. The footer sits like the cards: same column width, radius and gutters, same gap, a little gloss.
+   3. Home fits in about one screen at 1440x900: shorter hero, tighter headline, tools folded up,
+      a compact "simple path".
+   ===================================================================== */
+
+/* 1 */
+[data-look='e'] .home__hero .home__guest .home__btn.home__btn--guest {
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #e3f0fa 0%, #b7d5ef 48%, #9cc3e6 100%);
+  color: #0f2a40; /* 8.0:1 on the darkest stop */
+  font-weight: 750;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(15, 42, 64, 0.12),
+    0 8px 22px rgba(0, 0, 0, 0.3);
+}
+
+[data-look='e'] .home__hero .home__guest .home__btn.home__btn--guest:hover:not(:disabled) {
+  background: linear-gradient(180deg, #eef6fc 0%, #c4ddf2 48%, #a9cbea 100%);
+}
+
+/* 2 */
+[data-look='e'] .home {
+  padding-bottom: 0;
+}
+
+[data-look='e'] .app-layout .footer {
+  width: min(1380px, calc(100% - 2.5rem));
+  margin: 1.5rem auto 1.5rem;
+  padding: 1.1rem 1.5rem;
+  border-radius: var(--sys-radius);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #9cc3e6 0%, #7fafd9 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), var(--sys-lift);
+}
+
+/* 3: hero */
+[data-look='e'] .home__hero {
+  min-height: clamp(440px, 58vh, 540px);
+  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 4vw, 3.25rem) clamp(1rem, 2vw, 1.5rem);
+}
+
+[data-look='e'] .home__hero > .home__hero-tools {
+  padding-top: 1.25rem;
+}
+
+[data-look='e'] .home__hero-tools .home__tool {
+  padding: 0.7rem 0.9rem;
+}
+
+/* 3: the simple path, compact */
+[data-look='e'] .app-layout .home__workflow {
+  padding: 1.25rem 1.5rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__section-heading {
+  margin-bottom: 0.8rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__section-heading h2 {
+  font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step {
+  min-height: 0;
+  padding: 0.85rem 1rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step > span:first-child {
+  margin-bottom: 0.5rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step h3 {
+  font-size: 1rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step p {
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 760px) {
+  [data-look='e'] .home__hero {
+    min-height: 540px;
+    padding: 1.4rem 1rem 1rem;
+  }
+
+  [data-look='e'] .app-layout .home__workflow {
+    padding: 1.1rem;
+  }
+
+  [data-look='e'] .app-layout .home__workflow .home__steps {
+    gap: 0.5rem;
+  }
+
+  [data-look='e'] .app-layout .footer {
+    width: calc(100% - 1rem); /* the phone content column */
+    margin: 1rem auto;
+  }
+}
+
+/* =====================================================================
+   Home pass 4, layout (Bryen 2026-12-21): a grid of [nav | content] with a FULL-WIDTH footer
+   under both. Home fits one screen with no scrolling at 1440x900 and 1366x768: the hero takes
+   whatever height is left. The nav ends level with the bottom of "The simple path".
+   Desktop only; phones keep the top bar, the bottom tabs and normal scrolling.
+   ===================================================================== */
+@media (min-width: 900px) {
+  [data-look='e'] .app-layout {
+    display: grid;
+    grid-template-columns: var(--ff-side-w) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto; /* the middle row still grows if content needs it */
+    min-height: 100vh;
+    padding-left: 0;
+  }
+
+  [data-look='e'] .app-layout > .nav-side {
+    position: sticky;
+    top: 0.75rem;
+    grid-column: 1;
+    grid-row: 1 / 3;
+    align-self: start;
+    width: auto;
+    height: calc(100vh - 1.5rem);
+    margin: 0.75rem 0 0 0.75rem;
+    inset: auto;
+  }
+
+  /* On Home the nav stretches to the content's bottom (level with "The simple path"). */
+  [data-look='e'] .app-layout:has(.home) > .nav-side {
+    position: relative;
+    top: auto;
+    align-self: stretch;
+    height: auto;
+  }
+
+  [data-look='e'] .app-layout > .header__guest-banner {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  [data-look='e'] .app-layout > .app-content {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  [data-look='e'] .app-layout > .footer {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    width: auto;
+    margin: 0.75rem;
+  }
+
+  /* Home fills the content cell; the hero absorbs the spare height. */
+  [data-look='e'] .home {
+    flex: 1;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+  }
+
+  [data-look='e'] .home__hero {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: clamp(1.25rem, 2.4vw, 2.25rem) clamp(1.5rem, 3.5vw, 3rem) clamp(0.9rem, 1.6vw, 1.25rem);
+  }
+
+  [data-look='e'] .home__hero > .home__hero-tools {
+    padding-top: 1rem;
+  }
+}
+
+/* Compact "simple path": number beside the title, short cards. */
+[data-look='e'] .app-layout .home__workflow {
+  padding: 1rem 1.25rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__section-heading {
+  margin-bottom: 0.6rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__eyebrow {
+  margin-bottom: 0.2rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__section-heading h2 {
+  font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+}
+
+[data-look='e'] .app-layout .home__workflow .home__steps {
+  gap: 0.6rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.7rem;
+  align-items: start;
+  padding: 0.7rem 0.85rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step > span:first-child {
+  grid-row: 1 / span 2;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step h3 {
+  margin: 0.2rem 0 0.15rem;
+  font-size: 0.98rem;
+}
+
+[data-look='e'] .app-layout .home__workflow .home__step p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+/* Footer: one slim row (wordmark left, copyright right) so the page fits. */
+[data-look='e'] .app-layout .footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.85rem 1.5rem;
+}
+
+[data-look='e'] .app-layout .footer .footer__brand {
+  margin: 0;
+}
+
+@media (max-width: 899px) {
+  [data-look='e'] .app-layout .footer {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* Short laptop screens (1366x768 and similar): tighten the hero further so Home still fits. */
+@media (min-width: 900px) and (max-height: 820px) {
+  [data-look='e'] .home__hero {
+    padding: 1rem 2.25rem 0.85rem;
+  }
+
+  [data-look='e'] .home__hero > .home__hero-tools {
+    padding-top: 0.75rem;
+  }
+
+  [data-look='e'] .home__hero-tools .home__tool {
+    padding: 0.5rem 0.8rem;
+  }
+
+  [data-look='e'] .app-layout .home__workflow .home__step p {
+    font-size: 0.82rem;
+  }
+}
+
+/* =====================================================================
+   Home pass 5 (Bryen 2026-12-21): the hero text is back to pass-2 size and spacing (the rules that
+   shrank it are removed above); the fit comes from the photo area, the tool-tile gap, a smaller
+   "simple path" and a slim footer. The footer is reworked to be part of the frame: the same dark
+   striped green material as the nav, joined to it as one L, with a thin divider, the wordmark on
+   the left and the copyright on the right.
+   ===================================================================== */
+[data-look='e'] {
+  /* Frame material shared by the nav and footer. Fixed to the viewport, so the stripes line up
+     across both pieces and the glow sits in the corner where they meet. */
+  --lk-frame:
+    radial-gradient(ellipse 520px 360px at 6% 100%, rgba(53, 215, 125, 0.2), transparent 70%),
+    radial-gradient(ellipse 380px 300px at 4% 0%, rgba(22, 150, 83, 0.22), transparent 70%),
+    repeating-linear-gradient(115deg, rgba(164, 210, 179, 0.04) 0 2px, transparent 2px 46px),
+    linear-gradient(180deg, #0c1d15 0%, #07110d 100%);
+}
+
+@media (min-width: 900px) {
+  [data-look='e'] .app-layout > .nav-side {
+    background: var(--lk-frame);
+    background-attachment: fixed;
+  }
+
+  /* Home: the nav runs down into the footer as one L-shaped frame. */
+  [data-look='e'] .app-layout:has(.home) > .nav-side {
+    margin-bottom: 0;
+    border-radius: var(--sys-radius) var(--sys-radius) 0 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  [data-look='e'] .app-layout:has(.home) > .app-content {
+    padding-bottom: 0.75rem;
+  }
+
+  [data-look='e'] .app-layout > .footer {
+    position: relative;
+    margin: 0 0.75rem 0.75rem;
+  }
+
+  [data-look='e'] .app-layout:has(.home) > .footer {
+    border-top-left-radius: 0;
+  }
+
+  /* Thin divider along the footer's top edge, starting where the nav meets it. */
+  [data-look='e'] .app-layout:has(.home) > .footer::before {
+    position: absolute;
+    top: 0;
+    right: 1.5rem;
+    left: calc(var(--ff-side-w) - 0.75rem);
+    height: 1px;
+    background: linear-gradient(90deg, rgba(164, 210, 179, 0.3), rgba(164, 210, 179, 0.08));
+    content: '';
+  }
+}
+
+[data-look='e'] .app-layout .footer {
+  background: var(--lk-frame);
+  background-attachment: fixed;
+  color: #e7efe9; /* on the frame 15:1 */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 40px rgba(60, 40, 15, 0.18);
+}
+
+[data-look='e'] .app-layout .footer .footer__brand {
+  color: #ffffff;
+}
+
+[data-look='e'] .app-layout .footer .footer__copy {
+  color: #b9cbbf; /* on the frame 9.5:1 */
+}
+
+/* Fit: the photo area under the text and the gap above the tiles give way first. */
+@media (min-width: 900px) {
+  [data-look='e'] .home__hero {
+    padding: clamp(1.5rem, 2.6vw, 2.25rem) clamp(1.75rem, 4vw, 3.5rem) clamp(0.9rem, 1.6vw, 1.25rem);
+  }
+
+  [data-look='e'] .home__hero > .home__hero-tools {
+    padding-top: 0.75rem;
+  }
+}
+
+/* Short laptop screens: "The simple path" becomes one slim row (heading, then the three steps by
+   number and title); the step descriptions stay for screen readers. The hero text never shrinks. */
+@media (min-width: 900px) and (max-height: 820px) {
+  [data-look='e'] .app-layout .home__workflow {
+    display: grid;
+    grid-template-columns: minmax(12rem, auto) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0.7rem 1.1rem;
+  }
+
+  [data-look='e'] .app-layout .home__workflow .home__section-heading {
+    margin: 0;
+  }
+
+  [data-look='e'] .app-layout .home__workflow .home__step {
+    align-items: center;
+    padding: 0.45rem 0.7rem;
+  }
+
+  [data-look='e'] .app-layout .home__workflow .home__step > span:first-child {
+    grid-row: auto;
+  }
+
+  [data-look='e'] .app-layout .home__workflow .home__step h3 {
+    margin: 0;
+  }
+
+  [data-look='e'] .app-layout .home__workflow .home__step p {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* =====================================================================
+   Home pass 6 (Bryen 2026-12-21; replaces the L footer): no separate footer on desktop. The
+   wordmark and copyright sit inside the bottom of the sidebar, under a hairline. The sidebar runs
+   the full viewport height, and the content column runs full height beside it. Phones keep a single
+   small copyright line above the tab bar. The cream is one step warmer by default.
+   ===================================================================== */
+[data-look='e'] {
+  --sys-canvas: linear-gradient(180deg, #efdbc2 0%, #e8cdae 100%);
+}
+
+@media (min-width: 900px) {
+  [data-look='e'] .app-layout {
+    grid-template-rows: auto 1fr;
+  }
+
+  [data-look='e'] .app-layout > .footer {
+    display: none;
+  }
+
+  [data-look='e'] .app-layout > .nav-side,
+  [data-look='e'] .app-layout:has(.home) > .nav-side {
+    position: sticky;
+    top: 0.75rem;
+    grid-row: 1 / -1;
+    align-self: start;
+    height: calc(100vh - 1.5rem);
+    margin: 0.75rem 0 0.75rem 0.75rem;
+    border-radius: var(--sys-radius);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 40px rgba(60, 40, 15, 0.22);
+  }
+
+  [data-look='e'] .app-layout > .app-content {
+    padding-bottom: 0.75rem;
+  }
+
+  [data-look='e'] .app-layout .nav-side__legal {
+    display: block;
+    margin: 0 0.25rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(164, 210, 179, 0.2);
+  }
+
+  [data-look='e'] .app-layout .nav-side__legal p {
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  [data-look='e'] .app-layout .nav-side__legal-brand {
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 850;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  [data-look='e'] .app-layout .nav-side__legal-copy {
+    color: #a9bcb0; /* on the frame 8.7:1 or more */
+    font-size: 0.72rem;
+  }
+
+  [data-look='e'] .app-layout .nav-side__foot {
+    margin-bottom: -0.35rem;
+  }
+}
+
+/* Phone: just one small copyright line at the bottom of the page, above the tabs. */
+@media (max-width: 899px) {
+  [data-look='e'] .app-layout .footer {
+    width: auto;
+    margin: 0.25rem auto 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: #4f4638; /* on the cream 6.1:1 or more */
+  }
+
+  [data-look='e'] .app-layout .footer .footer__brand {
+    display: none;
+  }
+
+  [data-look='e'] .app-layout .footer .footer__copy {
+    color: #4f4638;
+    font-size: 0.75rem;
+  }
+}
+
+/* =====================================================================
+   Pass 7 (Bryen 2026-12-21). Locked as GOOD: the sidebar footer and Play.
+   1. "See a sample round" is a glossy black pill with a sand outline; no blue anywhere.
+   2. Log in / sign up / reset: the form card is the glossy black card (as on Home) on the cream,
+      with light text and dark inputs. The sunset photo cap with the title stays.
+   ===================================================================== */
+[data-look='e'] .home__hero .home__guest .home__btn.home__btn--guest {
+  border: 1px solid rgba(236, 205, 166, 0.75); /* sand outline, ties to the page */
+  border-radius: var(--ff-radius-pill);
+  background: linear-gradient(180deg, #2b2e2c 0%, #121413 55%, #0b0c0c 100%);
+  color: #f6efe3;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 8px 22px rgba(0, 0, 0, 0.35);
+}
+
+[data-look='e'] .home__hero .home__guest .home__btn.home__btn--guest:hover:not(:disabled) {
+  border-color: #ecc9a0;
+  background: linear-gradient(180deg, #353936 0%, #181a19 55%, #0e0f0f 100%);
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page > .auth-card {
+  --ff-text: #f4f1ea;
+  --ff-muted: #bcb6a9; /* on the card 9.4:1 */
+  --ff-muted-2: #948e81;
+  --ff-bg-soft: #1b1d1c;
+  --ff-line: rgba(255, 255, 255, 0.12);
+  --ff-line-strong: rgba(255, 255, 255, 0.26);
+  --ff-green: #35d77d;
+  --ff-focus-ring: rgba(53, 215, 125, 0.35);
+  --ff-danger-bg: rgba(66, 22, 22, 0.9);
+  --ff-danger-line: rgba(228, 102, 102, 0.32);
+  --ff-danger-text: #ffd4d4;
+  --ff-success-bg: rgba(14, 58, 34, 0.9);
+  --ff-success-line: rgba(53, 215, 125, 0.32);
+  --ff-success-text: #d3f7e1;
+  color: var(--ff-text);
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page > .auth-card.ff-panel {
+  background: var(--sys-card);
+  box-shadow: var(--sys-card-gloss), 0 26px 54px rgba(40, 26, 8, 0.3);
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .ff-input {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: #1b1d1c;
+  color: #f4f1ea;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .ff-input::placeholder {
+  color: #948e81; /* on the input 5.2:1 */
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .ff-btn--primary {
+  border-color: #35d77d;
+  background: #35d77d;
+  color: #04130b;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .ff-btn--primary:hover:not(:disabled) {
+  background: #4ee391;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .ff-btn--secondary {
+  border-color: rgba(236, 205, 166, 0.6);
+  background: transparent;
+  color: #f6efe3;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .ff-btn--text {
+  color: #6fe3a3;
+}
+
+/* Guest box: a dark inset with the sand outline (was baby blue). */
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .auth-demo-callout {
+  border: 1px solid rgba(236, 205, 166, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f4f1ea;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .auth-demo-callout span {
+  color: #bcb6a9;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page .auth-divider {
+  border-top-color: rgba(255, 255, 255, 0.12);
+  color: #bcb6a9;
+}
+
+/* =====================================================================
+   Rollout (Bryen 2026-12-21: GOOD on pass 7, "roll this exact system onto every remaining page").
+   Locked and NOT touched here: Home, Play, Log In / Sign Up / Reset, the sidebar and its footer,
+   the sample-round pill, the cream. Scope: every other page (My Rounds, round page, Plan Ahead,
+   Weather, Handicap, Directions, account, 404).
+   One system: the cream page; ink text on the cream; glossy black cards with light text; no white or
+   cream panels; no blue.
+   ===================================================================== */
+
+/* Text sitting straight on the cream: ink. */
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .app-content {
+  --ff-text: #1e1c17;
+  --ff-muted: #554e40; /* on the cream 6.4:1 or more */
+  --ff-muted-2: #5f5747;
+  --ff-line: rgba(30, 28, 23, 0.16);
+  --ff-line-strong: rgba(30, 28, 23, 0.32);
+  --ff-green: #11713f; /* on the cream 4.9:1 or more */
+  --ff-on-green: #ffffff; /* white on that green 5.8:1 (dark text was 3.1:1) */
+  color: var(--ff-text);
+}
+
+/* Every dark surface goes back to light text. */
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .ff-panel,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .ff-page-header,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .ff-notice:not(.ff-notice--danger):not(.ff-notice--success),
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .trip-card,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .trip-list__empty,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .handicap-help,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .handicap-empty,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .error-page {
+  --ff-text: #f4f1ea;
+  --ff-muted: #bcb6a9; /* on the card 9.4:1 */
+  --ff-muted-2: #a19b8e;
+  --ff-line: rgba(255, 255, 255, 0.12);
+  --ff-line-strong: rgba(255, 255, 255, 0.26);
+  --ff-green: #35d77d;
+  --ff-on-green: #04130b; /* dark text on the bright green 10:1 */
+  --ff-bg-soft: #1b1d1c;
+  color: var(--ff-text);
+}
+
+/* The one card: glossy black, no plate. The weather result keeps its photo card. */
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .ff-panel:not(.ff-panel .ff-panel):not(.weather-page > .ff-panel:last-child),
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .error-page {
+  border: 0;
+  border-radius: var(--sys-radius);
+  background: var(--sys-card);
+  box-shadow: var(--sys-card-gloss), 0 22px 46px rgba(40, 26, 8, 0.24);
+}
+
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .ff-panel .ff-input,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .ff-panel select.ff-input {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: #1b1d1c;
+  color: #f4f1ea;
+}
+
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .ff-panel .ff-btn--primary {
+  border-color: #35d77d;
+  background: #35d77d;
+  color: #04130b;
+}
+
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .ff-panel .ff-btn--secondary {
+  border-color: rgba(236, 205, 166, 0.55);
+  background: transparent;
+  color: #f6efe3;
+}
+
+/* Notices and help on the cream: small glossy black cards. */
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .ff-notice:not(.ff-notice--danger):not(.ff-notice--success),
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .handicap-help {
+  border: 0;
+  border-radius: 14px;
+  background: var(--sys-card);
+  box-shadow: var(--sys-card-gloss), 0 12px 28px rgba(40, 26, 8, 0.18);
+}
+
+/* No cream panels: empty states and the round summary become black cards. */
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .trip-list__empty,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .handicap-empty {
+  border: 0;
+  background: var(--sys-card);
+  color: #bcb6a9;
+  box-shadow: var(--sys-card-gloss), 0 18px 40px rgba(40, 26, 8, 0.22);
+}
+
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .trip-list__empty strong,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .trip-list__empty h2,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .trip-list__empty h3,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .handicap-empty strong {
+  color: #f4f1ea;
+}
+
+[data-look='e'] .scorecard__summary {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+[data-look='e'] .scorecard__summary span {
+  color: #bcb6a9;
+}
+
+[data-look='e'] .scorecard__summary strong {
+  color: #ffffff;
+}
+
+[data-look='e'] .scorecard__summary small {
+  color: var(--lk-touch); /* gold on the card 8.5:1 */
+}
+
+[data-look='e'] .scorecard__mode[aria-selected='true'] {
+  background: #35d77d;
+  color: #04130b;
+}
+
+/* Headings on the cream (My Rounds, account). */
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .saved-trips__board > h2,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .dashboard__content > h2 {
+  color: #1e1c17;
+}
+
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .saved-trips__board > p,
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .dashboard__content > p {
+  color: #554e40;
+}
+
+/* 404: the black card, centred on the cream. */
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .error-page__info {
+  color: #bcb6a9;
+}
+
+/* Log in / sign up / reset: the card stack pops off the cream (Bryen 2026-12-21: the sunset cap
+   blended into the background). A staggered backing card in the sidebar's material sits 12px
+   down-right behind the whole card, the photo cap gets a dark rim, and the form card a 1px light
+   inner border. */
+[data-look='e'] .app-layout:has(.auth-page) .auth-page {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page::after {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--sys-radius);
+  background: var(--lk-frame);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 20px 44px rgba(40, 26, 8, 0.28);
+  transform: translate(12px, 12px);
+  content: '';
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page > .ff-page-header {
+  position: relative;
+  box-shadow: inset 0 0 0 1px rgba(12, 10, 6, 0.6), inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+}
+
+[data-look='e'] .app-layout:has(.auth-page) .auth-page > .auth-card.ff-panel {
+  position: relative;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 26px 54px rgba(40, 26, 8, 0.3);
+}
+
+@media (max-width: 599px) {
+  [data-look='e'] .app-layout:has(.auth-page) .auth-page {
+    width: calc(100% - 1.5rem - 8px);
+    margin-left: 0.75rem;
+  }
+
+  [data-look='e'] .app-layout:has(.auth-page) .auth-page::after {
+    transform: translate(8px, 8px);
+  }
+}
+
+/* Weather: the Check Weather button is a normal button beside the city field (it stretched to the
+   height of the field plus its suggestion list). Status notices take the full row. */
+[data-look='e'] .weather-page__search {
+  align-items: start;
+}
+
+[data-look='e'] .weather-page__search > .ff-btn {
+  align-self: start;
+  min-height: var(--ff-tap);
+  height: auto;
+}
+
+[data-look='e'] .weather-page__search > .ff-notice {
+  grid-column: 1 / -1;
+}
+
+/* 404: sized to its content, centred. */
+[data-look='e'] .error-page {
+  width: min(520px, calc(100% - 2rem));
+  min-height: 0;
+  margin: clamp(2rem, 10vh, 5rem) auto;
+  padding: 2.5rem 1.75rem;
+}
+
+/* Weather: each card is as tall as its content (the search card had a big empty area). */
+[data-look='e'] .weather-page {
+  align-items: start;
+}
+
+[data-look='e'] .weather-page > .ff-panel {
+  align-self: start;
+  height: auto;
+  min-height: 0;
+}
+
+[data-look='e'] .app-layout .weather-page > .ff-panel:last-child {
+  min-height: 300px;
+}
+
+/* Round page hole picker (Bryen 2026-12-21: the dark chips vanished into the black card).
+   Coins: sand with ink numbers to play (12:1); solid green with white numbers once scored (5.4:1),
+   so progress reads at a glance; the current hole gets a bright green ring and grows a little.
+   Desktop keeps 9 + 9; phones scroll one row sideways. */
+[data-look='e'] .scorecard__dots {
+  grid-template-columns: repeat(9, 38px);
+  justify-content: space-between;
+  gap: 0.6rem 0.4rem;
+  padding: 0.35rem 0.25rem;
+}
+
+[data-look='e'] .scorecard__dot,
+[data-look='e'] .scorecard__dot.is-done,
+[data-look='e'] .scorecard__dot.is-current {
+  width: 38px;
+  height: 38px;
+  min-height: 0;
+  border: 1px solid rgba(60, 40, 15, 0.35);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f7ead6 0%, #ead6b8 55%, #d9bf98 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 4px rgba(0, 0, 0, 0.35);
+  color: #1e1c17;
+  font-size: 0.9rem;
+  font-weight: 800;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+[data-look='e'] .scorecard__dot.is-done {
+  border-color: #0f5c2d;
+  background: radial-gradient(circle at 35% 30%, #23974f 0%, #167a3c 60%, #11652f 100%);
+  color: #ffffff;
+}
+
+[data-look='e'] .scorecard__dot.is-current {
+  box-shadow:
+    0 0 0 3px #151716,
+    0 0 0 5px #35d77d,
+    0 4px 12px rgba(53, 215, 125, 0.35);
+  transform: scale(1.12);
+}
+
+[data-look='e'] .scorecard__dot:hover:not(.is-current) {
+  transform: translateY(-1px);
+}
+
+[data-look='e'] .scorecard__dot:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 4px;
+}
+
+@media (max-width: 599px) {
+  [data-look='e'] .scorecard__dots {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.5rem 0.4rem 0.6rem;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+
+  [data-look='e'] .scorecard__dot {
+    flex: 0 0 auto;
+    scroll-snap-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-look='e'] .scorecard__dot,
+  [data-look='e'] .scorecard__dot.is-current,
+  [data-look='e'] .scorecard__dot:hover {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Weather, one wide card (Bryen 2026-12-21: the right photo card did nothing). The search row is
+   city | °F toggle | Check Weather; the result fills the same card: now on the left, the three
+   readings as a strip across. The API gives current conditions only, so there's no hourly strip. */
+[data-look='e'] .app-layout .weather-page > .ff-panel.weather-page__card:last-child {
+  min-height: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: var(--sys-radius);
+  background: var(--sys-card);
+  box-shadow: var(--sys-card-gloss), 0 22px 46px rgba(40, 26, 8, 0.24);
+  color: #f4f1ea;
+}
+
+[data-look='e'] .weather-page__card .weather-page__search > .ff-btn {
+  align-self: center;
+}
+
+[data-look='e'] .weather-page__card .weather-result {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.85fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  margin-top: var(--ff-space-5);
+  padding-top: var(--ff-space-5);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+[data-look='e'] .weather-page__card .weather-result__temp {
+  margin: var(--ff-space-3) 0 0;
+  font-size: clamp(3.5rem, 7vw, 5.5rem);
+  text-shadow: none;
+}
+
+[data-look='e'] .weather-page__card .weather-result__desc,
+[data-look='e'] .weather-page__card .weather-result__temp span {
+  color: #bcb6a9; /* on the card 9.4:1 */
+}
+
+[data-look='e'] .weather-page__card .weather-icon {
+  color: #e9c98f;
+}
+
+[data-look='e'] .weather-page__card .weather-result__strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ff-space-3);
+}
+
+[data-look='e'] .weather-page__card .weather-result__detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: var(--ff-space-4);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #bcb6a9;
+}
+
+[data-look='e'] .weather-page__card .weather-result__detail svg {
+  color: #35d77d;
+  font-size: 1.8rem;
+}
+
+[data-look='e'] .weather-page__card .weather-result__detail strong {
+  color: #ffffff;
+  font-size: 1.25rem;
+}
+
+@media (max-width: 699px) {
+  [data-look='e'] .weather-page__card .weather-result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-look='e'] .weather-page__card .weather-result__detail {
+    padding: var(--ff-space-3);
+  }
+
+  [data-look='e'] .weather-page__card .weather-result__detail span {
+    font-size: 0.78rem;
+  }
+
+  [data-look='e'] .weather-page__card .weather-result__detail strong {
+    font-size: 1.05rem;
+  }
+}
+
+/* Log in / sign up / reset: the stack is exactly header + card tall. App.css gives every page
+   flex: 1 inside .app-content, which stretched .auth-page (and the backing card drawn on it) to the
+   column height on tall windows: a striped slab below the card. */
+[data-look='e'] .app-layout:has(.auth-page) .app-content > .auth-page {
+  flex: 0 0 auto;
+  align-self: center;
+  height: auto;
+}
+
+/* Weather search row, explicit (the Command Center measured a 200px city box): one flex row,
+   City | °F | Check Weather. The shared city box caps itself at 360px and aligns left; here it fills. */
+[data-look='e'] .weather-page__card form.weather-page__search {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--ff-space-3);
+}
+
+[data-look='e'] .weather-page__card form.weather-page__search > .ff-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+[data-look='e'] .weather-page__card form.weather-page__search .location-autocomplete {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  align-self: stretch;
+}
+
+[data-look='e'] .weather-page__card form.weather-page__search > .toggle-switch,
+[data-look='e'] .weather-page__card form.weather-page__search > .ff-btn {
+  flex: 0 0 auto;
+  align-self: center;
+  margin: 0;
+}
+
+[data-look='e'] .app-layout .weather-page > .ff-panel.weather-page__card {
+  min-height: 0;
+  height: auto;
+  align-self: start;
+}
+
+@media (max-width: 599px) {
+  [data-look='e'] .weather-page__card form.weather-page__search {
+    flex-wrap: wrap;
+  }
+
+  [data-look='e'] .weather-page__card form.weather-page__search > .ff-field {
+    flex: 1 1 100%;
+  }
+
+  [data-look='e'] .weather-page__card form.weather-page__search > .ff-btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* Weather forecast day cards on the black card: quiet insets like the reading tiles, green icons. */
+[data-look='e'] .weather-page__card .forecast-day {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+[data-look='e'] .weather-page__card .forecast-day__icon {
+  color: #35d77d;
+}
+
+[data-look='e'] .weather-page__card .forecast-strip__title {
+  color: #f4f1ea;
+}
+
+/* Phone is the product (Bryen 2026-12-21): thumb-size targets on the course. */
+@media (max-width: 599px) {
+  [data-look='e'] .scorecard__dot,
+  [data-look='e'] .scorecard__dot.is-done,
+  [data-look='e'] .scorecard__dot.is-current {
+    width: 44px;
+    height: 44px;
+    font-size: 1rem;
+  }
+
+  [data-look='e'] .location-autocomplete__option {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+}
+
+/* Phone: every tappable chip and the guest pill reach 44px. */
+@media (max-width: 899px) {
+  [data-look='e'] button.ff-chip,
+  [data-look='e'] a.ff-chip {
+    min-height: 44px;
+  }
+
+  [data-look='e'] .home__hero .home__guest .home__btn.home__btn--guest {
+    min-height: 44px;
+  }
+}
+
+/* Round page: hole layout line, Finish round, and the summary (same dark card language as the totals). */
+[data-look='e'] .scorecard__hole-info {
+  color: var(--lk-touch); /* gold on the dark card */
+}
+
+[data-look='e'] .scorecard__finish-title,
+[data-look='e'] .scorecard__finish-who strong,
+[data-look='e'] .scorecard__finish-score strong {
+  color: #ffffff;
+}
+
+[data-look='e'] .scorecard__finish-note,
+[data-look='e'] .scorecard__finish-who span {
+  color: #bcb6a9;
+}
+
+[data-look='e'] .scorecard__finish-row {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+[data-look='e'] .scorecard__finish-row.is-leader {
+  border-color: rgba(53, 215, 125, 0.55);
+}
+
+[data-look='e'] .scorecard__finish-rank,
+[data-look='e'] .scorecard__finish-score span {
+  color: var(--lk-touch);
+}
+
+/* Phone round page: the scorecard is the point, so the top stays short. Title + date in a slim
+   dark bar (~80px, no photo), a one-line guest strip, and the hole number with the first player
+   rows inside the first screen at 390x844. */
+@media (max-width: 899px) {
+  [data-look='e'] .app-layout .trip-details > .ff-page-header {
+    min-height: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--ff-space-3);
+    margin: var(--ff-space-2) 0 var(--ff-space-3);
+    padding: 0.7rem 0.9rem;
+    border-radius: 14px;
+    background: var(--sys-card-flat);
+    box-shadow: none;
+  }
+
+  [data-look='e'] .app-layout .trip-details > .ff-page-header .ff-page-header__text {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  /* Up to two lines, so names like "Fairway Finder Demo Round" read in full. */
+  [data-look='e'] .app-layout .trip-details > .ff-page-header .ff-page-header__title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 1.3rem;
+    line-height: 1.2;
+    text-shadow: none;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  [data-look='e'] .app-layout .trip-details__subtitle-course {
+    display: none;
+  }
+
+  [data-look='e'] .app-layout .trip-details > .ff-page-header .ff-page-header__title::after {
+    display: none;
+  }
+
+  [data-look='e'] .app-layout .trip-details > .ff-page-header .ff-page-header__subtitle {
+    overflow: hidden;
+    margin-top: 2px;
+    font-size: 0.85rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-look='e'] .app-layout .trip-details > .ff-page-header .ff-page-header__action {
+    align-self: center;
+    flex: 0 0 auto;
+  }
+
+  [data-look='e'] .app-layout .trip-details > .ff-page-header .ff-btn--danger {
+    min-height: 44px;
+    padding: 0 0.8rem;
+  }
+
+  [data-look='e'] .app-layout .trip-details__scorecard {
+    padding-top: var(--ff-space-3);
+  }
+
+  /* The panel title stays for screen readers only. */
+  [data-look='e'] .app-layout .trip-details__scorecard > .ff-panel__head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Guest strip: one line, the deletion time shortened, Start over kept as a real tap target. */
+  [data-look='e'] .app-layout .header__guest-banner {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    margin: 0.5rem 0.75rem 0;
+    padding: 0.25rem 0.4rem 0.25rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  [data-look='e'] .app-layout .header__guest-copy {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 0.45rem;
+    overflow: hidden;
+  }
+
+  [data-look='e'] .app-layout .header__guest-copy > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-look='e'] .app-layout .header__demo-badge {
+    min-height: 22px;
+    padding: 0.1rem 0.45rem;
+  }
+}
+
+/* Keyboard focus everywhere: a green ring that reads on the cream page (5:1) and on the black
+   cards (3.4:1). :where() keeps it weaker than any component's own focus style. */
+[data-look='e'] :where(a, button, select, textarea, input, summary, [tabindex]):focus-visible {
+  outline: 3px solid #167a3c;
+  outline-offset: 2px;
+}
+
+/* Weather on desktop: the 10-day row scrolls inside the card instead of widening the page
+   (the audit measured 1494px at 1440), and the city list floats over the card instead of
+   pushing the button and results down. */
+[data-look='e'] .app-content > .weather-page,
+[data-look='e'] .weather-page > .weather-page__card,
+[data-look='e'] .weather-page__card .forecast-strip {
+  min-width: 0;
+}
+
+[data-look='e'] .weather-page__card .location-autocomplete__menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 40;
+}
+
+/* Plain notices on the cream pages ("Loading your trips…", handicap tips) use the dark card too:
+   they already get the light text, and the audit found one still on a cream panel at 360. */
+[data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .ff-notice:not(.ff-notice--danger):not(.ff-notice--success):not(.handicap-empty) {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--sys-card-flat);
+}
+
+/* Weather search row, root cause (Command Center, 1440): the shared city box carries
+   flex: 1 1 240px for row layouts; inside the field's column it became a 240px-tall box, so the
+   toggle and button centred far below the input. Here it is only as tall as the input. */
+[data-look='e'] .weather-page__card form.weather-page__search .ff-field {
+  justify-content: center;
+}
+
+[data-look='e'] .weather-page__card form.weather-page__search .location-autocomplete {
+  flex: 0 0 auto;
+  height: auto;
+}
+
+/* The 10-day row: its width comes from the card, never from its ten cards (inline-size
+   containment), and it scrolls on its own, so the page never scrolls sideways. */
+[data-look='e'] .forecast-strip {
+  contain: inline-size;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Desktop: narrower day cards so all 10 days fit across the card at 1440 (it fades and swipes
+   when they don't). */
+@media (min-width: 900px) {
+  [data-look='e'] .weather-page__card .forecast-strip__days {
+    grid-auto-columns: minmax(96px, 1fr);
+  }
+}

@@ -1,10 +1,13 @@
 // client/src/components/ScoreCard/useScorecard.ts
 // Scorecard data + saves: players, optimistic score updates and the automatic handicap.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import { QUERY_TRIP } from '../../utils/queries';
 import { ADD_PLAYER, REMOVE_PLAYER, UPDATE_PLAYER_HANDICAP, UPDATE_SCORE } from '../../utils/mutations';
 import { HOLES, roundDifferential, scorecardErrorMessage } from './scorecardUtils';
+import { clearScore, drainTrip, isNetworkFailure, pendingForTrip, PendingScore, queueScore, withPending } from './scoreOutbox';
+
+const outboxStore = () => (typeof window === 'undefined' ? null : window.localStorage);
 
 export interface PlayerSubdoc {
   name: string;
@@ -34,7 +37,32 @@ export const useScorecard = (tripId: string, courseRating?: number | null, slope
   const [saveError, setSaveError] = useState<string | null>(null);
   const savedHandicaps = useRef(new Map<string, number>());
 
-  const players = useMemo(() => data?.trip?.players ?? [], [data?.trip?.players]);
+  // Scores entered without signal wait on this phone (see scoreOutbox.ts) and show as entered.
+  const [pending, setPending] = useState<PendingScore[]>(() => {
+    const store = outboxStore();
+    return store ? pendingForTrip(store, tripId) : [];
+  });
+
+  const players = useMemo(
+    () => withPending(data?.trip?.players ?? [], pending, HOLES),
+    [data?.trip?.players, pending]
+  );
+
+  const syncPending = useCallback(async () => {
+    const store = outboxStore();
+    if (!store || !pendingForTrip(store, tripId).length) return;
+    await drainTrip(store, tripId, (e) =>
+      updateScore({ variables: { tripId: e.tripId, player: e.player, hole: e.hole, score: e.score } })
+    );
+    setPending(pendingForTrip(store, tripId));
+  }, [tripId, updateScore]);
+
+  // Try again on open and whenever the phone gets signal back.
+  useEffect(() => {
+    void syncPending();
+    window.addEventListener('online', syncPending);
+    return () => window.removeEventListener('online', syncPending);
+  }, [syncPending]);
 
   // Automatic handicap: once a player has all 18 holes and rating/slope are known,
   // store the score differential as their handicap index (once per value).
@@ -68,12 +96,14 @@ export const useScorecard = (tripId: string, courseRating?: number | null, slope
     await save(() => removePlayer({ variables: { tripId, name } }));
   };
 
-  const setScore = (playerName: string, holeNum: number, newScore: number): Promise<boolean> => {
+  const setScore = async (playerName: string, holeNum: number, newScore: number): Promise<boolean> => {
     const player = players.find((p) => p.name === playerName);
     const nextScore = { ...(player?.score ?? {}), [`H${holeNum}`]: newScore };
     const nextTotal = HOLES.reduce((sum, h) => sum + (nextScore[`H${h}`] ?? 0), 0);
-    return save(() =>
-      updateScore({
+    const store = outboxStore();
+    setSaveError(null);
+    try {
+      await updateScore({
         variables: { tripId, player: playerName, hole: holeNum, score: newScore },
         // Instant feedback on the course: the number changes on tap, the server confirms after.
         optimisticResponse: {
@@ -89,8 +119,27 @@ export const useScorecard = (tripId: string, courseRating?: number | null, slope
             })),
           },
         },
-      })
-    );
+      });
+      // This hole's newest score is on the server, so an older unsent one must not replay; and the
+      // signal is back, so send anything else still waiting.
+      if (store && pending.length) {
+        clearScore(store, { tripId, player: playerName, hole: holeNum });
+        setPending(pendingForTrip(store, tripId));
+        void syncPending();
+      }
+      return true;
+    } catch (mutationError: unknown) {
+      if (store && isNetworkFailure(mutationError)) {
+        setPending(
+          queueScore(store, { tripId, player: playerName, hole: holeNum, score: newScore, at: Date.now() }).filter(
+            (e) => e.tripId === tripId
+          )
+        );
+        return true;
+      }
+      setSaveError(scorecardErrorMessage(mutationError));
+      return false;
+    }
   };
 
   return {
@@ -100,6 +149,7 @@ export const useScorecard = (tripId: string, courseRating?: number | null, slope
     players,
     addingPlayer,
     saveError,
+    unsyncedScores: pending.length,
     add,
     remove,
     setScore,

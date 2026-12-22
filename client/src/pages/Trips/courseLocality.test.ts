@@ -22,3 +22,12 @@ describe('courseLocality', () => {
     expect(courseLocality(address)).toBe(expected);
   });
 });
+
+describe('courseLocality on hostile input', () => {
+  it('handles a very long address with many digit words quickly', () => {
+    const long = `Course, Town, ${'A1 '.repeat(5000)}x`;
+    const started = performance.now();
+    courseLocality(long);
+    expect(performance.now() - started).toBeLessThan(200);
+  });
+});

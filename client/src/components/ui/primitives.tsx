@@ -343,3 +343,26 @@ export const Sheet: React.FC<SheetProps> = ({ open, onClose, title, children, fo
     </dialog>
   );
 };
+
+/* ---------- Skeleton ---------- */
+interface SkeletonProps {
+  /** What is loading, read out by screen readers ("Loading your scorecard"). */
+  label: string;
+  /** Block shapes, top to bottom: 'title' | 'line' | 'card' | 'row'. */
+  shape?: ('title' | 'line' | 'card' | 'row')[];
+  className?: string;
+}
+
+/** Grey placeholder blocks in the layout's shape while data loads on a slow course signal. */
+export const Skeleton: React.FC<SkeletonProps> = ({
+  label,
+  shape = ['title', 'line', 'card', 'card'],
+  className,
+}) => (
+  <div className={['ff-skeleton', className].filter(Boolean).join(' ')} role="status" aria-live="polite">
+    <span className="ff-visually-hidden">{label}</span>
+    {shape.map((kind, index) => (
+      <span key={index} className={`ff-skeleton__block ff-skeleton__block--${kind}`} aria-hidden="true" />
+    ))}
+  </div>
+);

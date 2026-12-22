@@ -129,6 +129,11 @@ const Header: React.FC = () => {
           })}
         </nav>
         <div className="nav-side__foot">{logoutButton}</div>
+        {/* The desktop footer lives here, at the bottom of the sidebar. */}
+        <div className="nav-side__legal">
+          <p className="nav-side__legal-brand">Fairway Finder</p>
+          <p className="nav-side__legal-copy">&copy; {new Date().getFullYear()} Fairway Finder Golf Co.</p>
+        </div>
       </aside>
 
       {/* Phone top bar */}

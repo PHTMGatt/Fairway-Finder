@@ -341,3 +341,92 @@
     font-size: 1.7rem;
   }
 }
+
+/* ---------- Hole layout line and round summary ---------- */
+.scorecard__hole-info {
+  margin: calc(var(--ff-space-2) * -1) 0 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.scorecard__finish-open {
+  margin-top: var(--ff-space-2);
+}
+
+.scorecard__finish {
+  display: grid;
+  gap: var(--ff-space-3);
+}
+
+.scorecard__finish-title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.scorecard__finish-note {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.scorecard__finish-list {
+  display: grid;
+  gap: var(--ff-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scorecard__finish-row {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ff-space-3);
+  padding: var(--ff-space-3) var(--ff-space-4);
+  border-radius: 14px;
+}
+
+.scorecard__finish-rank {
+  font-weight: 800;
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+.scorecard__finish-who {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.scorecard__finish-who strong {
+  font-size: 1.1rem;
+}
+
+.scorecard__finish-who span {
+  font-size: 0.85rem;
+}
+
+.scorecard__finish-score {
+  display: grid;
+  justify-items: end;
+}
+
+.scorecard__finish-score strong {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.scorecard__finish-score span {
+  font-weight: 800;
+}
+
+.scorecard__finish-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ff-space-2);
+}
+
+.scorecard__finish-actions > * {
+  flex: 1 1 10rem;
+  min-height: 44px;
+}

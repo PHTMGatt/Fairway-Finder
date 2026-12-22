@@ -32,6 +32,12 @@ if (missingCoreEnvironment.length) {
   process.exit(1);
 }
 
+// A short signing secret makes tokens guessable. Warn loudly rather than refuse to start, so a
+// deploy whose secret predates this check keeps running while the secret is rotated.
+if (NODE_ENV === 'production' && (process.env.JWT_SECRET_KEY ?? '').length < 32) {
+  console.error('⚠️ JWT_SECRET_KEY is shorter than 32 characters; rotate it to a long random value.');
+}
+
 const providerCapabilities = getProviderCapabilities(process.env);
 
 if (NODE_ENV !== 'production') {
@@ -52,7 +58,15 @@ import mapRoutes from './routes/mapRoutes.js';
 import golfRoutes from './routes/golfRoutes.js';
 import locationRoutes from './routes/locationRoutes.js';
 import { authenticateToken } from './utils/auth.js';
-import { apiLimiter, golfLimiter, placesLimiter, rateLimitMiddleware, resolveTrustProxy } from './utils/rateLimit.js';
+import {
+  apiLimiter,
+  golfLimiter,
+  graphqlLimiter,
+  placesLimiter,
+  rateLimitMiddleware,
+  resolveTrustProxy,
+  staticLimiter,
+} from './utils/rateLimit.js';
 import { securityHeaders } from './utils/securityHeaders.js';
 import { startGuestCleanup } from './utils/guestCleanup.js';
 
@@ -101,6 +115,7 @@ async function startServer() {
 
     app.get('/health', (_req, res: Response) => res.status(200).json({ status: 'ok' }));
 
+    app.use('/graphql', rateLimitMiddleware(graphqlLimiter));
     app.use(
       '/graphql',
       expressMiddleware(apollo, {
@@ -118,7 +133,7 @@ async function startServer() {
         '../../client/dist'
       );
       app.use(express.static(staticPath));
-      app.get('*', (_req, res: Response) => {
+      app.get('*', rateLimitMiddleware(staticLimiter), (_req, res: Response) => {
         res.sendFile(path.join(staticPath, 'index.html'));
       });
     }
