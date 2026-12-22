@@ -13,15 +13,12 @@ import {
 import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { APIProvider } from '@vis.gl/react-google-maps';
 import Header from './components/Header/Header';
 import Footer from './components/Footer/Footer';
 import Auth from './utils/auth';
-import { hasGoogleMapsKey } from './utils/mapCapability';
 import { useAuth } from './pages/Auth/AuthContext';
 import { pageTitle } from './utils/pageTitle';
-
-const MAP_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim() || '';
+import { createTripCopyLink } from './utils/tripCopy';
 
 const httpLink = createHttpLink({
   // Same-origin in every mode: the Vite dev proxy forwards /graphql to the API.
@@ -70,32 +67,22 @@ const App: React.FC = () => {
     });
 
     client = new ApolloClient({
-      link: from([errorLink, authLink, httpLink]),
+      link: from([errorLink, createTripCopyLink(), authLink, httpLink]),
       cache: new InMemoryCache(),
     });
 
     return client;
   }, [logoutUser, navigate]);
 
-  const layout = (
-    <div className="app-layout">
-      <Header />
-      <main className="app-content">
-        <Outlet />
-      </main>
-      <Footer />
-    </div>
-  );
-
   return (
     <ApolloProvider client={apolloClient}>
-      {hasGoogleMapsKey(MAP_KEY) ? (
-        <APIProvider apiKey={MAP_KEY} libraries={['geometry']}>
-          {layout}
-        </APIProvider>
-      ) : (
-        layout
-      )}
+      <div className="app-layout">
+        <Header />
+        <main className="app-content">
+          <Outlet />
+        </main>
+        <Footer />
+      </div>
     </ApolloProvider>
   );
 };

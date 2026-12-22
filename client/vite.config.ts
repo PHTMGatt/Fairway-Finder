@@ -6,6 +6,17 @@ const apiTarget = process.env.FF_API_TARGET || 'http://localhost:3001';
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: {
+        // Libraries change far less often than the app, so returning visitors keep them cached.
+        manualChunks: {
+          react: ['react', 'react-dom', 'react-router-dom'],
+          graphql: ['@apollo/client', 'graphql'],
+        },
+      },
+    },
+  },
   server: {
     port: 3000,
     open: false, // never open a browser unless asked

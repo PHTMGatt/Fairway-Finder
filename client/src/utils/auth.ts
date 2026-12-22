@@ -1,6 +1,7 @@
 // 'client/src/utils/auth.ts'
 
 import { jwtDecode, JwtPayload } from 'jwt-decode';
+import { TRIP_COPY_KEY } from './tripCopy';
 
 // Note; Shape of the user data embedded in our token
 interface UserData {
@@ -35,10 +36,12 @@ class AuthService {
   }
 
   /**
-   * Note; Remove the JWT from localStorage, effectively logging out.
+   * Note; Remove the JWT from localStorage, effectively logging out, and the rounds kept on this
+   * phone for offline use, so the next person on it can't open them.
    */
   logout(): void {
     localStorage.removeItem(AuthService.TOKEN_KEY);
+    localStorage.removeItem(TRIP_COPY_KEY);
   }
 
   /**

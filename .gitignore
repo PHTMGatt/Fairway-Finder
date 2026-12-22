@@ -42,3 +42,6 @@ Thumbs.db
 
 # ————— Playwright MCP Logs —————
 .playwright-mcp/
+
+# ————— Browser Tests —————
+/e2e/results/
