@@ -49,6 +49,7 @@ if (NODE_ENV !== 'production') {
   • JWT Secret: configured`);
 }
 
+import mongoose from 'mongoose';
 import { connectDatabase } from './config/connection.js';
 import { initializeModelIndexes } from './models/index.js';
 import { schema } from './schemas/index.js';
@@ -65,10 +66,12 @@ import {
   placesLimiter,
   rateLimitMiddleware,
   resolveTrustProxy,
-  staticLimiter,
 } from './utils/rateLimit.js';
 import { securityHeaders } from './utils/securityHeaders.js';
 import { startGuestCleanup } from './utils/guestCleanup.js';
+import { queryLimits } from './utils/queryLimits.js';
+import { createShutdown } from './utils/shutdown.js';
+import { serveClient } from './utils/staticFiles.js';
 
 async function startServer() {
   try {
@@ -80,6 +83,7 @@ async function startServer() {
     const apollo = new ApolloServer({
       typeDefs: schema.typeDefs,
       resolvers: schema.resolvers,
+      validationRules: [queryLimits()],
     });
     await apollo.start();
 
@@ -112,6 +116,8 @@ async function startServer() {
     app.use('/api', mapRoutes);
     app.use('/api', golfRoutes);
     app.use('/api', locationRoutes);
+    // Unknown API paths are a JSON 404, never the app's HTML page.
+    app.use('/api', (_req, res: Response) => res.status(404).json({ error: 'Not found' }));
 
     app.get('/health', (_req, res: Response) => res.status(200).json({ status: 'ok' }));
 
@@ -132,16 +138,17 @@ async function startServer() {
         path.dirname(fileURLToPath(import.meta.url)),
         '../../client/dist'
       );
-      app.use(express.static(staticPath));
-      app.get('*', rateLimitMiddleware(staticLimiter), (_req, res: Response) => {
-        res.sendFile(path.join(staticPath, 'index.html'));
-      });
+      serveClient(app, staticPath);
     }
 
     const portNumber = parseInt(PORT, 10) || 3001;
-    app.listen(portNumber, () => {
+    const server = app.listen(portNumber, () => {
       console.log(`🚀 Server running on port ${portNumber}`);
     });
+
+    const shutdown = createShutdown(server, { closeDatabase: () => mongoose.disconnect() });
+    process.once('SIGTERM', shutdown);
+    process.once('SIGINT', shutdown);
   } catch (err) {
     console.error('❌ Server startup failed:', err);
     process.exit(1);
