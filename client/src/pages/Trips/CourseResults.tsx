@@ -7,11 +7,11 @@ import { ListRow } from '../../components/ui/primitives';
 import { CourseSearchResult } from './planTripCourse';
 import { courseLocality } from './courseLocality';
 
-// The chosen row carries a short "City, ST" line too; CSS shows it instead of the full address
-// only when the list is collapsed on phones (the Details card below still has the full address).
-const meta = (course: CourseSearchResult, collapsedRow: boolean) => {
+// Every row carries a short "City, ST" line too. CSS shows it instead of the full address on
+// phones (whole list) and in the collapsed chosen row; the Details card keeps the full address.
+const meta = (course: CourseSearchResult) => {
   const full = course.address || 'Address unavailable';
-  const short = collapsedRow && course.address ? courseLocality(course.address) : full;
+  const short = course.address ? courseLocality(course.address) : full;
   if (short === full) return full;
   return (
     <>
@@ -57,7 +57,7 @@ const CourseResults = forwardRef<HTMLUListElement, CourseResultsProps>(
               <li key={course.place_id} className={selected ? 'is-selected' : undefined}>
                 <ListRow
                   title={course.name}
-                  meta={meta(course, collapsible && selected)}
+                  meta={meta(course)}
                   trailing={trailing(course, selected)}
                   onClick={() => onSelect(course)}
                   pressed={selected}

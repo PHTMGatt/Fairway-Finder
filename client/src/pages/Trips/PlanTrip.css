@@ -182,6 +182,24 @@
 
 /* On the narrowest phones the text gets the full row width and rating + check drop below it. */
 @media (max-width: 599px) {
+  /* Phones, whole list: the course name gets up to two lines over a one-line "City, ST" instead
+     of both being cut off with an ellipsis (Bryen's option A, carried from the chosen row). */
+  .plan-trip__results .ff-row__title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+  }
+
+  .plan-trip__results .plan-trip__address-full {
+    display: none;
+  }
+
+  .plan-trip__results .plan-trip__address-short {
+    display: inline;
+  }
+
   .plan-trip__results-wrap.is-collapsed .ff-row {
     flex-wrap: wrap;
     row-gap: var(--ff-space-1);
