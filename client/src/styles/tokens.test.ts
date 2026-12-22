@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-const raw = { query: '?raw', import: 'default', eager: true } as const;
-const css = Object.values(import.meta.glob<string>('../**/*.css', raw)).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
-const code = Object.values(import.meta.glob<string>(['../**/*.{ts,tsx}', '!../**/*.test.*'], raw)).join('\n');
+const css = Object.values(import.meta.glob<string>('../**/*.css', { query: '?raw', import: 'default', eager: true })).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+const code = Object.values(import.meta.glob<string>(['../**/*.{ts,tsx}', '!../**/*.test.*'], { query: '?raw', import: 'default', eager: true })).join('\n');
 
 describe('design tokens', () => {
   // An undefined variable is silent: --ff-space-5 was missing, and the Weather page lost its spacing.
