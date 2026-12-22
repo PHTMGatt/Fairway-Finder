@@ -2080,6 +2080,85 @@
   }
 }
 
+/* Phone nav (Bryen 2026-12-22: "get the bottom nav to look similar to the side nav"). The bottom bar
+   is the side nav laid flat: the same floating striped green panel, label colours and green pill.
+   The top bar, which carries the flag, is cut from the same material. */
+@media (max-width: 899px) {
+  [data-look='e'] .app-layout {
+    --nav-gap: 0.6rem;
+    --nav-bottom: max(var(--nav-gap), env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--ff-tabs-h) + var(--nav-bottom) + var(--nav-gap));
+  }
+
+  [data-look='e'] .app-layout .nav-top,
+  [data-look='e'] .app-layout .nav-tabs {
+    --ff-text: #f3f8f4;
+    --ff-muted: #c3d3c8; /* on the panel 10:1 */
+    --ff-line: rgba(164, 210, 179, 0.18);
+    --ff-green: #35d77d;
+    background:
+      radial-gradient(ellipse 55% 240% at 6% 110%, rgba(53, 215, 125, 0.2), transparent 70%),
+      repeating-linear-gradient(115deg, rgba(164, 210, 179, 0.04) 0 2px, transparent 2px 46px),
+      linear-gradient(180deg, #0c1d15 0%, #07110d 100%);
+    backdrop-filter: none;
+  }
+
+  [data-look='e'] .app-layout .nav-tabs {
+    inset: auto max(var(--nav-gap), env(safe-area-inset-right, 0px)) var(--nav-bottom) max(var(--nav-gap), env(safe-area-inset-left, 0px));
+    height: var(--ff-tabs-h);
+    gap: 0.2rem;
+    padding: 0.4rem;
+    border: 0;
+    border-radius: var(--sys-radius);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 30px rgba(60, 40, 15, 0.34);
+  }
+
+  [data-look='e'] .app-layout .nav-tabs__item {
+    border: 1px solid transparent;
+    border-radius: calc(var(--sys-radius) - 0.4rem); /* follows the panel's corner */
+    color: var(--ff-muted);
+    font-size: 0.7rem;
+    font-weight: 650;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  [data-look='e'] .app-layout .nav-tabs__item svg {
+    opacity: 0.85;
+  }
+
+  [data-look='e'] .app-layout .nav-tabs__item:active {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  [data-look='e'] .app-layout .nav-tabs__item.is-active {
+    border-color: rgba(53, 215, 125, 0.35);
+    background: rgba(53, 215, 125, 0.16);
+    color: #ffffff;
+  }
+
+  [data-look='e'] .app-layout .nav-tabs__item.is-active svg {
+    color: #35d77d;
+    opacity: 1;
+  }
+}
+
+/* Room for it (sideways phone, small tablet): icon beside label, exactly like a side nav row. */
+@media (min-width: 600px) and (max-width: 899px) {
+  [data-look='e'] .app-layout {
+    --ff-tabs-h: 58px;
+  }
+
+  [data-look='e'] .app-layout .nav-tabs__item {
+    flex-direction: row;
+    gap: 0.6rem;
+    font-size: 0.92rem;
+  }
+
+  [data-look='e'] .app-layout .nav-tabs__item svg {
+    font-size: 1.05rem;
+  }
+}
+
 /* =====================================================================
    Pass 7 (Bryen 2026-12-21). Locked as GOOD: the sidebar footer and Play.
    1. "See a sample round" is a glossy black pill with a sand outline; no blue anywhere.
