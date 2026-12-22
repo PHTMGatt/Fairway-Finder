@@ -58,7 +58,7 @@ self.addEventListener('fetch', (event) => {
 
 // The first visit loads its files before this worker is in charge; the page sends the list over.
 self.addEventListener('message', (event) => {
-  if (!Array.isArray(event.data?.keep)) return;
+  if (event.origin !== self.location.origin || !Array.isArray(event.data?.keep)) return;
   const wanted = event.data.keep.filter((url) => isAsset(new URL(url, self.location.origin)));
   event.waitUntil(Promise.allSettled(wanted.map((url) => keepAsset(new Request(url)))));
 });
