@@ -49,6 +49,10 @@
   margin-top: var(--ff-space-3);
 }
 
+.trip-details__chips + .trip-details__muted {
+  margin-top: var(--ff-space-3);
+}
+
 .trip-details__chips .ff-chip__icon {
   font-size: 1.1rem;
 }

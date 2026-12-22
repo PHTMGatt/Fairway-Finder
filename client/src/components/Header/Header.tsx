@@ -169,7 +169,8 @@ const Header: React.FC = () => {
           <div className="header__guest-copy">
             <strong className="header__demo-badge">Guest</strong>
             <span>
-              Private to this phone · deleted{' '}
+              <span className="header__guest-private">Private to this phone · </span>
+              Deleted{' '}
               {guestBanner.expiresAt.toLocaleString([], {
                 hour: 'numeric',
                 minute: '2-digit',

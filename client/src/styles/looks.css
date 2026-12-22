@@ -2688,7 +2688,7 @@
     flex-direction: row;
     align-items: center;
     gap: var(--ff-space-3);
-    margin: var(--ff-space-2) 0 var(--ff-space-3);
+    margin: var(--ff-space-2) 0 0; /* the page grid already leaves one gap below */
     padding: 0.7rem 0.9rem;
     border-radius: 14px;
     background: var(--sys-card-flat);
@@ -2767,6 +2767,11 @@
     justify-content: flex-start;
     gap: 0.45rem;
     overflow: hidden;
+  }
+
+  /* The time is the useful part, and both don't fit. */
+  [data-look='e'] .app-layout .header__guest-private {
+    display: none;
   }
 
   [data-look='e'] .app-layout .header__guest-copy > span {
