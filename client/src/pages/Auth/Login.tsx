@@ -95,20 +95,15 @@ const Login: React.FC = () => {
           <Button to="/signup" variant="text">Create account</Button>
         </p>
         <div className="auth-divider" aria-hidden="true">
-          <span>or skip the account</span>
+          <span>or</span>
         </div>
-        <div className="auth-demo-callout">
-          <div>
-            <strong>Play as a guest</strong>
-            <span>Private to this phone for 24 hours. No email or password.</span>
-          </div>
-          <GuestDemoButton
-            className="ff-btn ff-btn--secondary"
-            destination="/courses"
-            label="Start a round"
-            showNote={false}
-          />
-        </div>
+        <GuestDemoButton
+          className="ff-btn ff-btn--secondary ff-btn--block"
+          destination="/courses"
+          label="Continue as guest"
+          showNote={false}
+        />
+        <p className="auth-note auth-note--guest">Guest rounds are deleted after 24 hours.</p>
       </Panel>
     </div>
   );

@@ -5,7 +5,7 @@
 
 A full-stack golf trip planner for small groups. Find courses, plan driving routes, check the forecast for your tee date, track your handicap, and keep scorecards for every round — in one phone-friendly app.
 
-**Live:** [fairway-finder.onrender.com](https://fairway-finder.onrender.com) · Accounts are invite-only, but **Play as a guest → Start a round** on the login page (or **See a sample round** on the home page) opens a 24-hour demo with no sign-up.
+**Live:** [fairway-finder.onrender.com](https://fairway-finder.onrender.com) · Accounts are invite-only, but **Continue as guest** on the login page (or **See a sample round** on the home page) opens a 24-hour demo with no sign-up.
 
 <p align="center">
   <img src="docs/screenshot.png" alt="Fairway Finder on desktop" width="640" />

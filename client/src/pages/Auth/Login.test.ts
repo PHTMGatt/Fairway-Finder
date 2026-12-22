@@ -30,4 +30,11 @@ describe('play as a guest from log in', () => {
     expect(source).toMatch(/<GuestDemoButton[\s\S]{0,200}destination="\/courses"/);
     expect(source).not.toMatch(/to="\/courses"/);
   });
+
+  // Bryen 2026-12-22: one plain button, not a box of text beside a "Start a round" button.
+  it('is one full-width button in the same style as the form', () => {
+    const source = loginSource['./Login.tsx'];
+    expect(source).toMatch(/<GuestDemoButton[\s\S]{0,120}ff-btn--block[\s\S]{0,120}label="Continue as guest"/);
+    expect(source).not.toMatch(/Start a round|Private to this phone/);
+  });
 });

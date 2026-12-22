@@ -245,12 +245,6 @@
   background: #0e6436;
 }
 
-[data-look='e'] .auth-page .auth-demo-callout {
-  padding: var(--ff-space-4);
-  border-radius: 14px;
-  background: #efe5d2;
-}
-
 @media (prefers-reduced-motion: reduce) {
   [data-look='e'] .auth-page > .ff-page-header,
   [data-look='e'] .auth-page > .auth-card {
@@ -1300,12 +1294,6 @@
   color: #1c2a36;
 }
 
-[data-look='e'] .app-layout:has(.auth-page) .auth-page .auth-demo-callout {
-  padding: var(--ff-space-4);
-  border-radius: 14px;
-  background: #d6eaf8;
-}
-
 @media (prefers-reduced-motion: reduce) {
   [data-look='e'] .app-layout:has(.auth-page) .auth-page {
     animation: none;
@@ -2239,17 +2227,6 @@
 
 [data-look='e'] .app-layout:has(.auth-page) .auth-page .ff-btn--text {
   color: #6fe3a3;
-}
-
-/* Guest box: a dark inset with the sand outline (was baby blue). */
-[data-look='e'] .app-layout:has(.auth-page) .auth-page .auth-demo-callout {
-  border: 1px solid rgba(236, 205, 166, 0.28);
-  background: rgba(255, 255, 255, 0.04);
-  color: #f4f1ea;
-}
-
-[data-look='e'] .app-layout:has(.auth-page) .auth-page .auth-demo-callout span {
-  color: #bcb6a9;
 }
 
 [data-look='e'] .app-layout:has(.auth-page) .auth-page .auth-divider {

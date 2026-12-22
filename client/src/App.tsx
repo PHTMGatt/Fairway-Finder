@@ -18,6 +18,7 @@ import Footer from './components/Footer/Footer';
 import Auth from './utils/auth';
 import { useAuth } from './pages/Auth/AuthContext';
 import { pageTitle } from './utils/pageTitle';
+import { createPlainErrorsLink } from './utils/plainErrors';
 import { createTripCopyLink } from './utils/tripCopy';
 
 const httpLink = createHttpLink({
@@ -67,7 +68,7 @@ const App: React.FC = () => {
     });
 
     client = new ApolloClient({
-      link: from([errorLink, createTripCopyLink(), authLink, httpLink]),
+      link: from([errorLink, createPlainErrorsLink(), createTripCopyLink(), authLink, httpLink]),
       cache: new InMemoryCache(),
     });
 
