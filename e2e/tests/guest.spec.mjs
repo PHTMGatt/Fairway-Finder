@@ -10,9 +10,13 @@ test('Guest opens Play as a signed-in guest', async ({ page }) => {
   const [a, b] = [await guest.boundingBox(), await logIn.boundingBox()];
   expect(Math.abs(a.width - b.width), 'as wide as Log In').toBeLessThanOrEqual(1);
   expect(Math.abs(a.height - b.height), 'as tall as Log In').toBeLessThanOrEqual(1);
+  const opened = [];
+  page.on('framenavigated', (frame) => opened.push(new URL(frame.url()).pathname));
   await guest.click();
   await page.waitForURL('**/courses');
   await expect(page.getByText('Guest', { exact: true })).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(new Set(opened), 'straight to Play, not by way of another page').toEqual(new Set(['/courses']));
 });
 
 test('a server that is down is explained in plain words', async ({ page, problems }) => {

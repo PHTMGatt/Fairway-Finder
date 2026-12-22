@@ -1,5 +1,5 @@
 import React, { useState, ChangeEvent, FormEvent } from 'react';
-import { Navigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@apollo/client';
 import Auth from '../../utils/auth';
 import { LOGIN_USER } from '../../utils/mutations';
@@ -17,6 +17,9 @@ const Login: React.FC = () => {
 
   const [loginUser, { loading }] = useMutation(LOGIN_USER);
   const { refreshAuth } = useAuth();
+  const navigate = useNavigate();
+  // Asked once: after a sign-in here, whatever signed in (this form or the Guest button) picks the page.
+  const [alreadyIn] = useState(Auth.loggedIn);
   const reasonMessage = getLoginReasonMessage(searchParams.get('reason'));
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -39,6 +42,7 @@ const Login: React.FC = () => {
       const { data } = await loginUser({ variables: { email, password } });
       if (Auth.login(data?.login)) {
         refreshAuth();
+        navigate('/saved-trips', { replace: true });
       } else {
         setErrorMessage('Invalid credentials.');
       }
@@ -49,7 +53,7 @@ const Login: React.FC = () => {
     }
   };
 
-  if (Auth.loggedIn()) {
+  if (alreadyIn) {
     return <Navigate to="/saved-trips" replace />;
   }
 
