@@ -1,17 +1,17 @@
 // Turns on the service worker (public/sw.js) in the built app, so it opens with no signal.
 export const keepAppOffline = () => {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
-  const sendLoaded = (worker: ServiceWorker | null) => {
-    const loaded = performance.getEntriesByType('resource').map((entry) => entry.name);
-    worker?.postMessage({ keep: loaded.filter((url) => url.startsWith(`${window.location.origin}/assets/`)) });
-  };
   window.addEventListener('load', () => {
     void (async () => {
       try {
-        // Files loaded after the first list but before the worker takes over are sent then.
-        navigator.serviceWorker.addEventListener('controllerchange', () => sendLoaded(navigator.serviceWorker.controller));
         await navigator.serviceWorker.register('/sw.js');
-        sendLoaded((await navigator.serviceWorker.ready).active);
+        const { active } = await navigator.serviceWorker.ready;
+        // The worker misses files requested before it took over, including ones still downloading
+        // then. The page reports every file as it finishes; ones already kept are skipped.
+        new PerformanceObserver((list) => {
+          const keep = list.getEntries().map((entry) => entry.name).filter((url) => url.startsWith(`${window.location.origin}/assets/`));
+          if (keep.length) active?.postMessage({ keep });
+        }).observe({ type: 'resource', buffered: true });
       } catch {
         // Private windows can refuse it; the app works the same online.
       }
