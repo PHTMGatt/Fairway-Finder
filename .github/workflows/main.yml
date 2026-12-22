@@ -47,6 +47,13 @@ jobs:
     # The built app in real browsers: Chrome phone and desktop sizes, plus Safari's engine as an iPhone.
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { device: phone, engine: chromium }
+          - { device: desktop, engine: chromium }
+          - { device: iphone, engine: webkit }
 
     steps:
       - name: Checkout code
@@ -66,18 +73,18 @@ jobs:
           npm run build
 
       - name: Install browsers
-        run: cd e2e && npm run browsers
+        run: cd e2e && npx playwright install --with-deps --only-shell ${{ matrix.engine }}
 
       - name: Run browser tests
         env:
           E2E_WEBKIT: '1'
-        run: cd e2e && npm test
+        run: cd e2e && npm test -- --project=${{ matrix.device }}
 
       - name: Keep stills and failure traces
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: browser-results
+          name: browser-results-${{ matrix.device }}
           path: e2e/results/
           retention-days: 7
           if-no-files-found: ignore
