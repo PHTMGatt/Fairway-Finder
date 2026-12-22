@@ -53,9 +53,7 @@ const EmailSignup: React.FC = () => {
     }
     try {
       const { data } = await verifyEmail({ variables: { email: form.email.trim(), code, password: form.password } });
-      const token = data?.verifyEmail?.token;
-      if (!token) throw new Error('Could not verify the code.');
-      Auth.login(token);
+      if (!Auth.login(data?.verifyEmail)) throw new Error('Could not verify the code.');
       refreshAuth();
       navigate('/me', { replace: true });
     } catch (err: unknown) {

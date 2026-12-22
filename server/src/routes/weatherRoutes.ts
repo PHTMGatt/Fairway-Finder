@@ -1,5 +1,6 @@
 // server/src/routes/weatherRoutes.ts
 
+import { safeMessage } from '../utils/safeLog.js';
 import { Router, Request, Response } from 'express';
 import { fetchWithTimeout as fetch } from '../services/http.js';
 import {
@@ -175,7 +176,7 @@ router.get(
           : {}),
       });
     } catch (err) {
-      console.error('Weather proxy failed:', err instanceof Error ? err.message : err);
+      console.error('Weather proxy failed:', safeMessage(err));
       return res.status(502).json({ error: 'Unable to load weather right now' });
     }
   }

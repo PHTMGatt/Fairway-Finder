@@ -23,7 +23,7 @@ const login = (email, password, ip) => api.gql(LOGIN, { email, password }, { ip 
 
 test('correct password returns a token that authorizes `me`', async () => {
   const res = await login(' REAL@example.com ', 'correct-horse');
-  const me = await api.gql(ME, {}, { token: res.data?.login?.token });
+  const me = await api.gql(ME, {}, { token: res.session?.token });
   assert.equal(me.data?.me?.email, 'real@example.com');
 });
 
@@ -68,5 +68,5 @@ test('the 11th login attempt from one IP within 15 minutes is rate limited', asy
   assert.equal(blocked.error?.extensions?.code, 'RATE_LIMITED');
 
   const otherIp = await login('real@example.com', 'correct-horse', '192.0.2.51');
-  assert.ok(otherIp.data?.login?.token);
+  assert.ok(otherIp.session?.token);
 });

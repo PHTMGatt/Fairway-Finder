@@ -12,7 +12,7 @@ before(async () => {
   await Profile.init();
   await Profile.create({ name: 'Cara', email: 'cara@example.com', password: 'goodpass1' });
   api = await startGraphQL();
-  token = (await api.gql(LOGIN, { email: 'cara@example.com', password: 'goodpass1' })).data.login.token;
+  token = (await api.gql(LOGIN, { email: 'cara@example.com', password: 'goodpass1' })).session?.token;
 });
 
 after(async () => {

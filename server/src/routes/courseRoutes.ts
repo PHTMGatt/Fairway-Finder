@@ -1,5 +1,6 @@
 // server/src/routes/courseRoutes.ts
 
+import { safeMessage } from '../utils/safeLog.js';
 import { Router, Request, Response } from 'express';
 import { cacheKey, createTtlCache } from '../utils/ttlCache.js';
 import { fetchWithTimeout as fetch } from '../services/http.js';
@@ -340,13 +341,13 @@ const searchGolfCourseApi = async (
 // Google Places is billed per request: identical searches within 6 hours are free.
 const courseCache = createTtlCache<Course[]>({ ttlMs: 6 * 60 * 60 * 1000, maxEntries: 500 });
 
-/** A valid phone position from ?lat=&lng=, or null. */
+/** A valid phone position from ?lat=&lng=, or null. Rounded to about 1 km: no one here or at Google needs more. */
 export const parseNear = (lat: unknown, lng: unknown): Coordinates | null => {
   if (typeof lat !== 'string' || typeof lng !== 'string' || !lat.trim() || !lng.trim()) return null;
   const la = Number(lat);
   const ln = Number(lng);
   return Number.isFinite(la) && Number.isFinite(ln) && Math.abs(la) <= 90 && Math.abs(ln) <= 180
-    ? { lat: la, lng: ln }
+    ? { lat: Number(la.toFixed(2)), lng: Number(ln.toFixed(2)) }
     : null;
 };
 
@@ -365,8 +366,8 @@ router.get<object, Course[], object, CourseQuery>(
     const miles = Number(req.query.maxDistance);
     const maxDistanceMiles = Number.isFinite(miles) && miles > 0 ? miles : undefined;
 
-    // Positions are rounded to about 1 km for the cache, so nearby players share results.
-    const place = near ? `@${near.lat.toFixed(2)},${near.lng.toFixed(2)}` : city;
+    // Nearby players share results, because positions are rounded.
+    const place = near ? `@${near.lat},${near.lng}` : city;
     const key = cacheKey(`${place}|${limit}|${maxDistanceMiles ?? ''}`);
     const cached = courseCache.get(key);
     if (cached) return res.json(cached);
@@ -394,7 +395,7 @@ router.get<object, Course[], object, CourseQuery>(
     } catch (error) {
       console.error(
         'Course discovery failed:',
-        error instanceof Error ? error.message : error
+        safeMessage(error)
       );
       return res
         .status(502)

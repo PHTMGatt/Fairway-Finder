@@ -22,12 +22,13 @@ export const newCode = (): string => String(crypto.randomInt(0, 1_000_000)).padS
 
 export type IssueResult = { code: string } | { cooldownSeconds: number };
 
-/** Create (or replace) the pending code for this address. Respects the resend cooldown. */
-export const issueCode = async (email: string, purpose: EmailCodePurpose, now = Date.now()): Promise<IssueResult> => {
+/** Create (or replace) the pending code for this address. Respects the resend cooldown; `limit` runs only when a code is made. */
+export const issueCode = async (email: string, purpose: EmailCodePurpose, now = Date.now(), limit?: () => void): Promise<IssueResult> => {
   const existing = await EmailCode.findOne({ email, purpose });
   if (existing && now - existing.sentAt.getTime() < RESEND_COOLDOWN_MS) {
     return { cooldownSeconds: Math.ceil((RESEND_COOLDOWN_MS - (now - existing.sentAt.getTime())) / 1000) };
   }
+  limit?.();
   const code = newCode();
   await EmailCode.findOneAndUpdate(
     { email, purpose },
@@ -71,9 +72,5 @@ export const checkCode = async (email: string, purpose: EmailCodePurpose, code: 
   return 'ok';
 };
 
-export const codeErrorMessage = (result: Exclude<CheckResult, 'ok'>): string =>
-  result === 'locked'
-    ? 'Too many wrong codes. Ask for a new one.'
-    : result === 'expired'
-      ? 'That code expired. Ask for a new one.'
-      : "That code isn't right. Check the email and try again.";
+// One answer for every failure: which one it was would tell a stranger if the address has an account.
+export const CODE_ERROR_MESSAGE = "That code is wrong or expired. Check the email, or ask for a new one.";

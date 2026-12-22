@@ -152,3 +152,20 @@ export const QUERY_AUTH_OPTIONS = gql`
     }
   }
 `;
+
+/** Everything stored about the logged-in person, for "Download my data". */
+export const QUERY_MY_DATA = gql`
+  query MyData {
+    me {
+      name
+      email
+      trips {
+        name
+        date
+        handicap
+        courses { name address location { lat lng } rating courseRating slope source }
+        players { name handicap total score }
+      }
+    }
+  }
+`;

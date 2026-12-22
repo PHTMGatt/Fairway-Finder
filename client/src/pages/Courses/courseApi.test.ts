@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchCourses } from './courseApi';
+import { fetchCourses, fetchCoursesNear } from './courseApi';
 
 const reply = (ok: boolean, body: unknown) => {
   const fetchMock = vi.fn().mockResolvedValue({ ok, json: async () => body });
@@ -8,6 +8,14 @@ const reply = (ok: boolean, body: unknown) => {
 };
 
 afterEach(() => vi.unstubAllGlobals());
+
+describe('fetchCoursesNear', () => {
+  it('sends the phone position to about a kilometre, never the exact spot', async () => {
+    const fetchMock = reply(true, []);
+    await fetchCoursesNear(42.331427, -83.045754);
+    expect(fetchMock).toHaveBeenCalledWith('/api/courses?lat=42.33&lng=-83.05');
+  });
+});
 
 describe('fetchCourses', () => {
   it('requests /api/courses for the city and returns the list', async () => {

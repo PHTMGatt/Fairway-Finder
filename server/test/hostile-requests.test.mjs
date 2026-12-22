@@ -58,6 +58,7 @@ test('a repeated or nested query parameter is a 400 and the server stays up', as
   ]) {
     const response = await get(path);
     assert.equal(response.status, 400, path);
+    assert.equal(response.headers.get('cache-control'), 'no-store', path);
     assert.ok((await response.json()).error, path);
   }
   assert.equal((await get('/health')).status, 200);
@@ -77,4 +78,36 @@ test('map lookups have an hourly limit, like the other paid lookups', async () =
   for (let i = 0; i < 110; i += 1) statuses.push((await get('/api/map/places')).status);
   const limitedAt = statuses.indexOf(429);
   assert.ok(limitedAt > 0 && limitedAt <= 100, `limited after ${limitedAt}; the general limit would only start at 120`);
+});
+
+test('the login is a cookie scripts cannot read, never in the answer, and it is enough to sign in', async () => {
+  const post = (query, cookie) => fetch(`${BASE}/graphql`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}) },
+    body: JSON.stringify({ query }),
+  });
+  const started = await post('mutation { startGuestSession { expiresAt profile { _id } } }');
+  assert.equal(started.headers.get('cache-control'), 'no-store');
+  const cookie = started.headers.get('set-cookie');
+  assert.match(cookie, /^ff_session=[^;]+; /);
+  for (const part of [/; HttpOnly/, /; SameSite=Strict/, /; Path=\//, /; Expires=/]) assert.match(cookie, part);
+  const pair = cookie.split(';')[0];
+  const body = await started.text();
+  assert.ok(!body.includes(pair.split('=')[1]), 'the token is not in the answer');
+
+  const me = await (await post('{ me { _id } }', `other=1; ${pair}`)).json();
+  assert.equal(me.data.me._id, JSON.parse(body).data.startGuestSession.profile._id);
+  assert.match((await post('mutation { logout }', pair)).headers.get('set-cookie'), /^ff_session=; .*Expires=Thu, 01 Jan 1970/);
+});
+
+test('over HTTPS the cookie is Secure and locked to this host', async () => {
+  const { sessionCookie, readSessionCookie } = await import(new URL('../dist/utils/session.js', import.meta.url).href);
+  const calls = [];
+  const res = { cookie: (...args) => calls.push(args), clearCookie: (...args) => calls.push(args) };
+  sessionCookie({ secure: true }, res).set('abc', new Date(0));
+  assert.equal(calls[0][0], '__Host-ff_session');
+  assert.deepEqual(calls[0][2], { httpOnly: true, secure: true, sameSite: 'strict', path: '/', expires: new Date(0) });
+  // Over HTTPS a cookie without the locked name is ignored: another subdomain could have set it.
+  assert.equal(readSessionCookie({ secure: true, headers: { cookie: 'ff_session=planted' } }), undefined);
+  assert.equal(readSessionCookie({ secure: true, headers: { cookie: 'a=b; __Host-ff_session=good' } }), 'good');
 });

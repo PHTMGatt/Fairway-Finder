@@ -28,6 +28,7 @@ for (const [path, heading] of [
   ['/courses', 'Find a course'],
   ['/routing', /first tee/],
   ['/weather', /Check the weather/],
+  ['/privacy', 'Privacy'],
   ['/nowhere', /sand trap/],
 ]) {
   test(`${path} is accessible and fits`, async ({ page }) => {

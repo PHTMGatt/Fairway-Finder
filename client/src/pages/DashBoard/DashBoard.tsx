@@ -8,6 +8,7 @@ import Notice from '../../components/ui/Notice';
 import { Button, PageHeader } from '../../components/ui/primitives';
 import TripList from '../../components/TripList/TripList';
 import Auth from '../../utils/auth';
+import AccountPanel from './AccountPanel';
 import { QUERY_MY_TRIPS } from '../../utils/queries';
 import './DashBoard.css';
 
@@ -53,6 +54,8 @@ const Dashboard: React.FC = () => {
           <TripList trips={myTrips} title="" />
         )}
       </section>
+
+      <AccountPanel />
     </div>
   );
 };

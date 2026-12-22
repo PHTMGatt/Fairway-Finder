@@ -11,7 +11,7 @@ import mongoose from 'mongoose';
 import { ApolloServer } from '@apollo/server';
 
 export const SERVER_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const TEST_JWT_SECRET = 'test-secret-not-for-production';
+export const TEST_JWT_SECRET = 'test-secret-not-for-production-0123456789';
 
 // Note; Set before any dist module loads, so nothing can pick up a real secret from server/.env
 process.env.JWT_SECRET_KEY = TEST_JWT_SECRET;
@@ -53,12 +53,14 @@ export const startTestDb = async (dbName = 'ff_test', { ttlMonitorSleepSecs } = 
 /**
  * Start Apollo with the real schema and return a gql() helper that builds the
  * same context as server.ts. Each call gets a fresh IP unless one is given,
- * so the per-IP auth limits don't interfere with unrelated tests.
+ * so the per-IP auth limits don't interfere with unrelated tests. `session` is what the call did to
+ * the login cookie: { token, expiresAt } when it signed in, { cleared: true } when it signed out.
  */
 export const startGraphQL = async () => {
   const { schema } = await dist('schemas/index.js');
   const { authenticateToken } = await dist('utils/auth.js');
-  const apollo = new ApolloServer({ typeDefs: schema.typeDefs, resolvers: schema.resolvers });
+  const { formatError } = await dist('utils/formatError.js');
+  const apollo = new ApolloServer({ typeDefs: schema.typeDefs, resolvers: schema.resolvers, formatError });
   await apollo.start();
 
   let ipCounter = 0;
@@ -68,22 +70,27 @@ export const startGraphQL = async () => {
       ip: ip ?? `10.${Math.floor(++ipCounter / 250) % 250}.${ipCounter % 250}.1`,
     };
     authenticateToken({ req });
+    let session = null;
+    const cookie = {
+      set: (value, expiresAt) => { session = { token: value, expiresAt }; },
+      clear: () => { session = { cleared: true }; },
+    };
     const res = await apollo.executeOperation(
       { query, variables },
-      { contextValue: { user: req.user, ip: req.ip } }
+      { contextValue: { user: req.user, ip: req.ip, session: cookie } }
     );
     const single = res.body.singleResult;
-    return { data: single.data, error: single.errors?.[0] ?? null };
+    return { data: single.data, error: single.errors?.[0] ?? null, session };
   };
 
   return { gql, stop: () => apollo.stop() };
 };
 
 export const ADD_PROFILE = `mutation($input: ProfileInput!) {
-  addProfile(input: $input) { token profile { _id name email } }
+  addProfile(input: $input) { expiresAt profile { _id name email } }
 }`;
 export const LOGIN = `mutation($email: String!, $password: String!) {
-  login(email: $email, password: $password) { token profile { _id name } }
+  login(email: $email, password: $password) { expiresAt profile { _id name } }
 }`;
 export const ME = `query { me { _id name email } }`;
 

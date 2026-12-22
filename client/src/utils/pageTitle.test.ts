@@ -27,7 +27,7 @@ describe('pageTitle', () => {
   });
 
   it('names routes without a nav item and flags unknown paths', () => {
-    expect(pageTitle('/forgot-password')).not.toContain('Page not found');
+    for (const path of ['/forgot-password', '/privacy']) expect(pageTitle(path)).not.toContain('Page not found');
     expect(pageTitle('/nope')).toBe(`Page not found · ${APP_NAME}`);
   });
 

@@ -17,7 +17,7 @@ Fairway Finder is a private, small-group golf trip app, not a public social netw
 
 ## Security already in place
 
-Strong JWT secret required; expired, tampered and unsigned tokens rejected; login timing equalization; login and API rate limiting; Render-aware trust-proxy handling; invite codes stored hashed with reservation/rollback; trip ownership enforced (someone else's trip looks missing); input limits on names, scores, handicaps, players and courses; CLI guards against accidental remote seed/invite writes; tests use `mongodb-memory-server`, never production data.
+JWT secret of 32+ characters and a TLS database connection required, or production doesn't start; the login is an HttpOnly cookie, never readable by page scripts; expired, tampered and unsigned tokens rejected; login timing equalization; login and API rate limiting; Render-aware trust-proxy handling; invite codes stored hashed with reservation/rollback; trip ownership enforced (someone else's trip looks missing); input limits on names, scores, handicaps, players and courses; CLI guards against accidental remote seed/invite writes; tests use `mongodb-memory-server`, never production data.
 
 ## Production notes
 

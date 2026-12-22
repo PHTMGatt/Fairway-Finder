@@ -5,7 +5,7 @@ import { useQuery, useMutation } from '@apollo/client';
 import { QUERY_TRIP } from '../../utils/queries';
 import { ADD_PLAYER, REMOVE_PLAYER, UPDATE_PLAYER_HANDICAP, UPDATE_SCORE } from '../../utils/mutations';
 import { HOLES, roundDifferential, scorecardErrorMessage } from './scorecardUtils';
-import { clearScore, drainTrip, isNetworkFailure, pendingForTrip, PendingScore, queueScore, withPending } from './scoreOutbox';
+import { canSendLater, clearScore, drainTrip, pendingForTrip, PendingScore, queueScore, withPending } from './scoreOutbox';
 
 const outboxStore = () => (typeof window === 'undefined' ? null : window.localStorage);
 
@@ -129,7 +129,7 @@ export const useScorecard = (tripId: string, courseRating?: number | null, slope
       }
       return true;
     } catch (mutationError: unknown) {
-      if (store && isNetworkFailure(mutationError)) {
+      if (store && canSendLater(mutationError)) {
         setPending(
           queueScore(store, { tripId, player: playerName, hole: holeNum, score: newScore, at: Date.now() }).filter(
             (e) => e.tripId === tripId

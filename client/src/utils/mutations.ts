@@ -5,10 +5,11 @@ import { gql } from '@apollo/client';
 export const ADD_PROFILE = gql`
   mutation AddProfile($input: ProfileInput!) {
     addProfile(input: $input) {
-      token
+      expiresAt
       profile {
         _id
         name
+        isGuest
       }
     }
   }
@@ -17,10 +18,11 @@ export const ADD_PROFILE = gql`
 export const LOGIN_USER = gql`
   mutation LoginUser($email: String!, $password: String!) {
     login(email: $email, password: $password) {
-      token
+      expiresAt
       profile {
         _id
         name
+        isGuest
       }
     }
   }
@@ -29,7 +31,7 @@ export const LOGIN_USER = gql`
 export const START_GUEST_SESSION = gql`
   mutation StartGuestSession {
     startGuestSession {
-      token
+      expiresAt
       profile {
         _id
         name
@@ -52,6 +54,38 @@ export const RESET_GUEST_DEMO = gql`
         date
       }
     }
+  }
+`;
+
+/** ——— ACCOUNT MUTATIONS ——— **/
+
+export const CHANGE_PASSWORD = gql`
+  mutation ChangePassword($currentPassword: String!, $password: String!) {
+    changePassword(currentPassword: $currentPassword, password: $password) {
+      expiresAt
+      profile {
+        _id
+        isGuest
+      }
+    }
+  }
+`;
+
+export const SIGN_OUT_EVERYWHERE = gql`
+  mutation SignOutEverywhere {
+    signOutEverywhere {
+      expiresAt
+      profile {
+        _id
+        isGuest
+      }
+    }
+  }
+`;
+
+export const DELETE_ACCOUNT = gql`
+  mutation DeleteAccount($password: String) {
+    deleteAccount(password: $password)
   }
 `;
 
@@ -186,10 +220,11 @@ export const REQUEST_SIGNUP_CODE = gql`
 export const VERIFY_EMAIL = gql`
   mutation VerifyEmail($email: String!, $code: String!, $password: String!) {
     verifyEmail(email: $email, code: $code, password: $password) {
-      token
+      expiresAt
       profile {
         _id
         name
+        isGuest
       }
     }
   }
@@ -204,10 +239,11 @@ export const REQUEST_PASSWORD_RESET = gql`
 export const RESET_PASSWORD = gql`
   mutation ResetPassword($email: String!, $code: String!, $password: String!) {
     resetPassword(email: $email, code: $code, password: $password) {
-      token
+      expiresAt
       profile {
         _id
         name
+        isGuest
       }
     }
   }

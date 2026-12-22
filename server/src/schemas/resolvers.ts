@@ -3,14 +3,31 @@
 import { IResolvers } from '@graphql-tools/utils';
 import bcrypt from 'bcrypt';
 import { randomBytes } from 'crypto';
-import Profile from '../models/Profile.js';
+import type { QueryFilter } from 'mongoose';
+import Profile, { PASSWORD_ROUNDS } from '../models/Profile.js';
+import type { ProfileDoc } from '../models/Profile.js';
 import Trip from '../models/Trip.js';
 import { claimInvite, isInviteUsable, markInviteUsedBy, releaseInvite } from '../models/Invite.js';
-import { AuthenticationError, signToken } from '../utils/auth.js';
+import { AuthenticationError, sessionExpiry, signToken } from '../utils/auth.js';
+import { deleteAccount } from '../utils/deleteAccount.js';
 import { UserInputError } from '../utils/errors.js';
 import { codeEmail, emailCodesEnabled, sendMail } from '../utils/mailer.js';
-import { checkCode, codeErrorMessage, issueCode } from '../utils/emailCodes.js';
-import { codeLimiter, enforceRateLimit, guestLimiter, loginLimiter, signupLimiter } from '../utils/rateLimit.js';
+import { CODE_ERROR_MESSAGE, checkCode, issueCode } from '../utils/emailCodes.js';
+import { checkNewPassword } from '../utils/passwordRules.js';
+import {
+  codeLimiter,
+  codesPerAddress,
+  codesPerDevice,
+  confirmFailures,
+  enforceRateLimit,
+  guestLimiter,
+  loginLimiter,
+  passwordPerAddress,
+  passwordPerDevice,
+  signupLimiter,
+} from '../utils/rateLimit.js';
+import { safeMessage } from '../utils/safeLog.js';
+import type { SessionCookie } from '../utils/session.js';
 import { LIMITS, checkRange, checkText } from '../utils/validate.js';
 import {
   GUEST_MAX_TRIPS,
@@ -26,11 +43,13 @@ interface ProfileType {
   name: string;
   email: string;
   issuedAt?: number;
+  sessionVersion?: number;
 }
 
 interface Context {
   user?: ProfileType;
   ip?: string;
+  session?: SessionCookie;
 }
 
 interface TripCourseInput {
@@ -63,7 +82,11 @@ const getCurrentProfile = async (context: Context) => {
   if (isExpiredGuest(profile)) {
     throw new AuthenticationError('Your guest demo has ended', { reason: 'GUEST_EXPIRED' });
   }
-  // Note; A password reset signs out every other device, including whoever prompted the reset
+  // Note; Signing out everywhere, or a new password, ends every login from before it
+  if ((context.user?.sessionVersion ?? 0) !== (profile.sessionVersion ?? 0)) {
+    throw signedOut();
+  }
+  // Note; The same, for logins and resets from before sessions had a version
   if (profile.passwordChangedAt && (context.user?.issuedAt ?? 0) < Math.floor(profile.passwordChangedAt.getTime() / 1000)) {
     throw new AuthenticationError('Your password changed. Please log in again.');
   }
@@ -72,16 +95,71 @@ const getCurrentProfile = async (context: Context) => {
 };
 
 const INVALID_LOGIN_MESSAGE = 'Invalid email or password';
-const TIMING_DUMMY_HASH = bcrypt.hashSync(randomBytes(16).toString('hex'), 10);
-const PASSWORD_MIN_LENGTH = 8;
-const PASSWORD_MAX_BYTES = 72;
+const TIMING_DUMMY_HASH = bcrypt.hashSync(randomBytes(16).toString('hex'), PASSWORD_ROUNDS);
+
+const emailKey = (email: string) => String(email).trim().toLowerCase().slice(0, 254);
+
+/** Checks a password. Takes equally long for an unknown address and for a hash of any age. */
+const passwordMatches = async (stored: string | undefined, password: string): Promise<boolean> => {
+  if (!stored) {
+    await bcrypt.compare(password, TIMING_DUMMY_HASH);
+    return false;
+  }
+  const ok = await bcrypt.compare(password, stored);
+  // Each round doubles the work, so these add up to one hash at today's strength.
+  for (let rounds = bcrypt.getRounds(stored); rounds < PASSWORD_ROUNDS; rounds += 1) await bcrypt.hash(password, rounds);
+  return ok;
+};
+
+/** Asks for the password again before a change that can't be undone. */
+const confirmPassword = async (profile: ProfileDoc, password: string, context: Context) => {
+  enforceRateLimit(loginLimiter, context.ip);
+  const account = String(profile._id);
+  enforceRateLimit(confirmFailures, account);
+  const stored = await Profile.findById(profile._id).select('+password');
+  if (await passwordMatches(stored?.password, password)) return confirmFailures.refund(account);
+  throw new UserInputError('That is not your current password', { invalidArgs: ['currentPassword'] });
+};
+
+/** Signs this browser in: the token goes into the cookie and never into the answer. */
+const startSession = (profile: ProfileDoc, context: Context) => {
+  const notAfter = profile.isGuest ? profile.expiresAt : undefined;
+  const expiresAt = sessionExpiry(notAfter);
+  context.session?.set(signToken(profile.name, profile.email, String(profile._id), { notAfter, sessionVersion: profile.sessionVersion }), expiresAt);
+  return { expiresAt: expiresAt.toISOString(), profile };
+};
+
+const onDevice = (email: string, context: Context) => `${context.ip ?? 'unknown'} ${email}`;
+
+/** A new code for this address, if the limits allow one more. */
+const nextCode = (email: string, purpose: 'signup' | 'reset', context: Context) =>
+  issueCode(email, purpose, Date.now(), () => {
+    enforceRateLimit(codesPerDevice, onDevice(email, context));
+    enforceRateLimit(codesPerAddress, email);
+  });
 
 // Note; Not awaited on purpose: waiting for the mail server would make the answer slower for
 // addresses that have an account, which tells a stranger who is registered.
 const sendCode = (email: string, purpose: 'signup' | 'reset', code: string) => {
   void sendMail(codeEmail(email, purpose, code)).catch((err) => {
-    console.error(`Could not send a ${purpose} code:`, err instanceof Error ? err.message : err);
+    console.error(`Could not send a ${purpose} code:`, safeMessage(err));
   });
+};
+
+/** Only while the login that was just checked is still good. */
+const sameSession = (profile: ProfileDoc) => ({ _id: profile._id, sessionVersion: profile.sessionVersion || { $in: [null, 0] } });
+const signedOut = () => new AuthenticationError('You were signed out. Please log in again.');
+
+/** Saves a new password and ends every login made with the old one. Null when `filter` finds no account. */
+const setPassword = async (filter: QueryFilter<ProfileDoc>, password: string) => {
+  // Hashed first, then one write that counts up from what is stored: a login that is renewed
+  // during the slow hash is ended too.
+  const hash = await bcrypt.hash(password, PASSWORD_ROUNDS);
+  return Profile.findOneAndUpdate(
+    filter,
+    { $set: { password: hash, passwordChangedAt: new Date() }, $inc: { sessionVersion: 1 } },
+    { returnDocument: 'after' }
+  );
 };
 
 const toDuplicateKeyError = (err: any) => {
@@ -195,13 +273,11 @@ const resolvers: IResolvers<any, Context> = {
     addProfile: async (_p, { input }, context) => {
       enforceRateLimit(signupLimiter, context.ip);
       const { name, email, password, inviteCode } = input;
-      if (password.length < PASSWORD_MIN_LENGTH || Buffer.byteLength(password, 'utf8') > PASSWORD_MAX_BYTES) {
-        throw new UserInputError(`Password must be ${PASSWORD_MIN_LENGTH} to ${PASSWORD_MAX_BYTES} characters`, { invalidArgs: ['password'] });
-      }
+      checkNewPassword(password, { email, name });
       checkText(name, 'name', 'Username', LIMITS.username);
       if (isReservedGuestName(name)) throw new UserInputError('Usernames starting with "guest-" are reserved', { invalidArgs: ['name'] });
       if (isReservedGuestEmail(email)) throw new UserInputError('That email address is not allowed', { invalidArgs: ['email'] });
-      const normalizedEmail = email.trim().toLowerCase();
+      const normalizedEmail = emailKey(email);
       const invalidInvite = () => new UserInputError('Invalid or expired invite code', { invalidArgs: ['inviteCode'] });
       if (!(await isInviteUsable(inviteCode, normalizedEmail))) throw invalidInvite();
       const existing = await Profile.findOne({ email: normalizedEmail });
@@ -216,38 +292,41 @@ const resolvers: IResolvers<any, Context> = {
         throw toDuplicateKeyError(err);
       }
       await markInviteUsedBy(invite._id as any, profile._id as any);
-      const token = signToken(profile.name, profile.email, profile._id as unknown as string);
-      return { token, profile };
+      return startSession(profile, context);
     },
     login: async (_p, { email, password }, context) => {
       enforceRateLimit(loginLimiter, context.ip);
-      const normalizedEmail = email.trim().toLowerCase();
-      const profile = await Profile.findOne({ email: normalizedEmail }).select('+password');
-      if (!profile || profile.isGuest) {
-        await bcrypt.compare(password, TIMING_DUMMY_HASH);
+      const normalizedEmail = emailKey(email);
+      const device = onDevice(normalizedEmail, context);
+      enforceRateLimit(passwordPerDevice, device);
+      enforceRateLimit(passwordPerAddress, normalizedEmail);
+      const found = await Profile.findOne({ email: normalizedEmail }).select('+password');
+      const profile = found?.isGuest ? null : found;
+      // Note; An unfinished sign-up gets the same answer: any other one would tell a stranger, who can
+      // start a sign-up for any address, that this one had no account.
+      if (!(await passwordMatches(profile?.password, password)) || !profile || profile.emailVerified === false) {
         throw new AuthenticationError(INVALID_LOGIN_MESSAGE);
       }
-      const valid = await profile.isCorrectPassword(password);
-      if (!valid) throw new AuthenticationError(INVALID_LOGIN_MESSAGE);
-      if (profile.emailVerified === false) {
-        throw new AuthenticationError('Check your email for the 6-digit code to finish signing up.');
+      passwordPerDevice.refund(device);
+      passwordPerAddress.refund(normalizedEmail);
+      if (bcrypt.getRounds(profile.password) < PASSWORD_ROUNDS) {
+        // Note; Hashed again at today's strength, unless the password changed in the meantime
+        const stronger = await bcrypt.hash(password, PASSWORD_ROUNDS);
+        await Profile.updateOne({ _id: profile._id, password: profile.password }, { $set: { password: stronger } });
       }
-      const token = signToken(profile.name, profile.email, profile._id as unknown as string);
-      return { token, profile };
+      return startSession(profile, context);
     },
 
     requestSignupCode: async (_p, { input }, context) => {
       enforceRateLimit(signupLimiter, context.ip);
       if (!emailCodesEnabled()) throw new UserInputError('Email sign-up is not available yet. Use an invite code.');
       const { name, email, password } = input;
-      if (password.length < PASSWORD_MIN_LENGTH || Buffer.byteLength(password, 'utf8') > PASSWORD_MAX_BYTES) {
-        throw new UserInputError(`Password must be ${PASSWORD_MIN_LENGTH} to ${PASSWORD_MAX_BYTES} characters`, { invalidArgs: ['password'] });
-      }
+      checkNewPassword(password, { email, name });
       checkText(name, 'name', 'Username', LIMITS.username);
       checkText(email, 'email', 'Email', 254);
       if (isReservedGuestName(name)) throw new UserInputError('Usernames starting with "guest-" are reserved', { invalidArgs: ['name'] });
       if (isReservedGuestEmail(email)) throw new UserInputError('That email address is not allowed', { invalidArgs: ['email'] });
-      const normalizedEmail = email.trim().toLowerCase();
+      const normalizedEmail = emailKey(email);
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) throw new UserInputError('Enter a real email address', { invalidArgs: ['email'] });
 
       const existing = await Profile.findOne({ email: normalizedEmail });
@@ -255,29 +334,39 @@ const resolvers: IResolvers<any, Context> = {
 
       // Note; The name check and the wait between codes come before the "already registered" answer,
       // so they can't be used to find out which addresses have an account.
-      const nameOwner = await Profile.findOne({ name: name.trim() });
-      if (nameOwner && (registered || String(nameOwner._id) !== String(existing?._id))) {
+      if (await Profile.exists({ name: name.trim(), emailVerified: { $ne: false } })) {
         throw new UserInputError('That username is taken', { invalidArgs: ['name'] });
       }
 
-      const issued = await issueCode(normalizedEmail, 'signup');
+      const issued = await nextCode(normalizedEmail, 'signup', context);
       if ('cooldownSeconds' in issued) {
         throw new UserInputError(`Wait ${issued.cooldownSeconds} seconds before asking for another code.`);
       }
       // Note; A verified/legacy account already owns this email: answer the same way, send nothing.
       if (registered) {
-        await bcrypt.hash(password, 10); // Note; the same work a new account takes
+        await bcrypt.hash(password, PASSWORD_ROUNDS); // Note; the same work a new account takes
         return true;
       }
       const expires = new Date(Date.now() + 24 * 60 * 60 * 1000);
       if (existing) {
-        existing.name = name.trim();
+        existing.pendingName = name.trim();
         existing.password = password;
         existing.unverifiedExpiresAt = expires;
-        await existing.save();
+        try {
+          await existing.save();
+        } catch (err) {
+          throw toDuplicateKeyError(err);
+        }
       } else {
         try {
-          await Profile.create({ name: name.trim(), email: normalizedEmail, password, emailVerified: false, unverifiedExpiresAt: expires });
+          await Profile.create({
+            name: `signup-${randomBytes(12).toString('hex')}`,
+            pendingName: name.trim(),
+            email: normalizedEmail,
+            password,
+            emailVerified: false,
+            unverifiedExpiresAt: expires,
+          });
         } catch (err) {
           throw toDuplicateKeyError(err);
         }
@@ -288,55 +377,51 @@ const resolvers: IResolvers<any, Context> = {
 
     verifyEmail: async (_p, { email, code, password }, context) => {
       enforceRateLimit(codeLimiter, context.ip);
-      const normalizedEmail = String(email).trim().toLowerCase();
+      const normalizedEmail = emailKey(email);
       const result = await checkCode(normalizedEmail, 'signup', String(code));
-      if (result !== 'ok') throw new UserInputError(codeErrorMessage(result), { invalidArgs: ['code'] });
+      if (result !== 'ok') throw new UserInputError(CODE_ERROR_MESSAGE, { invalidArgs: ['code'] });
       const expired = () => new UserInputError('That sign-up expired. Please sign up again.');
       const pending = await Profile.findOne({ email: normalizedEmail, emailVerified: false }).select('+password');
       if (!pending) throw expired();
       // Note; Someone else can sign up with the same address while the code is on its way, which
       // stores their password. Only the person who chose the stored password can finish.
-      if (!(await pending.isCorrectPassword(password))) {
+      if (!(await passwordMatches(pending.password, password))) {
         throw new UserInputError('This sign-up was changed after you started it. Ask for a new code.', { invalidArgs: ['code'] });
       }
       const profile = await Profile.findOneAndUpdate(
         { _id: pending._id, emailVerified: false, password: pending.password },
-        { $set: { emailVerified: true }, $unset: { unverifiedExpiresAt: 1 } },
+        { $set: { emailVerified: true, name: pending.pendingName ?? pending.name }, $unset: { unverifiedExpiresAt: 1, pendingName: 1 } },
         { returnDocument: 'after' }
-      );
+      ).catch((err) => {
+        if (err?.code === 11000) throw new UserInputError('That username was just taken. Sign up again with another one.', { invalidArgs: ['name'] });
+        throw err;
+      });
       if (!profile) throw expired();
-      const token = signToken(profile.name, profile.email, profile._id as unknown as string);
-      return { token, profile };
+      return startSession(profile, context);
     },
 
     requestPasswordReset: async (_p, { email }, context) => {
       enforceRateLimit(codeLimiter, context.ip);
       if (!emailCodesEnabled()) throw new UserInputError('Password reset by email is not available yet.');
-      const normalizedEmail = String(email).trim().toLowerCase();
+      const normalizedEmail = emailKey(email);
       const profile = await Profile.findOne({ email: normalizedEmail });
-      // Note; Same answer whether or not the account exists (no enumeration).
-      if (!profile || profile.isGuest || profile.emailVerified === false) return true;
-      const issued = await issueCode(normalizedEmail, 'reset');
-      if ('cooldownSeconds' in issued) return true;
+      // Note; Same work and same answer whether or not the account exists: an address without one
+      // gets a code too, which is never sent and is gone after 15 minutes.
+      const issued = await nextCode(normalizedEmail, 'reset', context);
+      if ('cooldownSeconds' in issued || !profile || profile.isGuest || profile.emailVerified === false) return true;
       sendCode(normalizedEmail, 'reset', issued.code);
       return true;
     },
 
     resetPassword: async (_p, { email, code, password }, context) => {
       enforceRateLimit(codeLimiter, context.ip);
-      if (password.length < PASSWORD_MIN_LENGTH || Buffer.byteLength(password, 'utf8') > PASSWORD_MAX_BYTES) {
-        throw new UserInputError(`Password must be ${PASSWORD_MIN_LENGTH} to ${PASSWORD_MAX_BYTES} characters`, { invalidArgs: ['password'] });
-      }
-      const normalizedEmail = String(email).trim().toLowerCase();
+      checkNewPassword(password, { email });
+      const normalizedEmail = emailKey(email);
       const result = await checkCode(normalizedEmail, 'reset', String(code));
-      if (result !== 'ok') throw new UserInputError(codeErrorMessage(result), { invalidArgs: ['code'] });
-      const profile = await Profile.findOne({ email: normalizedEmail });
-      if (!profile || profile.isGuest) throw new UserInputError(codeErrorMessage('expired'));
-      profile.password = password;
-      profile.passwordChangedAt = new Date();
-      await profile.save();
-      const token = signToken(profile.name, profile.email, profile._id as unknown as string);
-      return { token, profile };
+      if (result !== 'ok') throw new UserInputError(CODE_ERROR_MESSAGE, { invalidArgs: ['code'] });
+      const profile = await setPassword({ email: normalizedEmail, isGuest: { $ne: true }, emailVerified: { $ne: false } }, password);
+      if (!profile) throw new UserInputError(CODE_ERROR_MESSAGE, { invalidArgs: ['code'] });
+      return startSession(profile, context);
     },
     startGuestSession: async (_p, _a, context) => {
       enforceRateLimit(guestLimiter, context.ip);
@@ -347,8 +432,33 @@ const resolvers: IResolvers<any, Context> = {
         await Profile.deleteOne({ _id: profile._id, isGuest: true });
         throw error;
       }
-      const token = signToken(profile.name, profile.email, profile._id as unknown as string, { notAfter: profile.expiresAt as Date, isGuest: true });
-      return { token, profile };
+      return startSession(profile, context);
+    },
+    logout: (_p, _a, context) => {
+      context.session?.clear();
+      return true;
+    },
+    changePassword: async (_p, { currentPassword, password }, context) => {
+      const profile = await getCurrentProfile(context);
+      if (profile.isGuest) throw new UserInputError('A guest has no password');
+      checkNewPassword(password, profile);
+      await confirmPassword(profile, currentPassword, context);
+      const changed = await setPassword(sameSession(profile), password);
+      if (!changed) throw signedOut();
+      return startSession(changed, context);
+    },
+    signOutEverywhere: async (_p, _a, context) => {
+      const current = await getCurrentProfile(context);
+      const profile = await Profile.findOneAndUpdate(sameSession(current), { $inc: { sessionVersion: 1 } }, { returnDocument: 'after' });
+      if (!profile) throw signedOut();
+      return startSession(profile, context);
+    },
+    deleteAccount: async (_p, { password }, context) => {
+      const profile = await getCurrentProfile(context);
+      if (!profile.isGuest) await confirmPassword(profile, password ?? '', context);
+      await deleteAccount(profile);
+      context.session?.clear();
+      return true;
     },
     resetGuestDemo: async (_p, _a, context) => {
       const profile = await getCurrentProfile(context);
@@ -369,6 +479,7 @@ const resolvers: IResolvers<any, Context> = {
         name: input.name,
         date: input.date,
         courses: [course],
+        owner: profile._id,
         ...(profile.isGuest ? { isGuest: true, expiresAt: profile.expiresAt } : {}),
       });
 
@@ -382,7 +493,7 @@ const resolvers: IResolvers<any, Context> = {
               expiresAt: { $gt: new Date() },
               [`trips.${GUEST_MAX_TRIPS - 1}`]: { $exists: false },
             }
-          : { _id: profile._id },
+          : { _id: profile._id, [`trips.${LIMITS.tripsPerAccount - 1}`]: { $exists: false } },
         { $push: { trips: trip._id } },
         { returnDocument: 'after', runValidators: true }
       );
@@ -397,6 +508,7 @@ const resolvers: IResolvers<any, Context> = {
           }
           throw new UserInputError(`The guest demo is limited to ${GUEST_MAX_TRIPS} trips`);
         }
+        if (await Profile.exists({ _id: profile._id })) throw new UserInputError(`An account can have at most ${LIMITS.tripsPerAccount} trips`);
         throw new AuthenticationError('Profile no longer exists');
       }
       return trip;

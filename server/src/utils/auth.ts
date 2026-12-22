@@ -3,13 +3,14 @@
 import jwt from 'jsonwebtoken';
 import { GraphQLError } from 'graphql';
 import express from 'express';
+import { readSessionCookie } from './session.js';
 
 interface UserPayload {
   username: string;
   email: string;
   _id: string;
   issuedAt?: number; // Note; the token's iat (seconds), added when it is verified
-  isGuest?: boolean; // Note; for the client's UI only; the server always checks the Profile record
+  sessionVersion?: number; // Note; must match the Profile's, which goes up to end every login at once
 }
 
 // Note; How long a permanent login lasts before signing in again
@@ -30,7 +31,7 @@ const getSecret = (): string => {
 };
 
 /**
- * Authenticate only from the standard Authorization header.
+ * Authenticate from the session cookie, or from a standard Authorization header (API clients, tests).
  * Expired or invalid tokens never receive access and are never silently renewed.
  */
 export const authenticateToken = ({
@@ -39,12 +40,10 @@ export const authenticateToken = ({
   req: express.Request;
   res?: express.Response;
 }) => {
-  const authorization = req.headers.authorization;
-  if (!authorization) return req;
-
-  const token = authorization.startsWith('Bearer ')
-    ? authorization.slice(7).trim()
-    : authorization.trim();
+  const authorization = req.headers.authorization?.trim();
+  const token = authorization
+    ? authorization.replace(/^Bearer(\s+|$)/, '').trim()
+    : readSessionCookie(req);
 
   if (!token) return req;
 
@@ -60,21 +59,23 @@ export const authenticateToken = ({
 };
 
 /**
- * Sign a session token. It expires after SESSION_TTL_SECONDS, or at `notAfter`
- * (a guest's expiresAt) if that comes first. The expiry is an absolute time so it
- * can never outlive the guest account.
+ * When a login that starts now ends: after SESSION_TTL_SECONDS, or at `notAfter`
+ * (a guest's expiresAt) if that comes first, so it can never outlive the guest account.
  */
+export const sessionExpiry = (notAfter?: Date): Date => {
+  const seconds = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
+  return new Date(1000 * (notAfter ? Math.min(seconds, Math.floor(notAfter.getTime() / 1000)) : seconds));
+};
+
 export const signToken = (
   username: string,
   email: string,
   _id: string,
-  { notAfter, isGuest }: { notAfter?: Date; isGuest?: boolean } = {}
+  { notAfter, sessionVersion = 0 }: { notAfter?: Date | undefined; sessionVersion?: number | undefined } = {}
 ): string => {
-  const payload: UserPayload = { username, email, _id, ...(isGuest ? { isGuest: true } : {}) };
-  const nowSeconds = Math.floor(Date.now() / 1000);
-  let exp = nowSeconds + SESSION_TTL_SECONDS;
-  if (notAfter) exp = Math.min(exp, Math.floor(notAfter.getTime() / 1000));
-  return jwt.sign({ data: payload, iat: nowSeconds, exp }, getSecret());
+  const payload: UserPayload = { username, email, _id, sessionVersion };
+  const iat = Math.floor(Date.now() / 1000);
+  return jwt.sign({ data: payload, iat, exp: sessionExpiry(notAfter).getTime() / 1000 }, getSecret(), { algorithm: 'HS256' });
 };
 
 export class AuthenticationError extends GraphQLError {

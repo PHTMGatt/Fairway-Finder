@@ -10,7 +10,6 @@ import Auth from '../../utils/auth';
 import { ADD_TRIP, START_GUEST_SESSION } from '../../utils/mutations';
 import { QUERY_MY_TRIPS } from '../../utils/queries';
 import { useAuth } from '../Auth/AuthContext';
-import { extractGuestToken } from '../../components/GuestDemoButton.utils';
 import { CourseSearchResult, toTripCourseInput } from '../Trips/planTripCourse';
 
 /** Local calendar date as YYYY-MM-DD (not UTC, so an evening round isn't "tomorrow"). */
@@ -40,9 +39,7 @@ export const useStartRound = () => {
     try {
       if (!isLoggedIn) {
         const { data } = await startGuestSession();
-        const token = extractGuestToken(data);
-        if (!token) throw new Error('Could not start a guest session.');
-        Auth.login(token);
+        if (!Auth.login(data?.startGuestSession)) throw new Error('Could not start a guest session.');
         refreshAuth();
         await client.clearStore();
       }

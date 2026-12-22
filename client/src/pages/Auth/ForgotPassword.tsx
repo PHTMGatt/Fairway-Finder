@@ -52,9 +52,7 @@ const ForgotPassword: React.FC = () => {
     }
     try {
       const { data } = await resetPassword({ variables: { email: email.trim(), code, password } });
-      const token = data?.resetPassword?.token;
-      if (!token) throw new Error('Could not reset the password.');
-      Auth.login(token);
+      if (!Auth.login(data?.resetPassword)) throw new Error('Could not reset the password.');
       refreshAuth();
       navigate('/me', { replace: true });
     } catch (err: unknown) {

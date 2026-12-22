@@ -7,7 +7,7 @@ import compression from 'compression';
 import dotenv from 'dotenv';
 import { ApolloServer } from '@apollo/server';
 import { expressMiddleware } from '@as-integrations/express4';
-import { getMissingCoreEnvironment, getProviderCapabilities } from './utils/runtimeEnvironment.js';
+import { getMissingCoreEnvironment, getProviderCapabilities, getWeakEnvironment } from './utils/runtimeEnvironment.js';
 
 dotenv.config({
   path: path.resolve(
@@ -32,10 +32,12 @@ if (missingCoreEnvironment.length) {
   process.exit(1);
 }
 
-// A short signing secret makes tokens guessable. Warn loudly rather than refuse to start, so a
-// deploy whose secret predates this check keeps running while the secret is rotated.
-if (NODE_ENV === 'production' && (process.env.JWT_SECRET_KEY ?? '').length < 32) {
-  console.error('⚠️ JWT_SECRET_KEY is shorter than 32 characters; rotate it to a long random value.');
+// A short signing secret makes logins guessable, and an unencrypted database link can be read on the
+// way. Refuse to start: the host keeps the version that was already running.
+const weakEnvironment = NODE_ENV === 'production' ? getWeakEnvironment(process.env) : [];
+if (weakEnvironment.length) {
+  console.error(`❌ Unsafe production settings: ${weakEnvironment.join('; ')}`);
+  process.exit(1);
 }
 
 const providerCapabilities = getProviderCapabilities(process.env);
@@ -70,6 +72,8 @@ import {
 } from './utils/rateLimit.js';
 import { securityHeaders } from './utils/securityHeaders.js';
 import { startGuestCleanup } from './utils/guestCleanup.js';
+import { formatError } from './utils/formatError.js';
+import { sessionCookie } from './utils/session.js';
 import { plainQuery } from './utils/plainQuery.js';
 import { queryLimits } from './utils/queryLimits.js';
 import { createShutdown } from './utils/shutdown.js';
@@ -86,6 +90,9 @@ async function startServer() {
       typeDefs: schema.typeDefs,
       resolvers: schema.resolvers,
       validationRules: [queryLimits()],
+      formatError,
+      introspection: NODE_ENV !== 'production',
+      includeStacktraceInErrorResponses: false,
     });
     await apollo.start();
 
@@ -110,6 +117,8 @@ async function startServer() {
       });
     }
 
+    // Trips, and places in search addresses, are never kept by a browser or a proxy on the way.
+    app.use(['/graphql', '/api'], (_req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
     app.use('/api', rateLimitMiddleware(apiLimiter));
     app.use('/api', plainQuery);
     app.use('/api/golf', rateLimitMiddleware(golfLimiter));
@@ -132,7 +141,7 @@ async function startServer() {
         context: async ({ req, res }) => {
           const r = req as any;
           authenticateToken({ req: r, res });
-          return { user: r.user, ip: r.ip };
+          return { user: r.user, ip: r.ip, session: sessionCookie(r, res as any) };
         },
       })
     );

@@ -11,6 +11,7 @@ import { applyLook } from './utils/look';
 import { keepAppOffline } from './utils/offlineApp';
 import { reloadOnStaleChunk } from './utils/staleChunk';
 import { AuthProvider } from './pages/Auth/AuthContext';
+import Auth from './utils/auth';
 
 import App from './App';
 import Home from './pages/Home/Home';
@@ -27,6 +28,7 @@ const PlanTrip = lazy(() => import('./pages/Trips/PlanTrip'));
 const SavedTrips = lazy(() => import('./pages/Trips/SavedTrips'));
 const TripDetails = lazy(() => import('./pages/Trips/TripDetails'));
 const Weather = lazy(() => import('./pages/Weather/Weather'));
+const Privacy = lazy(() => import('./pages/Privacy/Privacy'));
 const Handicap = lazy(() => import('./pages/Handicap/HandicapTracker'));
 
 const deferred = (element: React.ReactNode) => (
@@ -52,6 +54,7 @@ const router = createBrowserRouter([
       { path: 'routing', element: deferred(<MapRouting />) },
       { path: 'weather', element: deferred(<Weather />) },
       { path: 'trip/:tripId', element: deferred(<TripDetails />) },
+      { path: 'privacy', element: deferred(<Privacy />) },
       { path: 'handicap', element: deferred(<Handicap />) },
       { path: '*', element: <ErrorPage /> },
     ],
@@ -59,6 +62,8 @@ const router = createBrowserRouter([
 ]);
 
 applyLook();
+Auth.finishLogout();
+window.addEventListener('online', () => Auth.finishLogout());
 reloadOnStaleChunk();
 keepAppOffline();
 

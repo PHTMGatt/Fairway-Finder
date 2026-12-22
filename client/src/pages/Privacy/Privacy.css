@@ -1,0 +1,33 @@
+/* Privacy: layout only. */
+.privacy {
+  display: grid;
+  gap: var(--ff-space-4);
+  width: min(720px, calc(100% - 2.5rem));
+  margin: 0 auto;
+  padding: 0 0 var(--ff-space-8);
+  color: var(--ff-text);
+}
+
+.privacy p,
+.privacy ul {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.privacy ul {
+  padding-left: 1.2em;
+}
+
+.privacy li + li {
+  margin-top: var(--ff-space-2);
+}
+
+.privacy .privacy__action {
+  margin-top: var(--ff-space-4);
+}
+
+@media (max-width: 599px) {
+  .privacy {
+    width: calc(100% - 1.25rem);
+  }
+}

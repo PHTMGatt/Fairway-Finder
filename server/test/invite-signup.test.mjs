@@ -47,7 +47,7 @@ test('invites.codeHash has a real unique index', async () => {
 test('existing accounts with short legacy passwords can still log in', async () => {
   await Profile.create({ name: 'Legacy', email: 'legacy@example.com', password: 'abcde' });
   const res = await api.gql(LOGIN, { email: 'legacy@example.com', password: 'abcde' });
-  assert.ok(res.data?.login?.token, res.error?.message);
+  assert.ok(res.session?.token, res.error?.message);
 });
 
 test('sign-up without an inviteCode is rejected by the schema', async () => {
@@ -69,7 +69,7 @@ test('guest identities and over-long usernames are reserved/rejected at sign-up'
   }
   assert.equal((await inviteFor(code)).usedAt, null, 'none of these consumed the invite');
   const ok = await signup({ name: 'guesthouse', email: 'guesthouse@example.com', inviteCode: code });
-  assert.ok(ok.data?.addProfile?.token, 'names merely starting with "guest" are fine');
+  assert.ok(ok.session?.token, 'names merely starting with "guest" are fine');
 });
 
 test('a fake invite code cannot be used to check whether an email is registered', async () => {
@@ -98,11 +98,11 @@ test('rejections do not consume the invite', async () => {
 test('valid invite creates the account, records usage, and cannot be reused', async () => {
   const code = createInvite();
   const res = await signup({ name: '  Alice  ', email: 'Alice@Example.com', password: 'a'.repeat(72), inviteCode: ` ${code} ` });
-  assert.ok(res.data?.addProfile?.token, res.error?.message);
+  assert.ok(res.session?.token, res.error?.message);
 
   const alice = await Profile.findOne({ email: 'alice@example.com' }).select('+password').lean();
   assert.equal(alice.name, 'Alice');
-  assert.match(alice.password, /^\$2[aby]\$10\$/);
+  assert.match(alice.password, /^\$2[aby]\$12\$/);
   assert.ok(!('inviteCode' in alice));
 
   const used = await inviteFor(code);
@@ -110,7 +110,7 @@ test('valid invite creates the account, records usage, and cannot be reused', as
   assert.equal(String(used.usedBy), String(alice._id));
 
   const login = await api.gql(LOGIN, { email: 'alice@example.com', password: 'a'.repeat(72) });
-  const me = await api.gql(ME, {}, { token: login.data?.login?.token });
+  const me = await api.gql(ME, {}, { token: login.session?.token });
   assert.equal(me.data?.me?.email, 'alice@example.com');
 
   const reuse = await signup({ name: 'Bob', email: 'bob@example.com', inviteCode: code });
@@ -131,7 +131,7 @@ test('email-locked invites only work for their email (any case)', async () => {
   assert.equal((await inviteFor(code)).usedAt, null);
 
   const right = await signup({ name: 'Locky', email: ' LOCKED@example.COM ', inviteCode: code });
-  assert.ok(right.data?.addProfile?.token, right.error?.message);
+  assert.ok(right.session?.token, right.error?.message);
 });
 
 test('a taken username releases the invite so the same code works on retry', async () => {
@@ -142,7 +142,7 @@ test('a taken username releases the invite so the same code works on retry', asy
   assert.equal((await inviteFor(code)).usedAt, null);
 
   const retry = await signup({ name: 'Fresh', email: 'fresh@example.com', inviteCode: code });
-  assert.ok(retry.data?.addProfile?.token, retry.error?.message);
+  assert.ok(retry.session?.token, retry.error?.message);
 });
 
 test('concurrent sign-ups on one invite create exactly one account', async () => {
@@ -151,7 +151,7 @@ test('concurrent sign-ups on one invite create exactly one account', async () =>
   const results = await Promise.all(
     Array.from({ length: 8 }, (_, i) => signup({ name: `Racer${i}`, email: `racer${i}@example.com`, inviteCode: code }))
   );
-  assert.equal(results.filter((r) => r.data?.addProfile?.token).length, 1);
+  assert.equal(results.filter((r) => r.session?.token).length, 1);
   assert.equal(results.filter((r) => r.error?.message === INVALID_INVITE).length, 7);
   assert.equal(await Profile.countDocuments(), before + 1);
 });

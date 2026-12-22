@@ -2041,6 +2041,13 @@
     font-size: 0.72rem;
   }
 
+  [data-look='e'] .app-layout .nav-side__legal-link {
+    display: inline-block;
+    padding: 0.35rem 0;
+    color: #a9bcb0;
+    font-size: 0.72rem;
+  }
+
   [data-look='e'] .app-layout .nav-side__foot {
     margin-bottom: -0.35rem;
   }

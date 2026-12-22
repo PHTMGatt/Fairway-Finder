@@ -21,7 +21,7 @@ jobs:
     with:
       level: "low"
       node-version: "22"
-      audit-dirs: ". client server"
+      audit-dirs: ". client server e2e"
       audit-omit-dev-dirs: ". client"
       mongo: true
       prepare-command: "npm install --no-fund && (cd client && npm install --no-fund) && (cd server && npm install --no-fund) && npm run build"
@@ -29,7 +29,7 @@ jobs:
       target-url: "http://127.0.0.1:3001"
       start-env: |
         MONGODB_URI=mongodb://127.0.0.1:27017/fairway-ci
-        JWT_SECRET_KEY=ci-fake-secret-not-real
+        JWT_SECRET_KEY=ci-fake-secret-not-real-0123456789abcdef
         PORT=3001
         NODE_ENV=production
         CLIENT_ORIGIN=http://127.0.0.1:3001

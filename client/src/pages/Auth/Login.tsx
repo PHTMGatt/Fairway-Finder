@@ -37,9 +37,7 @@ const Login: React.FC = () => {
 
     try {
       const { data } = await loginUser({ variables: { email, password } });
-      const token = data?.login?.token;
-      if (token) {
-        Auth.login(token);
+      if (Auth.login(data?.login)) {
         refreshAuth();
       } else {
         setErrorMessage('Invalid credentials.');

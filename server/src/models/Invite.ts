@@ -54,6 +54,9 @@ const inviteSchema = new Schema<InviteDoc>(
   { timestamps: true }
 );
 
+// Note; An invite can name an email address: used or not, it is removed 30 days after it expires.
+inviteSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 30 * 24 * 60 * 60 });
+
 /**
  * Note; Generate a new random invite code (128 bits, URL-safe so it can go in an ?invite= link).
  */

@@ -2,8 +2,8 @@
 // Scores entered with no signal on the course stay on the phone and sync later.
 //
 // A score save is "set hole N for player P to S", so replaying it is safe and the newest entry
-// for a hole wins. Only network failures are queued; a real server refusal (not your trip, bad
-// value) is shown as an error as before.
+// for a hole wins. Kept when there is no signal, when the login ended (another device can end it) and
+// when the server asks to slow down; a real refusal (not your trip, bad value) is shown as an error.
 
 export interface PendingScore {
   tripId: string;
@@ -76,8 +76,18 @@ export const isNetworkFailure = (error: unknown): boolean => {
   return network.statusCode === undefined || network.statusCode >= 502;
 };
 
+/** True when the same score can still be saved later: no signal, logged out, or too many requests. */
+export const canSendLater = (error: unknown): boolean => {
+  if (isNetworkFailure(error)) return true;
+  const e = error as { networkError?: { statusCode?: number } | null; graphQLErrors?: { extensions?: { code?: unknown } }[] } | null;
+  return (
+    e?.networkError?.statusCode === 429 ||
+    (e?.graphQLErrors ?? []).some(({ extensions }) => extensions?.code === 'UNAUTHENTICATED' || extensions?.code === 'RATE_LIMITED')
+  );
+};
+
 /**
- * Sends a trip's queued scores in order. Stops at the first network failure (still no signal) and
+ * Sends a trip's queued scores in order. Stops at the first one that has to wait (see canSendLater) and
  * drops entries the server refused for good. Returns how many are still waiting.
  */
 export const drainTrip = async (
@@ -90,7 +100,7 @@ export const drainTrip = async (
       await send(entry);
       clearScore(store, entry);
     } catch (error) {
-      if (isNetworkFailure(error)) break;
+      if (canSendLater(error)) break;
       clearScore(store, entry);
     }
   }

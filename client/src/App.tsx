@@ -24,18 +24,11 @@ import { createTripCopyLink } from './utils/tripCopy';
 const httpLink = createHttpLink({
   // Same-origin in every mode: the Vite dev proxy forwards /graphql to the API.
   uri: '/graphql',
-  credentials: 'include',
+  credentials: 'same-origin', // the login cookie
 });
 
-const authLink = setContext((_, { headers }) => {
-  const token = Auth.getToken();
-  return {
-    headers: {
-      ...headers,
-      authorization: token ? `Bearer ${token}` : '',
-    },
-  };
-});
+// A log out that is still on its way would clear the cookie of the login sent after it.
+const afterLogout = setContext(() => Auth.logoutSettled());
 
 const App: React.FC = () => {
   const navigate = useNavigate();
@@ -48,18 +41,16 @@ const App: React.FC = () => {
 
   const apolloClient = useMemo(() => {
     let client: ApolloClient<NormalizedCacheObject>;
-    let handlingAuthError = false;
 
     const errorLink = onError(({ graphQLErrors }) => {
       const unauthenticated = graphQLErrors?.some(
         (graphQLError) => graphQLError.extensions?.code === 'UNAUTHENTICATED'
       );
 
-      if (!unauthenticated || handlingAuthError) return;
-      handlingAuthError = true;
+      // No session here means nothing ended: a mistyped password, or an answer after the first one.
+      if (!unauthenticated || !Auth.getSessionInfo()) return;
 
-      const token = Auth.getToken();
-      const reason = token ? Auth.getExpiredReasonFromToken(token) : 'expired';
+      const reason = Auth.getExpiredReason();
       logoutUser();
 
       void client.clearStore().finally(() => {
@@ -68,7 +59,7 @@ const App: React.FC = () => {
     });
 
     client = new ApolloClient({
-      link: from([errorLink, createPlainErrorsLink(), createTripCopyLink(), authLink, httpLink]),
+      link: from([errorLink, createPlainErrorsLink(), createTripCopyLink(), afterLogout, httpLink]),
       cache: new InMemoryCache(),
     });
 

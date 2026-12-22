@@ -2,16 +2,21 @@
 import { Schema, model, Document, Types } from 'mongoose';
 import bcrypt from 'bcrypt';
 
+// Note; Work per password hash. Older accounts have 10 and move up at their next login.
+export const PASSWORD_ROUNDS = 12;
+
 export interface ProfileDoc extends Document {
   name: string;
   email: string;
   password: string;
   passwordChangedAt?: Date;
+  sessionVersion?: number;
   trips: Types.ObjectId[];
   handicap?: number;
   isGuest?: boolean;
   expiresAt?: Date;
   emailVerified?: boolean;
+  pendingName?: string;
   unverifiedExpiresAt?: Date;
   isCorrectPassword(candidatePassword: string): Promise<boolean>;
 }
@@ -42,6 +47,10 @@ const profileSchema = new Schema<ProfileDoc>(
     passwordChangedAt: {
       type: Date,
     },
+    // Note; Every login carries this number; raising it signs out all devices.
+    sessionVersion: {
+      type: Number,
+    },
     trips: [
       {
         type: Schema.Types.ObjectId,
@@ -66,6 +75,12 @@ const profileSchema = new Schema<ProfileDoc>(
     },
     unverifiedExpiresAt: {
       type: Date,
+    },
+    // Note; The username an unfinished sign-up asked for. `name` holds a placeholder until the code
+    // is entered: a reserved name would tell a stranger that the address had no account.
+    pendingName: {
+      type: String,
+      trim: true,
     },
   },
   {
@@ -98,8 +113,7 @@ profileSchema.index(
 
 profileSchema.pre<ProfileDoc>('save', async function () {
   if (this.isNew || this.isModified('password')) {
-    const saltRounds = 10;
-    this.password = await bcrypt.hash(this.password, saltRounds);
+    this.password = await bcrypt.hash(this.password, PASSWORD_ROUNDS);
   }
 });
 

@@ -61,9 +61,7 @@ const Signup: React.FC = () => {
       const { data } = await addProfile({
         variables: { input: { ...formValues, inviteCode: inviteCode.trim() } },
       });
-      const token = data?.addProfile?.token;
-      if (token) {
-        Auth.login(token);   // Note; Save token to localStorage
+      if (Auth.login(data?.addProfile)) {
         refreshAuth();       // Note; Update context to logged-in
       } else {
         setErrorMessage('Signup failed.');
@@ -153,6 +151,9 @@ const Signup: React.FC = () => {
         )}
         <p className="auth-note">
           Already have an account? <Button to="/login" variant="text">Log in</Button>
+        </p>
+        <p className="auth-note">
+          What we store and why: <Button to="/privacy" variant="text">Privacy</Button>
         </p>
       </Panel>
     </div>

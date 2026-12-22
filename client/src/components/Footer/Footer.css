@@ -21,3 +21,12 @@
   text-align: center;
   text-transform: uppercase;
 }
+
+.footer__link {
+  display: block;
+  width: fit-content;
+  margin: 0 auto;
+  padding: var(--ff-space-2);
+  color: inherit;
+  font-size: 0.8rem;
+}

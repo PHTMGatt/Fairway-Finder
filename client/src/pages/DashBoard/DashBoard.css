@@ -29,6 +29,19 @@
   display: block;
 }
 
+.dashboard .account-panel {
+  margin-top: var(--ff-space-6);
+}
+
+.account-panel__form {
+  display: grid;
+  gap: var(--ff-space-4);
+}
+
+.account-panel__form p {
+  margin: 0;
+}
+
 @media (max-width: 599px) {
   .dashboard {
     width: calc(100% - 1.25rem);

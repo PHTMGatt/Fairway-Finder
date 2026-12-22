@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  canSendLater,
   drainTrip,
   isNetworkFailure,
   OUTBOX_KEY,
@@ -70,6 +71,24 @@ describe('scores saved on the phone without signal', () => {
         throw refused;
       })
     ).toBe(0);
+  });
+
+  it('keeps every score when the login ended or the server asks to slow down', async () => {
+    const answers = [
+      { graphQLErrors: [{ message: 'You were signed out.', extensions: { code: 'UNAUTHENTICATED' } }] },
+      { graphQLErrors: [{ message: 'Too many attempts', extensions: { code: 'RATE_LIMITED' } }] },
+      { networkError: { statusCode: 429 } },
+    ];
+    for (const answer of answers) {
+      const store = memory();
+      queueScore(store, entry(1, 4, 1));
+      queueScore(store, entry(2, 5, 2));
+      const left = await drainTrip(store, 't1', async () => {
+        throw Object.assign(new Error('no'), answer);
+      });
+      expect(left).toBe(2);
+    }
+    expect(canSendLater(refused)).toBe(false);
   });
 
   it('tells no signal apart from a server refusal', () => {

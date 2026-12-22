@@ -11,6 +11,7 @@ export const APP_NAME = 'Fairway Finder';
 const EXTRA_LABELS: Record<string, string> = {
   '/forgot-password': 'Reset password',
   '/me': 'Account',
+  '/privacy': 'Privacy',
 };
 
 const navLabel = (path: string): string | undefined =>

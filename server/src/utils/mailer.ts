@@ -43,9 +43,10 @@ export const sendMail = async (message: CodeEmail): Promise<void> => {
   });
 };
 
+// The reset code stays out of the subject, which phones show on a locked screen.
 export const codeEmail = (to: string, purpose: 'signup' | 'reset', code: string): CodeEmail => ({
   to,
-  subject: purpose === 'signup' ? `Your Fairway Finder code: ${code}` : `Reset your Fairway Finder password: ${code}`,
+  subject: purpose === 'signup' ? `Your Fairway Finder code: ${code}` : 'Reset your Fairway Finder password',
   text:
     purpose === 'signup'
       ? `Welcome to Fairway Finder!\n\nYour code is ${code}\n\nType it into the app to finish creating your account. It expires in 15 minutes.\n\nIf you didn't sign up, ignore this email.`

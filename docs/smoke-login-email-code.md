@@ -15,6 +15,6 @@ Codes last 15 minutes and lock after 5 wrong tries (`server/src/utils/emailCodes
 5. Request a code twice: the newer code works.
 6. Enter 5 wrong codes: the account is locked out of that code. A fresh request unlocks.
 7. Forgot password: code arrives, reset works, old password fails, new one works.
-8. Logout, reload: still logged out. Login again: token works (open a saved page).
+8. Logout, reload: still logged out. Login again: a saved page opens.
 
 PASS means all 8. Any FAIL: Render dashboard, Events, Rollback, and tell Gandalf which step.
