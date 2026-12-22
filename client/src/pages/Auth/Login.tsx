@@ -100,10 +100,9 @@ const Login: React.FC = () => {
         <GuestDemoButton
           className="ff-btn ff-btn--secondary ff-btn--block"
           destination="/courses"
-          label="Continue as guest"
+          label="Guest"
           showNote={false}
         />
-        <p className="auth-note auth-note--guest">Guest rounds are deleted after 24 hours.</p>
       </Panel>
     </div>
   );
