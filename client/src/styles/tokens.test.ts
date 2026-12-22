@@ -1,19 +1,13 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const src = join(__dirname, '..');
-const read = (extension: RegExp) =>
-  (readdirSync(src, { recursive: true }) as string[])
-    .filter((file) => extension.test(file) && !file.includes('.test.'))
-    .map((file) => readFileSync(join(src, file), 'utf8'))
-    .join('\n');
+const raw = { query: '?raw', import: 'default', eager: true } as const;
+const css = Object.values(import.meta.glob<string>('../**/*.css', raw)).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+const code = Object.values(import.meta.glob<string>(['../**/*.{ts,tsx}', '!../**/*.test.*'], raw)).join('\n');
 
 describe('design tokens', () => {
   // An undefined variable is silent: --ff-space-5 was missing, and the Weather page lost its spacing.
   it('every CSS variable used without a fallback is defined somewhere', () => {
-    const css = read(/\.css$/).replace(/\/\*[\s\S]*?\*\//g, '');
-    const code = read(/\.tsx?$/);
+    expect(css).toContain('--ff-space-4:'); // the files really were read
     const defined = new Set([
       ...[...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]),
       ...[...code.matchAll(/['"](--[\w-]+)['"]/g)].map((m) => m[1]),
