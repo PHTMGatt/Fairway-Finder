@@ -110,3 +110,5 @@ export const staticLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 300 }
 // a real golfer makes a handful of lookups per round).
 export const golfLimiter = createRateLimiter({ windowMs: 60 * 60 * 1000, max: 40 });
 export const placesLimiter = createRateLimiter({ windowMs: 60 * 60 * 1000, max: 40 });
+// One look at a route is up to five lookups: the directions, then one per kind of stop.
+export const mapLimiter = createRateLimiter({ windowMs: 60 * 60 * 1000, max: 100 });

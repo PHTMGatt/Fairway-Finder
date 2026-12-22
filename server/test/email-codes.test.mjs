@@ -14,7 +14,7 @@ const lastCode = (to) => {
 };
 
 const REQUEST = `mutation($input: SignupInput!) { requestSignupCode(input: $input) }`;
-const VERIFY = `mutation($e: String!, $c: String!) { verifyEmail(email: $e, code: $c) { token profile { email } } }`;
+const VERIFY = `mutation($e: String!, $c: String!, $p: String!) { verifyEmail(email: $e, code: $c, password: $p) { token profile { email } } }`;
 const FORGOT = `mutation($e: String!) { requestPasswordReset(email: $e) }`;
 const RESET = `mutation($e: String!, $c: String!, $p: String!) { resetPassword(email: $e, code: $c, password: $p) { token } }`;
 
@@ -58,10 +58,10 @@ test('sign-up: code emailed, login blocked until verified, wrong codes lock out,
   assert.match(blocked.error.message, /Check your email/);
 
   const wrong = code === '000000' ? '111111' : '000000';
-  const first = await call(VERIFY, { e: email, c: wrong });
+  const first = await call(VERIFY, { e: email, c: wrong, p: 'birdie1234' });
   assert.match(first.error.message, /isn't right/);
 
-  const ok = await call(VERIFY, { e: email, c: code });
+  const ok = await call(VERIFY, { e: email, c: code, p: 'birdie1234' });
   assert.equal(ok.error, null);
   assert.ok(ok.data.verifyEmail.token);
   assert.equal(await EmailCode.countDocuments({ email }), 0, 'code consumed');
@@ -78,8 +78,8 @@ test('five wrong codes lock the code; resend is rate limited for 60 seconds', as
   await call(REQUEST, { input: { name: 'Locked', email, password: 'birdie1234' } });
   const code = lastCode(email);
   const wrong = code === '123456' ? '654321' : '123456';
-  for (let i = 0; i < 5; i += 1) await call(VERIFY, { e: email, c: wrong });
-  const after5 = await call(VERIFY, { e: email, c: code });
+  for (let i = 0; i < 5; i += 1) await call(VERIFY, { e: email, c: wrong, p: 'birdie1234' });
+  const after5 = await call(VERIFY, { e: email, c: code, p: 'birdie1234' });
   assert.match(after5.error.message, /Too many wrong codes/);
 
   const again = await call(REQUEST, { input: { name: 'Locked', email, password: 'birdie1234' } });
@@ -170,4 +170,36 @@ test('issuing a code refuses to run without JWT_SECRET_KEY (no hard-coded fallba
   } finally {
     process.env.JWT_SECRET_KEY = saved;
   }
+});
+
+test('a code only finishes the sign-up it was asked for: someone else\'s password never gets in', async () => {
+  const email = 'victim@example.com';
+  const mine = { name: 'Victim', email, password: 'my-own-pass1' };
+  await call(REQUEST, { input: mine });
+  // A minute later a stranger signs up with the same address, which emails the owner a newer code.
+  await EmailCode.updateOne({ email }, { $set: { sentAt: new Date(Date.now() - 61_000) } });
+  await call(REQUEST, { input: { name: 'Stranger', email, password: 'stranger-pass1' } });
+  const tricked = await call(VERIFY, { e: email, c: lastCode(email), p: mine.password });
+  assert.match(tricked.error?.message ?? 'no error', /Ask for a new code/);
+  assert.equal((await Profile.findOne({ email }).lean()).emailVerified, false);
+
+  // Asking again puts the owner's own details back, and that code works.
+  await call(REQUEST, { input: mine });
+  const ok = await call(VERIFY, { e: email, c: lastCode(email), p: mine.password });
+  assert.equal(ok.error, null);
+  assert.equal((await call(LOGIN, { email, password: mine.password })).error, null);
+  assert.ok((await call(LOGIN, { email, password: 'stranger-pass1' })).error);
+});
+
+test('sign-up answers do not reveal which addresses have an account', async () => {
+  await Profile.create({ name: 'KnownName', email: 'member@example.com', password: 'whatever123' });
+  const ask = async (name, email) => {
+    const r = await call(REQUEST, { input: { name, email, password: 'birdie1234' } });
+    return r.error?.message.replace(/\d+/, 'N') ?? r.data.requestSignupCode;
+  };
+  // A name that is taken gets the same answer for both addresses...
+  assert.equal(await ask('KnownName', 'member@example.com'), await ask('KnownName', 'stranger@example.com'));
+  // ...and so does asking twice in a row.
+  assert.equal(await ask('NewName1', 'member@example.com'), await ask('NewName2', 'stranger@example.com'));
+  assert.equal(await ask('NewName1', 'member@example.com'), await ask('NewName2', 'stranger@example.com'));
 });

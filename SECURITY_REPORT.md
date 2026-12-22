@@ -50,6 +50,20 @@ Also new: a content policy that allows only this site and Google Maps, a size an
 
 **Open, for the owner:** Atlas accepts connections from any address (`0.0.0.0/0`), so the database password is its only guard.
 
+## Update 2026-12-22, second pass: full review of the server
+
+The whole pipeline ran on `main` and `claude-forge`, every server file was read, and a local copy with a throwaway database was attacked. Fixed here, each with a test that failed first:
+
+- **Query parameters are validated once for every `/api` route** (`utils/plainQuery.ts`); anything but plain text is a 400.
+- **Map and directions lookups have an hourly limit** (100 per address) and a length cap, like the other paid lookups. All provider calls now have a time limit.
+- **An emailed sign-up code only finishes the sign-up it was asked for:** `verifyEmail` also checks the password chosen at sign-up.
+- **Sign-up answers no longer differ for registered addresses.**
+- **Course details stored with a trip have a length limit.**
+
+Pipeline: the server tests now run as the red-team step at med and high (it was skipped), and the API fuzz covers `/api`, not only `/health` and `/graphql`.
+
+**Accepted:** inline styles stay allowed in the content policy because Google Maps needs them (ZAP medium). Scores typed offline stay on the phone after logout, so a round is not lost; they hold player names and scores only.
+
 ## Checklist
 
 | # | Item | Status | Evidence |
@@ -63,9 +77,9 @@ Also new: a content policy that allows only this site and Google Maps, a size an
 | 7 | XSS prevention | PASS | No `dangerouslySetInnerHTML`, `innerHTML`, `eval` or `document.write` in `client/src`; the content policy blocks inline and eval scripts (`utils/securityHeaders.ts`). |
 | 8 | Audit logging without secrets | PASS | Every `console` call in `server/src` was read: names of missing settings, status codes and error messages only. Connection errors are replaced with a fixed message. The invite CLI prints the new code on purpose. |
 | 9 | Admin authorization | PASS | There are no admin routes or mutations; invites come only from a CLI script (`scripts/createInvite.ts`). |
-| 10 | Injection | PASS (partial) | Mongoose models and typed GraphQL inputs. Not exhaustively reviewed. |
+| 10 | Injection | PASS (partial) | Mongoose models and typed GraphQL inputs. All server routes and resolvers were read on 2026-12-22; query parameters are plain text only (`utils/plainQuery.ts`). Test: `hostile-requests.test.mjs`. |
 | 11 | Env/config security | PASS | `.env` gitignored, enforced by the new config gate; `runtimeEnvironment.ts:6` requires `MONGODB_URI` and `JWT_SECRET_KEY` (test: `runtime-environment.test.mjs`). `utils/emailCodes.ts:12` now throws if `JWT_SECRET_KEY` is unset (was a fixed-string fallback; test: `email-codes.test.mjs`). |
-| 12 | Rate limiting | PASS | Login, signup, guest and code limiters (`schemas/resolvers.ts:12`) and API-wide limiters (`server.ts:93-95`). Test: `rate-limit.test.mjs`. |
+| 12 | Rate limiting | PASS | Login, signup, guest and code limiters (`schemas/resolvers.ts:12`) and API-wide limiters (`server.ts:93-95`). Map lookups have their own hourly limit. Tests: `rate-limit.test.mjs`, `hostile-requests.test.mjs`. |
 | 13 | CORS | PASS | Origin from `CLIENT_ORIGIN`, `false` in production when unset, never `*` (`server.ts:74,77`). |
 | 14 | Security headers / CSP | PASS | `utils/securityHeaders.ts`; tests in `security.test.mjs` and, in a real browser, `e2e/`. |
 | 15 | Session cookies | N/A | Bearer token auth. `credentials: true` in CORS is harmless without an allowed wildcard origin. |

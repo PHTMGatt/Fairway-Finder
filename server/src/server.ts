@@ -63,12 +63,14 @@ import {
   apiLimiter,
   golfLimiter,
   graphqlLimiter,
+  mapLimiter,
   placesLimiter,
   rateLimitMiddleware,
   resolveTrustProxy,
 } from './utils/rateLimit.js';
 import { securityHeaders } from './utils/securityHeaders.js';
 import { startGuestCleanup } from './utils/guestCleanup.js';
+import { plainQuery } from './utils/plainQuery.js';
 import { queryLimits } from './utils/queryLimits.js';
 import { createShutdown } from './utils/shutdown.js';
 import { serveClient } from './utils/staticFiles.js';
@@ -109,8 +111,10 @@ async function startServer() {
     }
 
     app.use('/api', rateLimitMiddleware(apiLimiter));
+    app.use('/api', plainQuery);
     app.use('/api/golf', rateLimitMiddleware(golfLimiter));
     app.use('/api/courses', rateLimitMiddleware(placesLimiter));
+    app.use('/api/map', rateLimitMiddleware(mapLimiter));
     app.use('/api', courseRoutes);
     app.use('/api', weatherRoutes);
     app.use('/api', mapRoutes);

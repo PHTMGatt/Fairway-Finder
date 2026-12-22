@@ -65,6 +65,10 @@ on:
         description: Space-separated GET paths; {} marks where payloads go
         type: string
         default: ''
+      fuzz-raw-paths:
+        description: Space-separated GET paths sent exactly as written (repeated or nested parameters)
+        type: string
+        default: ''
       report-file:
         description: The 27-point report checked by the high-level verdict
         type: string
@@ -256,11 +260,12 @@ jobs:
           if [ "$code" = "000" ] || [ -z "$code" ]; then tail -40 "$RUNNER_TEMP/target.log"; exit 1; fi
 
       - name: Safe API fuzzing (loopback only)
-        if: inputs.fuzz-get-paths != '' || inputs.fuzz-post-paths != ''
+        if: inputs.fuzz-get-paths != '' || inputs.fuzz-post-paths != '' || inputs.fuzz-raw-paths != ''
         env:
           TARGET_URL: ${{ inputs.target-url }}
           FUZZ_GET_PATHS: ${{ inputs.fuzz-get-paths }}
           FUZZ_POST_PATHS: ${{ inputs.fuzz-post-paths }}
+          FUZZ_RAW_PATHS: ${{ inputs.fuzz-raw-paths }}
         run: node .github/scripts/api-fuzz.mjs
 
       - name: ZAP baseline (passive scan of the local target)

@@ -147,8 +147,8 @@ export default `
 
     "Start an email-code sign-up. Always returns true (never reveals whether the email is registered)."
     requestSignupCode(input: SignupInput!): Boolean!
-    "Finish sign-up with the 6-digit code from the email; returns a login token."
-    verifyEmail(email: String!, code: String!): Auth
+    "Finish sign-up with the emailed 6-digit code and the password chosen at sign-up; returns a login token."
+    verifyEmail(email: String!, code: String!, password: String!): Auth
     "Email a password-reset code. Always returns true."
     requestPasswordReset(email: String!): Boolean!
     "Set a new password with the emailed code; returns a login token."

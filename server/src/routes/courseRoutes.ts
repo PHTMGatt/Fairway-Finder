@@ -2,13 +2,15 @@
 
 import { Router, Request, Response } from 'express';
 import { cacheKey, createTtlCache } from '../utils/ttlCache.js';
-import fetch from 'node-fetch';
+import { fetchWithTimeout as fetch } from '../services/http.js';
 
 const router = Router();
 
 const GOOGLE_API_KEY = process.env.PLACES_API_KEY?.trim();
 const GOLF_API_KEY = process.env.GOLF_API_KEY?.trim();
 const GOLF_API_BASE = 'https://api.golfcourseapi.com/v1';
+// Overpass is slow by nature: its own time limit in the query is 15 seconds.
+const OVERPASS_TIMEOUT_MS = 20_000;
 
 interface CourseQuery {
   city?: string;
@@ -244,7 +246,7 @@ const searchOpenStreetMap = async (
       'User-Agent': 'Fairway-Finder/1.0',
     },
     body: new URLSearchParams({ data: query }).toString(),
-  });
+  }, OVERPASS_TIMEOUT_MS);
   if (!response.ok) return [];
 
   const payload: any = await response.json();

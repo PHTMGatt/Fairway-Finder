@@ -119,6 +119,11 @@ const optionalField = <K extends string>(key: K, value?: string | null): { [P in
 
 const normalizeTripCourse = (input: TripCourseInput) => {
   checkText(input.name, 'courseName', 'Course name', LIMITS.courseName);
+  for (const detail of [input.source, input.providerId, input.address, input.golfCourseApiId]) {
+    if (detail && detail.length > LIMITS.courseDetail) {
+      throw new UserInputError('Those course details are too long', { invalidArgs: ['course'] });
+    }
+  }
   return {
     name: input.name.trim(),
     ...optionalField('source', input.source),
@@ -246,20 +251,23 @@ const resolvers: IResolvers<any, Context> = {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) throw new UserInputError('Enter a real email address', { invalidArgs: ['email'] });
 
       const existing = await Profile.findOne({ email: normalizedEmail });
-      // Note; A verified/legacy account already owns this email: answer the same way, send nothing.
-      if (existing && existing.emailVerified !== false) {
-        await bcrypt.hash(password, 10); // Note; the same work a new account takes
-        return true;
-      }
+      const registered = !!existing && existing.emailVerified !== false;
 
+      // Note; The name check and the wait between codes come before the "already registered" answer,
+      // so they can't be used to find out which addresses have an account.
       const nameOwner = await Profile.findOne({ name: name.trim() });
-      if (nameOwner && String(nameOwner._id) !== String(existing?._id)) {
+      if (nameOwner && (registered || String(nameOwner._id) !== String(existing?._id))) {
         throw new UserInputError('That username is taken', { invalidArgs: ['name'] });
       }
 
       const issued = await issueCode(normalizedEmail, 'signup');
       if ('cooldownSeconds' in issued) {
         throw new UserInputError(`Wait ${issued.cooldownSeconds} seconds before asking for another code.`);
+      }
+      // Note; A verified/legacy account already owns this email: answer the same way, send nothing.
+      if (registered) {
+        await bcrypt.hash(password, 10); // Note; the same work a new account takes
+        return true;
       }
       const expires = new Date(Date.now() + 24 * 60 * 60 * 1000);
       if (existing) {
@@ -278,17 +286,25 @@ const resolvers: IResolvers<any, Context> = {
       return true;
     },
 
-    verifyEmail: async (_p, { email, code }, context) => {
+    verifyEmail: async (_p, { email, code, password }, context) => {
       enforceRateLimit(codeLimiter, context.ip);
       const normalizedEmail = String(email).trim().toLowerCase();
       const result = await checkCode(normalizedEmail, 'signup', String(code));
       if (result !== 'ok') throw new UserInputError(codeErrorMessage(result), { invalidArgs: ['code'] });
+      const expired = () => new UserInputError('That sign-up expired. Please sign up again.');
+      const pending = await Profile.findOne({ email: normalizedEmail, emailVerified: false }).select('+password');
+      if (!pending) throw expired();
+      // Note; Someone else can sign up with the same address while the code is on its way, which
+      // stores their password. Only the person who chose the stored password can finish.
+      if (!(await pending.isCorrectPassword(password))) {
+        throw new UserInputError('This sign-up was changed after you started it. Ask for a new code.', { invalidArgs: ['code'] });
+      }
       const profile = await Profile.findOneAndUpdate(
-        { email: normalizedEmail, emailVerified: false },
+        { _id: pending._id, emailVerified: false, password: pending.password },
         { $set: { emailVerified: true }, $unset: { unverifiedExpiresAt: 1 } },
         { returnDocument: 'after' }
       );
-      if (!profile) throw new UserInputError('That sign-up expired. Please sign up again.');
+      if (!profile) throw expired();
       const token = signToken(profile.name, profile.email, profile._id as unknown as string);
       return { token, profile };
     },

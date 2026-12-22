@@ -146,3 +146,12 @@ test('TripInput rejects creation when neither course nor courseName is provided'
   assert.equal(result.error?.message, 'A course is required');
   assert.equal(await Trip.countDocuments({ name: 'No course trip' }), 0);
 });
+
+test('over-long course details are refused', async () => {
+  for (const field of ['source', 'providerId', 'address', 'golfCourseApiId']) {
+    const { error } = await user(ADD_TRIP, {
+      input: { name: 'Big', date: '2027-01-01', course: { name: 'Course', [field]: 'x'.repeat(501) } },
+    });
+    assert.match(error?.message ?? 'no error', /too long/, field);
+  }
+});

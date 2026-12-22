@@ -184,8 +184,8 @@ export const REQUEST_SIGNUP_CODE = gql`
 `;
 
 export const VERIFY_EMAIL = gql`
-  mutation VerifyEmail($email: String!, $code: String!) {
-    verifyEmail(email: $email, code: $code) {
+  mutation VerifyEmail($email: String!, $code: String!, $password: String!) {
+    verifyEmail(email: $email, code: $code, password: $password) {
       token
       profile {
         _id
