@@ -2142,6 +2142,14 @@
   }
 }
 
+/* The smallest phones: width goes where the words are, so "My Rounds" stays whole. */
+@media (max-width: 379px) {
+  [data-look='e'] .app-layout .nav-tabs__item {
+    min-width: var(--ff-tap);
+    flex: 1 1 auto;
+  }
+}
+
 /* Room for it (sideways phone, small tablet): icon beside label, exactly like a side nav row. */
 @media (min-width: 600px) and (max-width: 899px) {
   [data-look='e'] .app-layout {
