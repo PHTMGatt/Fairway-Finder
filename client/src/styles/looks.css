@@ -2805,6 +2805,11 @@
   z-index: 40;
 }
 
+/* The note takes its own space: floating, it covered the Check Weather button. */
+[data-look='e'] .weather-page__card .location-autocomplete__note {
+  position: static;
+}
+
 /* Plain notices on the cream pages ("Loading your trips…", handicap tips) use the dark card too:
    they already get the light text, and the audit found one still on a cream panel at 360. */
 [data-look='e'] .app-layout:not(:has(.home, .course-finder, .auth-page)) .ff-notice:not(.ff-notice--danger):not(.ff-notice--success):not(.handicap-empty) {

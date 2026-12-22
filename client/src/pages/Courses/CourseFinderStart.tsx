@@ -72,7 +72,6 @@ const CourseFinderStart: React.FC<Props> = ({ onPick, disabled }) => (
               className={`cf-tile cf-tile--${tone}`}
               onClick={() => onPick(city)}
               disabled={disabled}
-              aria-label={`Search courses near ${city}`}
             >
               <svg className="cf-tile__scene" viewBox="0 0 320 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
                 {scenes[tone]}
@@ -80,8 +79,8 @@ const CourseFinderStart: React.FC<Props> = ({ onPick, disabled }) => (
               <span className="cf-tile__text">
                 <span className="cf-tile__note">{note}</span>
                 <strong className="cf-tile__city">{city}</strong>
-                <span className="cf-tile__go" aria-hidden="true">
-                  Search courses <FaArrowRight />
+                <span className="cf-tile__go">
+                  Search courses <FaArrowRight aria-hidden="true" />
                 </span>
               </span>
             </button>

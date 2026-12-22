@@ -101,7 +101,7 @@ const Header: React.FC = () => {
   );
 
   const logoutButton = isLoggedIn && (
-    <button type="button" onClick={handleLogout} className="nav__logout">
+    <button type="button" onClick={handleLogout} className="nav__logout" aria-label="Log Out">
       <FaSignOutAlt aria-hidden="true" />
       <span>Log Out</span>
     </button>

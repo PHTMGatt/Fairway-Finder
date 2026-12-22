@@ -40,6 +40,13 @@ test('Start a Round: courses near the phone, then one tap opens the scorecard', 
   await expect(page.getByRole('heading', { level: 1, name: 'Pine Hollow Golf Club' })).toBeVisible();
 });
 
+// Failed requests while offline are the point of these tests. (With the app's worker on, WebKit also
+// lets some provider calls past the stubs, and those have no keys here.) Crashes still fail.
+const ignoreFailedRequests = (problems) => {
+  const failed = /ERR_INTERNET_DISCONNECTED|Failed to load resource|Load failed|access control checks/;
+  problems.splice(0, problems.length, ...problems.filter((p) => !failed.test(p)));
+};
+
 test.describe('with no signal', () => {
   test.use({ serviceWorkers: 'allow' });
 
@@ -50,11 +57,12 @@ test.describe('with no signal', () => {
       .poll(() =>
         page.evaluate(async () => {
           const loaded = performance.getEntriesByType('resource').map((e) => e.name).filter((n) => n.includes('/assets/'));
-          const kept = await Promise.all(loaded.map((n) => caches.match(n)));
-          return loaded.length > 0 && kept.every(Boolean);
+          const missing = [];
+          for (const name of loaded) if (!(await caches.match(name))) missing.push(name);
+          return loaded.length ? missing : ['nothing loaded yet'];
         })
       )
-      .toBe(true);
+      .toEqual([]);
 
     await context.setOffline(true);
     await page.reload();
@@ -71,16 +79,15 @@ test.describe('with no signal', () => {
     await page.reload();
     await expect(alex(page)).toContainText('75 total');
 
-    // Failed requests while offline are the point of this test.
-    const offline = /ERR_INTERNET_DISCONNECTED|Failed to load resource|Load failed|access control checks/;
-    problems.splice(0, problems.length, ...problems.filter((p) => !offline.test(p)));
+    ignoreFailedRequests(problems);
   });
 
-  test('logging out clears the rounds kept on the phone', async ({ page }) => {
+  test('logging out clears the rounds kept on the phone', async ({ page, problems }) => {
     await openSampleRound(page);
     expect(await page.evaluate(() => localStorage.getItem('ff-trip-copy'))).toContain('Fairway Finder Demo Round');
     await page.getByRole('button', { name: /log out/i }).first().click();
     await page.waitForURL('/');
     expect(await page.evaluate(() => localStorage.getItem('ff-trip-copy'))).toBeNull();
+    ignoreFailedRequests(problems);
   });
 });

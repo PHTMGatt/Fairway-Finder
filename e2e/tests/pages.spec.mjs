@@ -8,7 +8,10 @@ const check = async (page, where) => {
   // For looking at, not for comparing: CI keeps these as the "browser-results" artifact.
   const name = `${test.info().project.name}-${where.replace(/\W+/g, '-').replace(/^-|-$/g, '') || 'home'}`;
   await page.screenshot({ path: `results/stills/${name}.png`, fullPage: true });
-  const { scrollWidth, clientWidth } = await page.evaluate(() => document.documentElement);
+  const { scrollWidth, clientWidth } = await page.evaluate(() => {
+    const { scrollWidth, clientWidth } = document.documentElement;
+    return { scrollWidth, clientWidth };
+  });
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   const found = violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target} (${n.failureSummary?.split('\n')[1]?.trim()})`).join(' | ')}`);
   expect.soft(found, `${where}: accessibility`).toEqual([]);
@@ -51,7 +54,7 @@ test('results are accessible and fit: courses and the 10-day forecast', async ({
 test('signed-in pages are accessible and fit', async ({ page }) => {
   await openSampleRound(page);
   await check(page, 'round');
-  await page.getByRole('button', { name: 'Full card' }).click();
+  await page.getByRole('tab', { name: 'Full card' }).click();
   await check(page, 'full card');
   await page.getByRole('button', { name: 'Finish round' }).click();
   await check(page, 'summary');
